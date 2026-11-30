@@ -18,7 +18,7 @@ const appName = P === "al" ? "Ascension Log" : "Arjuun Codex";
 
 // ---------- the pulse ----------
 let pending = null, lastSent = "", pt = null;
-window.arjuunPulse = function(obj){ pending = obj; clearTimeout(pt); pt = setTimeout(sendPulse, 1500); };
+window.arjuunPulse = function(obj){ pending = obj; window.__azPulse = obj; clearTimeout(pt); pt = setTimeout(sendPulse, 1500); };
 async function sendPulse(){
  const c = cl(); if(!c || !pending) return; const s = await session(); if(!s) return;
  const body = JSON.stringify(pending); if(body === lastSent) return;

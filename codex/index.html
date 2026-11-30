@@ -11,7 +11,7 @@
 <script src="config.js?v=202611201249"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js?v=202611201249"></script>
-<script src="nudge.js?v=202611301100"></script>
+<script src="nudge.js?v=202611301300"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1374,7 +1374,7 @@ function blinkLoop(w){
 // ---- falling feathers: Canva art with flutter physics ----
 const RM_ = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 let feathersLive = 0;
-function dropFeather(w, n){ if(RM_()) return; n = n || 1; for(let k=0;k<n;k++) setTimeout(()=>spawnFeather(w), k*380 + Math.random()*200); }
+function dropFeather(w, n){ if(RM_() || (window.ArjuunPerch && ArjuunPerch.away)) return; n = n || 1; for(let k=0;k<n;k++) setTimeout(()=>spawnFeather(w), k*380 + Math.random()*200); }
 function spawnFeather(w){
  if(feathersLive > 8 || document.hidden) return;
  const hero = document.getElementById("pHero"), hr = hero && hero.getBoundingClientRect();
@@ -1468,6 +1468,7 @@ function ctaFor(w){
 }
 let sayTurn = "h";
 function speak(w, line){
+ if(window.ArjuunPerch && ArjuunPerch.away) return false;
  const hero = document.getElementById("pHero"); if(!hero || tab!=="desk") return false;
  const r = hero.getBoundingClientRect(); if(r.bottom < 60 || r.top > innerHeight-60) return false;
  const c = line || ctaFor(w), b = hero.querySelector('.say.'+w); if(!c || !b) return false;
@@ -1494,6 +1495,7 @@ const BANTER = [
  [["h","Wake me when Óðrerir is full."],["m","You'll know. I'll be singing."]]
 ];
 function sayCustom(w, line, go){
+ if(window.ArjuunPerch && ArjuunPerch.away) return false;
  const hero = document.getElementById("pHero"); if(!hero || tab!=="desk") return false;
  const b = hero.querySelector('.say.'+w); if(!b) return false;
  const other = hero.querySelector('.say.'+(w==="h"?"m":"h")); if(other) other.classList.remove("on");
@@ -1502,6 +1504,7 @@ function sayCustom(w, line, go){
  BUSY[w] = Date.now()+1800; setTimeout(()=>b.classList.add("on"),140); clearTimeout(b._t); b._t = setTimeout(()=>b.classList.remove("on"),3600); return true;
 }
 function banter(){
+ if(window.ArjuunPerch && ArjuunPerch.away) return false;
  const hero = document.getElementById("pHero"); if(!hero || tab!=="desk") return false;
  const r = hero.getBoundingClientRect(); if(r.bottom < 60 || r.top > innerHeight-60) return false;
  const ex = BANTER[Math.floor(Math.random()*BANTER.length)];
@@ -2670,5 +2673,6 @@ window.rvAct = (w, cls, ms) => { if(typeof act === "function") act(w, cls, ms ||
 
 })();
 </script>
-<script src="raven-motion.js?v=202611270900"></script>
+<script src="raven-motion.js?v=202611301300"></script>
+<script src="goats.js?v=202611301300"></script>
 </body></html>

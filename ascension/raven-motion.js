@@ -48,26 +48,29 @@ function flightPose(f, p){
 }
 
 // ---------- perched actions: each returns offsets from rest. up = beak up (°), fx/hy = head shift (% of head), jaw 0..1,
-//            bx/by = body scale add, bk = body skew°, wl = wing lift°, ws = wing stretch add ----------
+//            sw = whole-bird sway about the feet (°), pf = feather puff, wl = wing lift (°), ws = wing spread ----------
 const ACTIONS = {
- cawing:  {ms:950,  f:p => { const a = bump(p,0,.16,.26,.48), b = bump(p,.46,.6,.68,.94);
-           return {up:-3*a - 2.4*b + 1.4*bump(p,.26,.36,.42,.5), fx:2.2*a + 1.6*b, jaw:a + .85*b, by:.014*(a+b), wl:1.2*(a+b)}; }},
+ // sw = whole-bird sway about the feet (°), pf = feather puff (scale add, about the feet), wl = wing lift (°), ws = wing spread (scale add)
+ cawing:  {ms:950,  f:p => { const a = bump(p,0,.14,.24,.46), b = bump(p,.44,.58,.66,.92);
+           return {up:-3*a - 2.4*b + 1.2*bump(p,.24,.34,.4,.48), fx:1.8*a + 1.3*b, jaw:a + .85*b, sw:-.9*a - .7*b, pf:.012*(a+b), wl:.8*(a+b)}; }},
  talking: {ms:1700, f:p => { const e = bump(p,0,.08,.82,1), o = .5 - .5*Math.cos(TAU*4.2*p);
-           return {jaw:.62*e*o, up:e*(1 + 1.1*Math.sin(TAU*1.6*p)), fx:.6*e*o}; }},
- preen:   {ms:2200, f:p => { const e = bump(p,0,.22,.72,1), n = bump(p,.26,.34,.62,.7);
-           return {up:-5*e - 1.1*n*Math.sin(TAU*5.5*p), hy:2.8*e, fx:-1.6*e, by:-.006*e}; }},
- puff:    {ms:1500, f:p => { const e = bump(p,0,.3,.62,1), q = bump(p,.3,.38,.56,.64);
-           return {bx:.032*e, by:.026*e + .004*q*Math.sin(TAU*9*p), wl:1.6*e, ws:.02*e, hy:-1*e, up:.8*e}; }},
- shake:   {ms:800,  f:p => { const env = bump(p,0,.05,.55,1), o = Math.sin(TAU*6.5*p)*Math.pow(1-p,1.2);
-           return {bk:1.6*o*env, fx:1.8*o*env, up:.9*o*env, wl:1.2*Math.abs(o)*env}; }},
- flap:    {ms:1600, f:p => { const a = bump(p,.04,.16,.22,.38), b = bump(p,.36,.5,.56,.76);
-           return {wl:8*a + 9.5*b, ws:.035*(a+b), by:.02*(a+b), bx:.008*(a+b), up:1.6*(a+b), hy:-.8*(a+b)}; }},
- look:    {ms:2600, f:p => { const e = bump(p,0,.14,.74,1), g = bump(p,.32,.4,.5,.58);
-           return {fx:-2.4*e + 1.2*g, up:-1.2*e + 2.4*g, hy:-.6*e}; }},
- tilt:    {ms:2000, f:p => { const e = bump(p,0,.22,.6,.96), g = bump(p,.32,.4,.46,.54);
-           return {up:5*e + 1*g, hy:-1*e, fx:.6*e}; }},
- take:    {ms:1100, f:p => { const a = bump(p,0,.1,.14,.3), b = bump(p,.3,.42,.5,.86);
-           return {up:4*a + 5.2*b, fx:1.4*a + 2*b, hy:-1*b}; }}
+           return {jaw:.62*e*o, up:e*(.8 + .9*Math.sin(TAU*1.6*p)), fx:.5*e*o}; }},
+ preen:   {ms:2200, f:p => { const e = bump(p,0,.22,.72,1), n = bump(p,.28,.36,.6,.68);
+           return {up:-4.5*e - .9*n*Math.sin(TAU*5*p), hy:2.4*e, fx:-1.4*e, sw:.8*e, wl:.6*n}; }},
+ puff:    {ms:1500, f:p => { const e = bump(p,0,.3,.62,1);
+           return {pf:.03*e, wl:.9*e, ws:.012*e, hy:-.6*e, up:.6*e}; }},
+ // a real rouse: feathers lift, the body shivers fast and briefly about the feet, the head rides it out
+ shake:   {ms:760,  f:p => { const env = bump(p,0,.1,.5,.92), o = Math.sin(TAU*7.5*p);
+           return {sw:1.1*o*env, pf:.028*bump(p,0,.15,.45,.9), up:-.5*o*env, fx:.5*o*env, wl:.6*env, ws:.01*env}; }},
+ // perched wing stretch: the folded wing lifts a little off the body and settles, twice
+ flap:    {ms:1600, f:p => { const a = bump(p,.04,.16,.24,.42), b = bump(p,.4,.52,.6,.82);
+           return {wl:2.6*a + 3*b, ws:.03*(a+b), pf:.012*(a+b), sw:-.5*(a+b), up:1.2*(a+b), hy:-.5*(a+b)}; }},
+ look:    {ms:2600, f:p => { const e = bump(p,0,.12,.74,1), g = bump(p,.32,.38,.5,.56);
+           return {fx:-2*e + 1*g, up:-1*e + 2*g, hy:-.4*e}; }},
+ tilt:    {ms:2000, f:p => { const e = bump(p,0,.18,.6,.96), g = bump(p,.32,.38,.46,.52);
+           return {up:4.5*e + .9*g, hy:-.6*e, fx:.5*e}; }},
+ take:    {ms:1100, f:p => { const a = bump(p,0,.08,.12,.28), b = bump(p,.28,.38,.5,.86);
+           return {up:3.5*a + 4.5*b, fx:1.2*a + 1.7*b, hy:-.6*b, sw:-.4*b}; }}
 };
 
 // ---------- per-bird state ----------
@@ -78,8 +81,9 @@ function init(el){
  const q = sel => el.querySelector(sel);
  const s = {el, k, D, vis:!io, seed:Math.random()*100,
   body:q(".lyr.body>.act"), wing:q(".lyr.wing>.act"), head:q(".lyr.head>.act"), jaw:q(".jaw"),
+  lyrs:[...el.querySelectorAll(":scope>.lyr")], geoW:0,
   inst:[], fl:null, on:new Set(),
-  hu:{x:0,v:0}, hx:{x:0,v:0}, hy:{x:0,v:0}, wl:{x:0,v:0}, jw:{x:0,v:0}, bk:{x:0,v:0},
+  hu:{x:0,v:0}, hx:{x:0,v:0}, hy:{x:0,v:0}, wl:{x:0,v:0}, jw:{x:0,v:0}, sw:{x:0,v:0}, pf:{x:0,v:0}, ws:{x:0,v:0},
   look:{up:0, fx:0, next:0}, beatA:{x:0,v:0}};
  el.setAttribute("data-rm","1");
  // a peek clone arrives with the flight already under way: let it start clean
@@ -114,38 +118,51 @@ function frame(now){
  }
 }
 
+// Where each raven's feet grip the branch, as a fraction of its body layer. Everything that moves the
+// whole bird (breathing, puffing, a shiver) pivots here, so the feet stay planted.
+const FEET = {h:[.67,.87], m:[.51,.84]};
+function geo(s){
+ const w = s.el.offsetWidth; if(!w || w === s.geoW) return; s.geoW = w;
+ const b = s.el.querySelector(":scope>.lyr.body"), f = FEET[s.k] || [.5,.9]; if(!b) return;
+ const fx = b.offsetLeft + b.offsetWidth*f[0], fy = b.offsetTop + b.offsetHeight*f[1];
+ s.lyrs.forEach(l => { l.style.transformOrigin = (fx - l.offsetLeft).toFixed(1)+"px "+(fy - l.offsetTop).toFixed(1)+"px"; });
+}
 function pose(s, now, dt){
+ geo(s);
  const t = now/1000 + s.seed, D = s.D;
- // idle: breathing, a slow wing settle, and bird-like head moves (quick turn, then hold still)
+ // idle: breathing from the feet, a barely-there wing settle, and bird-like head moves (quick turn, then hold)
  const br = Math.sin(TAU*t/(s.k==="h"?4.6:5.3));
- let up = 0, fx = 0, hy = 0, jaw = 0, bx = .003*br, by = .008*br, bk = 0, wl = .5*Math.sin(TAU*t/(s.k==="h"?6.2:7.1)) + .25*br, ws = 0;
+ let up = 0, fx = 0, hy = 0, jaw = 0, pf = .006*(br*.5+.5), sw = .15*br, wl = .35*Math.sin(TAU*t/(s.k==="h"?6.2:7.1)), ws = 0;
  if(now > s.look.next){ s.look.next = now + 1400 + Math.random()*3400;
-  s.look.up = Math.random()<.35 ? 0 : -2.2 + Math.random()*4.6; s.look.fx = -1.4 + Math.random()*2.8; }
+  s.look.up = Math.random()<.35 ? 0 : -2 + Math.random()*4; s.look.fx = -1.2 + Math.random()*2.4; }
  up += s.look.up; fx += s.look.fx;
  // perched actions, summed
  s.inst = s.inst.filter(i => now - i.t0 < i.ms && !(i.fade && now - i.fade > 220));
  for(const i of s.inst){ const p = (now - i.t0)/i.ms, o = ACTIONS[i.name].f(p), w = i.fade ? 1 - (now - i.fade)/220 : 1;
-  up += (o.up||0)*w; fx += (o.fx||0)*w; hy += (o.hy||0)*w; jaw += (o.jaw||0)*w; bx += (o.bx||0)*w; by += (o.by||0)*w; bk += (o.bk||0)*w; wl += (o.wl||0)*w; ws += (o.ws||0)*w; }
+  up += (o.up||0)*w; fx += (o.fx||0)*w; hy += (o.hy||0)*w; jaw += (o.jaw||0)*w; pf += (o.pf||0)*w; sw += (o.sw||0)*w; wl += (o.wl||0)*w; ws += (o.ws||0)*w; }
  // whole-bird flight
  let F = null, beat = 0;
  if(s.fl){ const f = FLIGHTS[s.fl.name], p = (now - s.fl.t0)/s.fl.ms;
   if(p >= 1){ s.fl = null; s.el.style.transform = ""; s.el.style.opacity = ""; s.el.style.filter = ""; }
   else { F = flightPose(f, p); F.stab = f.stab; beat = bump(p, f.beats[0], f.beats[0]+.06, f.beats[1]-.06, f.beats[1]); } }
- // springs: the head leads with quick, damped turns; the wing and body skew follow through
- const hu = spring(s.hu, clamp(up,-6.5,6.5), dt, 3.6, .72), hxp = spring(s.hx, clamp(fx,-3.2,3.2), dt, 3.2, .78), hyp = spring(s.hy, clamp(hy,-3,3.2), dt, 3.2, .78);
- const wlp = spring(s.wl, wl, dt, 5.5, .62), jw = spring(s.jw, clamp(jaw,0,1.05), dt, 11, .8), bkp = spring(s.bk, bk, dt, 7, .45);
+ // springs, all near critically damped: the head snaps to a new gaze and holds (no jelly), the body follows through softly
+ const hu = spring(s.hu, clamp(up,-6,6), dt, 5.2, .9), hxp = spring(s.hx, clamp(fx,-2.6,2.6), dt, 4.8, .92), hyp = spring(s.hy, clamp(hy,-1,2.8), dt, 4.8, .92);
+ const wlp = spring(s.wl, clamp(wl,-1,4.5), dt, 4.5, .9), wsp = spring(s.ws, ws, dt, 4.5, .9), jw = spring(s.jw, clamp(jaw,0,1.05), dt, 11, .85);
+ const swp = spring(s.sw, clamp(sw,-2,2), dt, 9, .7), pfp = spring(s.pf, clamp(pf,0,.05), dt, 4, .95);
  const bA = spring(s.beatA, beat, dt, 4, 1);
- // wingbeats in flight: a smooth stroke — the wing lifts and opens, then sweeps down — never a flat flip
- const ph = TAU*5.2*t, stroke = Math.sin(ph);
- const wFly = bA*(6 + 9*stroke), wsFly = bA*(.05*stroke + .03);
+ // wingbeats in flight: a folded cut-out can't open, so it beats small and fast (a flicker of lift and spread), never a door swing
+ const ph = TAU*6.4*t, stroke = Math.sin(ph);
+ const wFly = bA*(2.2 + 2.8*stroke), wsFly = bA*(.045*stroke + .02);
  // head stays level while the body pitches (the way a real bird holds its head steady)
  let hr = -hu*D;
  if(F && F.stab) hr += clamp(-F.r*D*F.stab, -5, 5);
- hr = clamp(hr, -8, 8);
+ hr = clamp(hr, -7, 7);
+ const whole = "rotate("+(swp*D).toFixed(3)+"deg) scale("+(1 + pfp*.7).toFixed(4)+","+(1 + pfp).toFixed(4)+")";
+ for(const l of s.lyrs) l.style.transform = whole;
  if(s.head) s.head.style.transform = "translate("+(hxp*D).toFixed(2)+"%,"+hyp.toFixed(2)+"%) rotate("+hr.toFixed(2)+"deg)";
  if(s.jaw) s.jaw.style.transform = "rotate("+(11*D*jw).toFixed(2)+"deg)";
- if(s.wing) s.wing.style.transform = "rotate("+((wlp + wFly)*D).toFixed(2)+"deg) scale("+(1 + ws*.4 + wsFly*.3).toFixed(4)+","+(1 + ws + wsFly).toFixed(4)+")";
- if(s.body) s.body.style.transform = "scale("+(1 + bx + bA*.01).toFixed(4)+","+(1 + by).toFixed(4)+") skewX("+bkp.toFixed(2)+"deg)";
+ if(s.wing) s.wing.style.transform = "translateY("+(-.6*(wlp + wFly)).toFixed(2)+"%) rotate("+((wlp + wFly)*D).toFixed(2)+"deg) scale("+(1 + wsp*.5 + wsFly*.4).toFixed(4)+","+(1 + wsp + wsFly).toFixed(4)+")";
+ if(s.body) s.body.style.transform = bA > .01 ? "scale(1,"+(1 - .012*bA*stroke).toFixed(4)+")" : "";
  if(F) { s.el.style.transform = "translate("+(F.x*D).toFixed(2)+"%,"+F.y.toFixed(2)+"%) rotate("+(F.r*D).toFixed(2)+"deg) scale("+F.sx.toFixed(4)+","+F.sy.toFixed(4)+")";
   s.el.style.opacity = F.o < .999 ? F.o.toFixed(3) : ""; s.el.style.filter = Math.abs(F.b-1) > .005 ? "brightness("+F.b.toFixed(3)+")" : ""; }
 }
@@ -170,7 +187,7 @@ function fall(el, x0, y0, o){
   const amp = A*go*(1 - .25*k);
   const x = x0 + drift*t + amp*sn, yy = y0 + y - 3.5*go*sn*sn;   // a slight lift as it stalls at each end
   const rot = base*(.35 + .65*go) + 30*go*c*side;
-  const rockY = 38*Math.sin(.5*phi + rk), sc = .55 + .45*sm(t/.3);
+  const rockY = 20*Math.sin(.5*phi + rk), sc = .55 + .45*sm(t/.3);
   el.style.opacity = Math.min(1, t/.25, (1-k)/.16).toFixed(3);
   el.style.transform = "translate3d("+x.toFixed(2)+"px,"+yy.toFixed(2)+"px,0) rotate("+rot.toFixed(2)+"deg) perspective(240px) rotateY("+rockY.toFixed(2)+"deg) scale("+sc.toFixed(3)+")";
   requestAnimationFrame(step);
@@ -186,7 +203,7 @@ function flutterTo(el, from, to, ms, endRot, place, done){
   const t = now - t0, k = clamp(t/ms, 0, 1), dt = Math.min(.05,(now-last)/1000); last = now; phi += om*dt;
   const e = sm(k), free = 1 - e, go = sm(t/450);
   const x = from[0] + (to[0]-from[0])*e + A*go*free*Math.sin(phi), y = from[1] + (to[1]-from[1])*e - 3*go*free*Math.sin(phi)**2;
-  const rot = 30*go*free*Math.cos(phi)*side + endRot*e, rockY = 38*free*Math.sin(.5*phi + rk);
+  const rot = 30*go*free*Math.cos(phi)*side + endRot*e, rockY = 20*free*Math.sin(.5*phi + rk);
   el.style.opacity = Math.min(1, t/280).toFixed(3);
   place(x, y, rot, rockY, .6 + .4*sm(t/300));
   if(k < 1) requestAnimationFrame(step); else done && done();
