@@ -1,23 +1,30 @@
-/* Tanngrisnir & Tanngnjóstr: Thor's goats take over the ravens' branch from time to time.
-   Huginn and Muninn warp out on a flash of Bifröst and the goats warp in. The goats get eaten every night
-   and come back every morning, so they have strong opinions about "Bro, I'm Not An Undead".
-   Shared by the Ascension Log and the Arjuun Codex: same file in both apps. */
+/* Tanngrisnir & Tanngnjóstr: Thor's war goats take over the ravens' branch from time to time.
+   Huginn and Muninn warp out on Bifröst light and the goats warp in. The goats are eaten every night and
+   come back every morning, so they have strong opinions about "Bro, I'm Not An Undead".
+   Shared by the Ascension Log and the Arjuun Codex: the same file lives in both apps. */
 (function(){
 "use strict";
 const RM = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const DARK = () => !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
 const P = (window.ARJUUN_CFG || {}).prefix || "al";
 const PERCH_SEL = P === "al" ? "#pCx" : "#pHero, #pMast";
 const rnd = (a,b) => a + Math.random()*(b-a), pick = a => a[Math.floor(Math.random()*a.length)];
+const clamp = (v,a,b) => v<a ? a : v>b ? b : v, sm = x => { x = clamp(x,0,1); return x*x*(3-2*x); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-// sprite geometry (fractions of each sprite): hooves, horn tips, mouth, hind hooves (the pivot for rearing up)
+// Where each goat stands, fitted to the branch (percent of the perch), plus the points of its own sprite
+// (fractions of the sprite): hooves, hind hoof (pivot for rearing), beard and tail pivots, horn span.
 const G = {
- tg:{name:"Tanngrisnir", sub:"the Teeth-Barer", src:"goats/tg.webp", ar:579/520, w:.37, foot:.27, d:1,  hoof:.419, hind:.2,  horn:[.698,.04], mouth:[.96,.3], col:"#3d7bff", glow:"rgba(90,160,255,.55)"},
- tn:{name:"Tanngnjóstr", sub:"the Teeth-Grinder", src:"goats/tn.webp", ar:492/520, w:.38, foot:.74, d:-1, hoof:.593, hind:.85, horn:[.285,.04], mouth:[.04,.3], col:"#c98a12", glow:"rgba(255,180,60,.5)"}
+ tg:{name:"Tanngrisnir", L:10.154, T:25.093, W:33.228, ar:.9925, rot:-4, d:1,
+     hind:[.08,.99], hoofC:[.45,.99], beard:[.953,.291], tail:[.142,.438], horn:[.457,.947], col:"#4d8dff",
+     glow:"rgba(90,150,255,.55)", motes:["#a98bff","#7fb2ff","#e1d4ff","#5ad8ff"]},
+ tn:{name:"Tanngnjóstr", L:47.588, T:23.588, W:33.228, ar:.9351, rot:6, d:-1,
+     hind:[.916,.997], hoofC:[.57,.99], beard:[.055,.319], tail:[.91,.49], horn:[.075,.4], col:"#d79a1c",
+     glow:"rgba(255,180,60,.5)", motes:["#ffcf6a","#b48cff","#ffe7b0","#ff9d5c"]}
 };
 
 // ---------------- what they say ----------------
-// Two-line exchanges. [who, line]. tg = cocky and loud; tn = deadpan, grinds his teeth, walks with a limp.
+// tg = cocky, loud, bares his teeth. tn = deadpan, grinds his teeth, walks with a limp since the Þjálfi incident.
 const BANTER = [
  [["tg","Thor ate us again last night."],["tn","Bro, we're not undead. We're reheated."]],
  [["tg","Skullius came back from the dead and got a whole serial."],["tn","We do it every morning. Where's OUR webnovel?"]],
@@ -34,16 +41,31 @@ const BANTER = [
  [["tn","My leg still clicks from the Þjálfi incident."],["tg","Write it into a chapter. Trauma is content."]],
  [["tg","If Skullius is a Hybrid, what are we?"],["tn","Leftovers with ambition."]],
  [["tn","[System Notification: Your goat has died. Again.]"],["tg","Skip the cutscene. We've seen it."]],
- [["tg","Forty chapters a month, he says."],["tn","Forty dinners a month, Thor says. We relate."]]
+ [["tg","Forty chapters a month, he says."],["tn","Forty dinners a month, Thor says. We relate."]],
+ [["tg","Did you see the Bifröst on the way in?"],["tn","I see it every time I'm digested. Very purple."]],
+ [["tn","Skullius has an eye socket you could keep goats in."],["tg","Don't give him ideas. The arc is long enough."]],
+ [["tg","A Breaking Chasm opens. What does Skullius do?"],["tn","Falls in. Climbs out. Chapter's done. Repeat daily."]],
+ [["tn","Imagine being a Stellar and still getting outwritten."],["tg","By a man with a day job? Humbling."]],
+ [["tg","Bro, I'm Not An Undead. Tagline of the century."],["tn","It's also what I say to Thor every morning."]],
+ [["tn","Another chapter that ends on a cliffhanger."],["tg","Good. Readers who hang come back. Ask us."]],
+ [["tg","The bracket boxes are the best part. [Strength +2]"],["tn","[Patience −5]. Get off my hoof."]],
+ [["tn","Who reads the A/N notes?"],["tg","Me. I'm referenced in Ch.1803. Probably."]],
+ [["tg","Webnovel readers are out there."],["tn","So is Ragnarök. Write before either shows up."]],
+ [["tn","Thor's hammer can bring us back."],["tg","Can it bring back the readers from 2019?"]],
+ [["tg","Skullius vs. a Deity. Who wins?"],["tn","Whoever the author writes at 1 a.m."]],
+ [["tn","Huginn remembers every draft."],["tg","Muninn forgets them on purpose. That's love."]],
+ [["tg","One more chapter and I'll headbutt you for luck."],["tn","You'll headbutt me either way."]],
+ [["tn","He writes a hybrid skeleton with feelings."],["tg","And we're goats with a respawn timer. Same genre."]]
 ];
 const SOLO = {
  tg:["Kraa? No. MEEEH. Wrong bird.","Bifröst express! Tanngrisnir has arrived.","Bones intact. Ego intact. Let's go.","I bare my teeth at blank pages.",
      "Every morning I wake up and choose violence. Then I pull a chariot.","Mjölnir-certified. Hand-resurrected. Sockethole-approved.",
-     "One chapter. One. Then you can watch us headbutt."],
+     "One chapter. One. Then you can watch us headbutt.","Storm in the wool, chapters in the brain.","Thor's strongest goat. Allegedly. By me.",
+     "If the chapter isn't written, I'm eating the outline.","Write like you'll be eaten at sundown. Works for us."],
  tn:["*grinds teeth* ...Write.","I've died more times than your drafts.","Undead? No. Just very well-rested.","Thor's asleep. We're on break.",
-     "My leg's fine. Stop looking at my leg.","A chapter a day keeps the skillet away.","I'm not chewing. I'm thinking. Loudly."]
+     "My leg's fine. Stop looking at my leg.","A chapter a day keeps the skillet away.","I'm not chewing. I'm thinking. Loudly.",
+     "I've read your outline. I've also eaten it.","Respawn is overrated. Momentum isn't.","Unimpressed. Write something that impresses me."]
 };
-// lines that use your live BINAUI numbers from the Ascension Log
 function liveLines(p){
  const out = [], b = p && p.binaui;
  if(!b) return out;
@@ -52,12 +74,13 @@ function liveLines(p){
  if(b.week != null) out.push(["tn", b.week+" of 10 BINAUI chapters this week. "+(b.week >= 10 ? "We live to be eaten another day." : "Keep going. We're hungry for plot.")]);
  if(b.buffer != null) out.push(b.buffer > 0 ? ["tg", b.buffer+" chapter"+(b.buffer===1?"":"s")+" banked. That's more bones than I have."] : ["tg","Buffer: "+b.buffer+". That's a goat-on-a-spit kind of number."]);
  if(p.date && !p.counted) out.push(["tn","No XP yet today. Watching goats is not a deed."]);
+ if(p.streak > 2) out.push(["tg", p.streak+"-day streak. That's more consecutive days alive than I've ever had."]);
  return out;
 }
-const ARRIVE = [[["tg","Bifröst express! We were mid-dinner."],["tn","We WERE dinner."]],[["tn","Huginn and Muninn are on a break."],["tg","So are we. From being eaten."]]];
-const LEAVE = [["tn","Thor's whistling. Chariot duty."],["tg","Write that chapter before we're back on the menu!"]];
+const ARRIVE = [[["tg","Bifröst express! We were mid-dinner."],["tn","We WERE dinner."]],[["tn","Huginn and Muninn are on a break."],["tg","So are we. From being eaten."]],
+ [["tg","Purple light, wet hooves, no Thor. Perfect."],["tn","Smells like ravens up here."]]];
+const LEAVE = [[["tn","Thor's whistling. Chariot duty."],["tg","Write that chapter before we're back on the menu!"]],[["tg","Hammer's calling. Gotta go be dinner."],["tn","See you in the next resurrection."]]];
 
-// ---------------- live numbers ----------------
 let pulse = null;
 async function loadPulse(){
  if(window.__azPulse && window.__azPulse.binaui){ pulse = window.__azPulse; return; }
@@ -69,251 +92,413 @@ async function loadPulse(){
 const CSS = `
 .perch.gt-on .rv{visibility:hidden}
 .perch.gt-on .say{display:none!important}
-.gt{position:absolute;z-index:3;cursor:pointer;transform-origin:var(--hx) 100%;-webkit-tap-highlight-color:transparent}
-.gt .gm,.gt .gb{position:absolute;inset:0}
-.gt .gb{animation:gtBreath 3.8s cubic-bezier(.37,0,.63,1) infinite;transform-origin:var(--hx) 100%}
-.gt.tn .gb{animation-duration:4.4s;animation-delay:-1.3s}
-.gt img{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none;user-select:none;filter:drop-shadow(0 0 5px var(--glow))}
-.gt .gm{transform-origin:var(--hx) 100%}
+.perch>.gt-branch{opacity:0;transition:opacity .45s ease;pointer-events:none}
+.perch.gt-on>.gt-branch{opacity:1}
+.gt{position:absolute;z-index:3;transform-origin:0 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gt .gw,.gt .gm,.gt .gb,.gt .ly{position:absolute;inset:0}
+.gt .gw{transform-origin:var(--hcx) var(--hcy)}
+.gt .gm{transform-origin:var(--hcx) var(--hcy);will-change:transform}
+.gt .gb{transform-origin:var(--hcx) var(--hcy);animation:gtBreath 3.6s cubic-bezier(.37,0,.63,1) infinite}
+.gt.tn .gb{animation-duration:4.2s;animation-delay:-1.4s}
+.gt img{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.gt .core{filter:drop-shadow(0 0 4px var(--glow))}
+.gt .band{filter:url(#gtFur)}
+.gt .tail{transform-origin:var(--tx) var(--ty);animation:gtTail 2.3s cubic-bezier(.37,0,.63,1) infinite}
+.gt.tn .tail{animation-duration:2.9s;animation-delay:-.8s}
+.gt .beard{transform-origin:var(--bx) var(--by);animation:gtBeard 3.4s cubic-bezier(.37,0,.63,1) infinite}
+.gt.tn .beard{animation-duration:2.6s;animation-delay:-1.1s}
+.gt .bolt{-webkit-mask-image:linear-gradient(105deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.22) 38%,#000 46%,#000 50%,rgba(0,0,0,.22) 58%,rgba(0,0,0,.22) 100%);mask-image:linear-gradient(105deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.22) 38%,#000 46%,#000 50%,rgba(0,0,0,.22) 58%,rgba(0,0,0,.22) 100%);
+ -webkit-mask-size:320% 100%;mask-size:320% 100%;animation:gtCrawl 2.4s linear infinite,gtFlick 3.1s steps(1) infinite}
+.gt .bolt.b2{-webkit-mask-image:linear-gradient(75deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 40%,#000 47%,rgba(0,0,0,0) 55%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(75deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 40%,#000 47%,rgba(0,0,0,0) 55%,rgba(0,0,0,0) 100%);animation:gtCrawl2 1.7s linear infinite,gtFlick 2.3s steps(1) infinite -.9s;filter:brightness(1.6) drop-shadow(0 0 3px var(--glow))}
+.gt.tn .bolt{animation-duration:3.1s,3.7s}.gt.tn .bolt.b2{animation-duration:2.2s,2.9s}
+.gt .glow{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.25) 0,rgba(0,0,0,.25) 40%,#000 47%,#000 53%,rgba(0,0,0,.25) 60%,rgba(0,0,0,.25) 100%);mask-image:linear-gradient(90deg,rgba(0,0,0,.25) 0,rgba(0,0,0,.25) 40%,#000 47%,#000 53%,rgba(0,0,0,.25) 60%,rgba(0,0,0,.25) 100%);
+ -webkit-mask-size:300% 100%;mask-size:300% 100%;animation:gtRunes 3.4s cubic-bezier(.37,0,.63,1) infinite,gtPulse 1.7s cubic-bezier(.37,0,.63,1) infinite;filter:drop-shadow(0 0 3px var(--glow))}
+.gt.surge .bolt{animation-duration:.5s,.35s;filter:brightness(1.9) drop-shadow(0 0 5px var(--glow))}
+.gt .aura{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;opacity:.42;pointer-events:none;animation:gtAuraB 4.4s cubic-bezier(.37,0,.63,1) infinite}
+.gt .aura b{position:absolute;inset:-35%;display:block;background:conic-gradient(from 0deg at 50% 55%,#7b3dff,#b26bff,#ff6ad5,#8a5cff,#5ad8ff,#6a3dff,#d38bff,#7b3dff);filter:blur(4px) saturate(1.2);animation:gtAuraSpin 8s linear infinite}
+.gt.tn .aura b{animation-direction:reverse;animation-duration:10s}
+.gt .motes{position:absolute;inset:0;pointer-events:none}
+.gt .motes i{position:absolute;bottom:20%;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 5px 1.5px var(--mc);opacity:0;animation:gtMote var(--md) linear infinite var(--mdl)}
+@keyframes gtBreath{0%,100%{transform:none}50%{transform:scale(1.007,1.018)}}
+@keyframes gtTail{0%,100%{transform:rotate(0)}20%{transform:rotate(calc(var(--d)*-6deg))}32%{transform:rotate(calc(var(--d)*3deg))}44%{transform:rotate(calc(var(--d)*-4deg))}60%{transform:rotate(calc(var(--d)*1deg))}}
+@keyframes gtBeard{0%,100%{transform:rotate(0)}30%{transform:rotate(calc(var(--d)*1.6deg))}65%{transform:rotate(calc(var(--d)*-1.3deg))}}
+@keyframes gtCrawl{0%{-webkit-mask-position:100% 0;mask-position:100% 0}100%{-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes gtCrawl2{0%{-webkit-mask-position:0 0;mask-position:0 0}100%{-webkit-mask-position:100% 0;mask-position:100% 0}}
+@keyframes gtFlick{0%{opacity:1}7%{opacity:.55}9%{opacity:1}31%{opacity:.8}33%{opacity:1}52%{opacity:.4}54%{opacity:1}55%{opacity:.7}57%{opacity:1}81%{opacity:.6}84%{opacity:1}}
+@keyframes gtRunes{0%{-webkit-mask-position:100% 0;mask-position:100% 0}100%{-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes gtPulse{0%,100%{opacity:.8}50%{opacity:1}}
+@keyframes gtAuraB{0%,100%{opacity:.3}50%{opacity:.55}}
+@keyframes gtAuraSpin{to{transform:rotate(360deg)}}
+@keyframes gtMote{0%{opacity:0;transform:translate(0,0) scale(.6)}12%{opacity:1}100%{opacity:0;transform:translate(var(--mx),var(--my)) scale(1.1)}}
 .gt.hop .gm{animation:gtHop .9s cubic-bezier(.3,0,.3,1)}
 .gt.nod .gm{animation:gtNod 1.3s cubic-bezier(.37,0,.63,1)}
-.gt.rear .gm{transform-origin:var(--hind) 100%;animation:gtRear 1.2s cubic-bezier(.3,0,.3,1)}
-.gt.butt .gm{animation:gtButt .95s cubic-bezier(.4,0,.2,1)}
+.gt.rear .gm{transform-origin:var(--hix) var(--hiy);animation:gtRear 1.25s cubic-bezier(.3,0,.3,1)}
 .gt.shake .gm{animation:gtShake .75s linear}
 .gt.chew .gm{animation:gtChew 1.6s linear}
-.gt.limp .gm{transform-origin:var(--hind) 100%;animation:gtLimp 1s cubic-bezier(.3,0,.3,1)}
-.gt.dead .gm{transform-origin:50% 55%;animation:gtFaint 3.4s cubic-bezier(.3,0,.3,1) forwards}
-.gt.crackle img{animation:gtCrackle .6s steps(6)}
-@keyframes gtBreath{0%,100%{transform:none}50%{transform:scale(1.006,1.014)}}
-@keyframes gtHop{0%,100%{transform:none}14%{transform:translateY(1.5%) scale(1.04,.94)}46%{transform:translateY(-17%) scale(.97,1.04) rotate(calc(var(--d)*-2deg))}76%{transform:translateY(1%) scale(1.05,.93)}88%{transform:translateY(-1.2%) scale(.99,1.02)}}
-@keyframes gtNod{0%,100%{transform:none}18%{transform:rotate(calc(var(--d)*1.8deg))}38%{transform:rotate(calc(var(--d)*-.9deg))}58%{transform:rotate(calc(var(--d)*1.5deg))}78%{transform:rotate(calc(var(--d)*-.4deg))}}
-@keyframes gtRear{0%,100%{transform:none}12%{transform:scale(1.03,.95)}34%,62%{transform:rotate(calc(var(--d)*-11deg)) translateY(-1%)}80%{transform:rotate(calc(var(--d)*1.5deg)) scale(1.04,.95)}90%{transform:scale(.99,1.02)}}
-@keyframes gtButt{0%,100%{transform:none}30%{transform:translateX(calc(var(--d)*-4%)) rotate(calc(var(--d)*-3deg))}54%{transform:translateX(calc(var(--d)*7%)) rotate(calc(var(--d)*5deg))}62%{transform:translateX(calc(var(--d)*4.5%)) rotate(calc(var(--d)*1deg))}}
-@keyframes gtShake{0%,100%{transform:none}10%{transform:rotate(1.6deg) scale(1.02)}20%{transform:rotate(-1.5deg) scale(1.025)}30%{transform:rotate(1.3deg) scale(1.025)}40%{transform:rotate(-1.1deg) scale(1.02)}50%{transform:rotate(.9deg) scale(1.015)}60%{transform:rotate(-.6deg) scale(1.01)}72%{transform:rotate(.3deg)}}
-@keyframes gtChew{0%,100%{transform:none}10%,30%,50%,70%,90%{transform:rotate(calc(var(--d)*.7deg)) scale(1,.995)}20%,40%,60%,80%{transform:rotate(calc(var(--d)*-.4deg))}}
-@keyframes gtLimp{0%,100%{transform:none}20%{transform:translateY(1%) scale(1.03,.95)}50%{transform:translateY(-9%) rotate(calc(var(--d)*4deg))}72%{transform:translateY(.5%) rotate(calc(var(--d)*-3deg)) scale(1.03,.96)}86%{transform:rotate(calc(var(--d)*1.5deg))}}
-@keyframes gtFaint{0%{transform:none}8%{transform:scale(1.04,.94)}20%{transform:translateY(-22%) rotate(calc(var(--d)*70deg))}34%{transform:translateY(4%) rotate(calc(var(--d)*180deg)) scale(1.04,.94)}42%{transform:translateY(1%) rotate(calc(var(--d)*176deg))}50%,62%,74%,86%{transform:translateY(2%) rotate(calc(var(--d)*180deg))}56%,80%{transform:translateY(2%) rotate(calc(var(--d)*181.5deg))}100%{transform:translateY(2%) rotate(calc(var(--d)*180deg))}}
-@keyframes gtCrackle{0%,100%{filter:drop-shadow(0 0 5px var(--glow))}33%{filter:drop-shadow(0 0 12px var(--glow)) brightness(1.5)}66%{filter:drop-shadow(0 0 3px var(--glow)) brightness(.95)}}
-.gsay{position:absolute;top:-5%;max-width:44%;z-index:6;background:color-mix(in srgb,var(--surface,var(--page,#fff)) 96%,transparent);color:var(--fg,var(--ink,#161927));border:1.5px solid color-mix(in srgb,var(--fg,var(--ink,#161927)) 70%,transparent);border-radius:14px;padding:7px 10px;font-size:12.5px;line-height:1.3;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.18);opacity:0;transform:translateY(6px) scale(.96);transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
+.gt.limp .gm{transform-origin:var(--hix) var(--hiy);animation:gtLimp 1s cubic-bezier(.3,0,.3,1)}
+.gt.stamp .gm{transform-origin:var(--hix) var(--hiy);animation:gtStamp .7s cubic-bezier(.3,0,.3,1)}
+.gt.zapped .gb{animation:gtZap 2.6s cubic-bezier(.3,0,.3,1)}
+.gt.zapped .core{animation:gtSinge 2.6s ease-out}
+@keyframes gtHop{0%,100%{transform:none}14%{transform:translateY(1.5%) scale(1.04,.94)}46%{transform:translateY(-15%) scale(.97,1.04) rotate(calc(var(--d)*-2deg))}76%{transform:translateY(1%) scale(1.05,.93)}88%{transform:translateY(-1%) scale(.99,1.02)}}
+@keyframes gtNod{0%,100%{transform:none}18%{transform:rotate(calc(var(--d)*1.6deg))}38%{transform:rotate(calc(var(--d)*-.8deg))}58%{transform:rotate(calc(var(--d)*1.3deg))}78%{transform:rotate(calc(var(--d)*-.3deg))}}
+@keyframes gtRear{0%,100%{transform:none}12%{transform:scale(1.03,.95)}34%,60%{transform:rotate(calc(var(--d)*-14deg)) translateY(-1%)}80%{transform:rotate(calc(var(--d)*1.5deg)) scale(1.04,.95)}90%{transform:scale(.99,1.02)}}
+@keyframes gtShake{0%,100%{transform:none}10%{transform:rotate(1.4deg) scale(1.02)}20%{transform:rotate(-1.3deg) scale(1.025)}30%{transform:rotate(1.1deg) scale(1.025)}40%{transform:rotate(-.9deg) scale(1.02)}50%{transform:rotate(.7deg) scale(1.015)}60%{transform:rotate(-.5deg) scale(1.01)}72%{transform:rotate(.25deg)}}
+@keyframes gtChew{0%,100%{transform:none}10%,30%,50%,70%,90%{transform:rotate(calc(var(--d)*.6deg)) scale(1,.996)}20%,40%,60%,80%{transform:rotate(calc(var(--d)*-.35deg))}}
+@keyframes gtLimp{0%,100%{transform:none}20%{transform:translateY(1%) scale(1.03,.95)}50%{transform:translateY(-8%) rotate(calc(var(--d)*4deg))}72%{transform:translateY(.5%) rotate(calc(var(--d)*-3deg)) scale(1.03,.96)}86%{transform:rotate(calc(var(--d)*1.3deg))}}
+@keyframes gtStamp{0%,100%{transform:none}30%{transform:rotate(calc(var(--d)*-5deg))}48%{transform:rotate(calc(var(--d)*.8deg)) scale(1.02,.97)}62%{transform:rotate(calc(var(--d)*-3deg))}78%{transform:rotate(calc(var(--d)*.5deg)) scale(1.015,.98)}}
+@keyframes gtZap{0%{transform:none}6%{transform:scale(1.02,.96)}14%{transform:scale(1.16,1.13)}40%{transform:scale(1.14,1.12)}52%{transform:scale(1.12,1.1) rotate(1.4deg)}58%{transform:scale(1.1,1.08) rotate(-1.4deg)}64%{transform:scale(1.07,1.06) rotate(1.1deg)}70%{transform:scale(1.04,1.03) rotate(-.8deg)}80%{transform:scale(1.01,1) rotate(.3deg)}100%{transform:none}}
+@keyframes gtSinge{0%{filter:drop-shadow(0 0 4px var(--glow))}5%{filter:brightness(4) saturate(0) drop-shadow(0 0 12px #fff)}12%{filter:brightness(.55) sepia(.6) saturate(1.4) drop-shadow(0 0 4px var(--glow))}55%{filter:brightness(.7) sepia(.4) drop-shadow(0 0 4px var(--glow))}100%{filter:drop-shadow(0 0 4px var(--glow))}}
+.gsay{position:absolute;top:-6%;max-width:44%;z-index:10;background:color-mix(in srgb,var(--surface,var(--page,#fff)) 96%,transparent);color:var(--fg,var(--ink,#161927));border:1.5px solid color-mix(in srgb,var(--fg,var(--ink,#161927)) 70%,transparent);border-radius:14px;padding:7px 10px;font-size:12.5px;line-height:1.3;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.18);opacity:0;transform:translateY(6px) scale(.96);transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
 .gsay.on{opacity:1;transform:none}
 .gsay small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:2px}
 .gsay.tg{left:0}.gsay.tg small{color:#3d7bff}.gsay.tn{right:0;text-align:right}.gsay.tn small{color:#c98a12}
 .gsay::after{content:"";position:absolute;bottom:-7px;width:11px;height:11px;background:inherit;border-right:inherit;border-bottom:inherit;transform:rotate(45deg)}
-.gsay.tg::after{right:20%}.gsay.tn::after{left:20%}
-.gspk{position:absolute;z-index:5;width:5px;height:5px;margin:-2.5px;border-radius:50%;pointer-events:none;background:#fff;box-shadow:0 0 6px 2px var(--c);animation:gSpk var(--t,.7s) cubic-bezier(.2,.7,.3,1) forwards}
+.gsay.tg::after{right:22%}.gsay.tn::after{left:22%}
+.gspk{position:absolute;z-index:7;width:5px;height:5px;margin:-2.5px;border-radius:50%;pointer-events:none;background:#fff;box-shadow:0 0 6px 2px var(--c);animation:gSpk var(--t,.7s) cubic-bezier(.2,.7,.3,1) forwards}
 @keyframes gSpk{0%{transform:none;opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
-.gclack{position:absolute;z-index:6;font:900 13px/1 system-ui,sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 0 6px #7fb2ff,0 0 12px #ffc35a;transform:translate(-50%,-50%);pointer-events:none;animation:gClack .8s cubic-bezier(.3,1.5,.5,1) forwards}
-@keyframes gClack{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}25%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-120%) scale(1)}}
-.gbolt{position:absolute;z-index:7;pointer-events:none;overflow:visible}
-.gbolt path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round;filter:drop-shadow(0 0 4px #7fb2ff) drop-shadow(0 0 10px #8a6dff)}
-.gbolt{animation:gBolt .5s steps(5) forwards}
-@keyframes gBolt{0%,40%,80%{opacity:1}20%,60%{opacity:.25}100%{opacity:0}}
-.gflash{position:absolute;inset:-10%;z-index:6;pointer-events:none;background:radial-gradient(circle at var(--fx) var(--fy),rgba(255,255,255,.95),rgba(170,200,255,.4) 18%,transparent 45%);animation:gFlash .55s ease-out forwards}
-@keyframes gFlash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
-/* ---- Bifröst ---- */
-.bf-beam{position:absolute;z-index:6;pointer-events:none;transform-origin:50% 100%;border-radius:50% 50% 10px 10px/20% 20% 10px 10px;opacity:.88;
- background:linear-gradient(90deg,transparent 0,rgba(255,77,109,.55) 10%,rgba(255,179,71,.7) 22%,rgba(255,242,117,.75) 34%,rgba(109,255,176,.75) 46%,rgba(77,210,255,.8) 58%,rgba(138,109,255,.75) 72%,rgba(255,109,217,.6) 86%,transparent 100%);
- box-shadow:0 0 18px 4px rgba(160,140,255,.45),0 0 40px 10px rgba(90,200,255,.25);filter:blur(1px) saturate(1.5);
- -webkit-mask-image:linear-gradient(transparent,#000 30%,#000 94%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 94%,transparent);animation:bfBeam 1.9s cubic-bezier(.3,0,.3,1) forwards}
-.bf-beam::before{content:"";position:absolute;left:34%;right:34%;top:0;bottom:0;border-radius:inherit;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.95) 45%,#fff);filter:blur(3px);animation:bfCore .18s steps(2) infinite}
-.bf-beam::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.95) 0 1px,transparent 1.6px) 0 0/9px 13px,radial-gradient(circle,rgba(255,255,255,.7) 0 1px,transparent 1.6px) 4px 6px/11px 17px;animation:bfRise .5s linear infinite}
-@keyframes bfCore{50%{opacity:.75}}
-@media (prefers-color-scheme:dark){.bf-beam{mix-blend-mode:screen;opacity:.95}}
-@keyframes bfBeam{0%{transform:scaleX(0);opacity:0}12%{transform:scaleX(1.15);opacity:1}20%{transform:scaleX(.92)}28%{transform:scaleX(1.04)}36%,72%{transform:scaleX(1);opacity:1}100%{transform:scaleX(0);opacity:0}}
-@keyframes bfRise{to{background-position:0 -26px,4px -28px}}
-.bf-ring{position:absolute;z-index:6;pointer-events:none;width:30%;aspect-ratio:3/1;transform:translate(-50%,-50%) scale(.2);border-radius:50%;
- background:conic-gradient(from 0deg,#ff4d6d,#ffb347,#fff275,#6dffb0,#4dd2ff,#8a6dff,#ff6dd9,#ff4d6d);-webkit-mask:radial-gradient(closest-side,transparent 62%,#000 66%,#000 78%,transparent 82%);mask:radial-gradient(closest-side,transparent 62%,#000 66%,#000 78%,transparent 82%);animation:bfRing .9s cubic-bezier(.2,.7,.3,1) forwards}
-@keyframes bfRing{0%{opacity:1;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}}
-.bf-rune{position:absolute;z-index:7;pointer-events:none;font:700 12px/1 serif;color:#fff;text-shadow:0 0 6px #8a6dff,0 0 10px #4dd2ff;animation:bfRune 1.3s cubic-bezier(.3,0,.4,1) forwards}
-@keyframes bfRune{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-120px) scale(1.1)}}
-.perch .rv.bf-out,.perch .gt.bf-out{animation:bfOut .75s cubic-bezier(.6,0,.8,.4) forwards!important}
-.perch .rv.bf-in,.perch .gt.bf-in{animation:bfIn 1s cubic-bezier(.2,.8,.3,1) both!important}
-@keyframes bfOut{0%{transform:none;filter:none;opacity:1}35%{transform:scale(.7,1.12);filter:brightness(1.8) drop-shadow(3px 0 0 rgba(255,0,90,.7)) drop-shadow(-3px 0 0 rgba(0,200,255,.7))}100%{transform:translateY(-34%) scale(.02,2.3);filter:brightness(5) drop-shadow(6px 0 0 rgba(255,0,90,.8)) drop-shadow(-6px 0 0 rgba(0,200,255,.8));opacity:0}}
-@keyframes bfIn{0%{transform:translateY(-40%) scale(.02,2.4);filter:brightness(5) drop-shadow(6px 0 0 rgba(255,0,90,.8)) drop-shadow(-6px 0 0 rgba(0,200,255,.8));opacity:0}40%{transform:translateY(-8%) scale(.45,1.35);filter:brightness(2.4) drop-shadow(3px 0 0 rgba(255,0,90,.6)) drop-shadow(-3px 0 0 rgba(0,200,255,.6));opacity:1}66%{transform:scale(1.08,.9);filter:brightness(1.25)}82%{transform:scale(.98,1.03);filter:none}100%{transform:none;filter:none}}
-@media (prefers-reduced-motion:reduce){.gt .gb,.gt .gm{animation:none!important}}
+.gchip{position:absolute;z-index:7;width:4px;height:3px;border-radius:1px;background:#6b5a44;pointer-events:none;animation:gChip .9s cubic-bezier(.3,0,.7,1) forwards}
+@keyframes gChip{0%{transform:none;opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.gsmoke{position:absolute;z-index:7;width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(circle,rgba(120,110,125,.55),rgba(120,110,125,0) 70%);pointer-events:none;animation:gSmoke 1.6s ease-out forwards}
+@keyframes gSmoke{0%{transform:scale(.4);opacity:0}20%{opacity:1}100%{transform:translate(var(--x),-40px) scale(2.4);opacity:0}}
+.gclack{position:absolute;z-index:9;font:900 15px/1 system-ui,sans-serif;letter-spacing:.06em;color:#fff;-webkit-text-stroke:.6px #3a1d7a;text-shadow:0 0 6px #9b6dff,0 0 14px #ffc35a;transform:translate(-50%,-50%);pointer-events:none;animation:gClack .9s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes gClack{0%{opacity:0;transform:translate(-50%,-30%) scale(.3)}22%{opacity:1;transform:translate(-50%,-70%) scale(1.25) rotate(-6deg)}100%{opacity:0;transform:translate(-50%,-140%) scale(1) rotate(-6deg)}}
+.gshock{position:absolute;z-index:8;width:12px;height:12px;margin:-6px;border-radius:50%;border:2px solid rgba(255,255,255,.95);box-shadow:0 0 10px #a77bff,inset 0 0 8px #ffd27a;pointer-events:none;animation:gShock .55s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes gShock{0%{transform:scale(.3);opacity:1}100%{transform:scale(7);opacity:0;border-width:.5px}}
+.gstar{position:absolute;z-index:8;font:12px/1 serif;color:#ffe28a;text-shadow:0 0 5px #b48cff;pointer-events:none;animation:gStar 1.5s linear forwards}
+@keyframes gStar{0%{opacity:0;transform:rotate(var(--a)) translateX(12px) rotate(calc(-1*var(--a)))}15%,80%{opacity:1}100%{opacity:0;transform:rotate(calc(var(--a) + 540deg)) translateX(12px) rotate(calc(-1*var(--a) - 540deg))}}
+.gbolt{position:absolute;z-index:9;pointer-events:none;overflow:visible}
+.gbolt path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 4px #9fd0ff) drop-shadow(0 0 10px #8a5cff)}
+.gbolt{animation:gBolt .55s steps(6) forwards}
+@keyframes gBolt{0%,34%,67%{opacity:1}17%,50%{opacity:.2}100%{opacity:0}}
+.gflash{position:absolute;inset:-12%;z-index:8;pointer-events:none;background:radial-gradient(circle at var(--fx) var(--fy),rgba(255,255,255,.95),rgba(200,175,255,.45) 16%,transparent 42%);animation:gFlash .5s ease-out forwards}
+@keyframes gFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.perch.gt-quake>.gt,.perch.gt-quake>img{animation:gQuake .32s linear}
+@keyframes gQuake{0%,100%{translate:0 0}15%{translate:-3px 1px}30%{translate:3px -1px}45%{translate:-2px 1px}60%{translate:2px 0}80%{translate:-1px 0}}
+.bf-canvas{position:absolute;left:-6%;width:112%;top:-55%;height:160%;z-index:7;pointer-events:none}
+.bf-rune{position:absolute;z-index:8;pointer-events:none;font:700 12px/1 serif;color:#fff;text-shadow:0 0 6px #8a5cff,0 0 12px #b26bff;animation:bfRune 1.4s cubic-bezier(.3,0,.4,1) forwards}
+@keyframes bfRune{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-120px) scale(1.1) rotate(25deg)}}
+.perch .rv.bf-out,.perch .gt .gw.bf-out{animation:bfOut .8s cubic-bezier(.6,0,.8,.4) forwards!important}
+.perch .rv.bf-in,.perch .gt .gw.bf-in{animation:bfIn 1.05s cubic-bezier(.2,.8,.3,1) both!important}
+@keyframes bfOut{0%{transform:none;filter:none;opacity:1}35%{transform:scale(.72,1.12);filter:brightness(1.7) saturate(1.4) drop-shadow(3px 0 0 rgba(255,80,210,.6)) drop-shadow(-3px 0 0 rgba(90,200,255,.6)) drop-shadow(0 0 10px rgba(138,92,255,.9))}100%{transform:translateY(-34%) scale(.02,2.3);filter:brightness(4) drop-shadow(6px 0 0 rgba(255,80,210,.8)) drop-shadow(-6px 0 0 rgba(90,200,255,.8)) drop-shadow(0 0 16px rgba(138,92,255,1));opacity:0}}
+@keyframes bfIn{0%{transform:translateY(-40%) scale(.02,2.4);filter:brightness(4) drop-shadow(6px 0 0 rgba(255,80,210,.8)) drop-shadow(-6px 0 0 rgba(90,200,255,.8)) drop-shadow(0 0 16px rgba(138,92,255,1));opacity:0}40%{transform:translateY(-8%) scale(.45,1.35);filter:brightness(2.2) drop-shadow(3px 0 0 rgba(255,80,210,.6)) drop-shadow(-3px 0 0 rgba(90,200,255,.6)) drop-shadow(0 0 10px rgba(138,92,255,.9));opacity:1}66%{transform:scale(1.07,.91);filter:brightness(1.25) drop-shadow(0 0 6px rgba(138,92,255,.6))}82%{transform:scale(.985,1.025);filter:none}100%{transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.gt *{animation:none!important}}
 `;
 let styled = false;
-function style(){ if(styled) return; styled = true; const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
+function style(){
+ if(styled) return; styled = true;
+ const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s);
+ // the fur filter: a slow, drifting noise field nudges the outer tufts of wool
+ const svg = document.createElementNS("http://www.w3.org/2000/svg","svg"); svg.setAttribute("width","0"); svg.setAttribute("height","0"); svg.style.position = "absolute";
+ svg.innerHTML = '<filter id="gtFur" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.05 0.11" numOctaves="2" seed="4" result="n">'+
+  '<animate attributeName="baseFrequency" dur="5s" values="0.05 0.11;0.056 0.122;0.047 0.104;0.05 0.11" repeatCount="indefinite"/></feTurbulence>'+
+  '<feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter>';
+ document.body.appendChild(svg);
+}
 
 // ---------------- the perch ----------------
-const S = {who:"ravens", busy:false, since:Date.now(), until:0, nextSwap:0, visMs:0, last:0, talkAt:0, moveAt:0, died:false, timers:[]};
+const S = {who:"ravens", busy:false, since:Date.now(), until:0, nextSwap:0, visMs:0, last:0, talkAt:0, moveAt:0, gag:false, timers:[], leaving:false};
 try{ const v = JSON.parse(sessionStorage.getItem("az-perch-"+P)||"null"); if(v && v.who==="goats" && v.until > Date.now()){ S.who = "goats"; S.until = v.until; } }catch(e){}
 const save = () => { try{ sessionStorage.setItem("az-perch-"+P, JSON.stringify({who:S.who, until:S.until})); }catch(e){} };
 const perches = () => [...document.querySelectorAll(PERCH_SEL)].filter(p => p.querySelector(".rv"));
 const main = () => perches().find(p => p.id === "pCx" || p.id === "pHero");
 function onScreen(p){ if(!p || !p.isConnected || document.hidden) return false; const r = p.getBoundingClientRect(); return r.width > 40 && r.bottom > 60 && r.top < innerHeight - 60; }
-// where each raven's feet are, as fractions of the perch (from the rig itself, so it follows any layout)
-function feet(p, k){
- const b = p.querySelector('.rv[data-rv="'+k+'"] > .lyr.body'); const F = k==="h" ? [.67,.87] : [.51,.84];
- if(!b || !p.offsetWidth) return k==="h" ? [.31,.79] : [.71,.78];
- return [(b.offsetLeft + b.offsetWidth*F[0])/p.offsetWidth, (b.offsetTop + b.offsetHeight*F[1])/p.offsetHeight];
-}
-function place(p){
- const W = p.offsetWidth, H = p.offsetHeight; if(!W) return;
- const fh = feet(p,"h"), fm = feet(p,"m");
- for(const k of ["tg","tn"]){
-  const g = G[k], el = p.querySelector(".gt."+k); if(!el) continue;
-  const w = W*g.w, h = w*g.ar, fx = k==="tg" ? g.foot : g.foot, fy = (k==="tg" ? fh[1] : fm[1]) + .012;
-  el.style.width = w+"px"; el.style.height = h+"px"; el.style.left = (fx*W - g.hoof*w)+"px"; el.style.top = (fy*H - h)+"px";
- }
+const pct = v => (v*100).toFixed(2)+"%";
+function goatHTML(k){
+ const g = G[k], motes = Array.from({length:9}, (_,i) => '<i style="left:'+(12+i*9+rnd(-4,4)).toFixed(1)+'%;--mc:'+g.motes[i%g.motes.length]+';--md:'+rnd(2.6,4.6).toFixed(2)+'s;--mdl:-'+rnd(0,4).toFixed(2)+'s;--mx:'+rnd(-14,14).toFixed(0)+'px;--my:-'+rnd(40,90).toFixed(0)+'px"></i>').join("");
+ const src = n => 'goats/'+k+'_'+n+'.webp';
+ return '<div class="gt '+k+'" data-gt="'+k+'" hidden style="left:'+g.L+'%;top:'+g.T+'%;width:'+g.W+'%;height:'+(g.W*g.ar*1264/848).toFixed(3)+'%;transform:rotate('+g.rot+'deg);'+
+  '--d:'+g.d+';--glow:'+g.glow+';--hcx:'+pct(g.hoofC[0])+';--hcy:'+pct(g.hoofC[1])+';--hix:'+pct(g.hind[0])+';--hiy:'+pct(g.hind[1])+';--tx:'+pct(g.tail[0])+';--ty:'+pct(g.tail[1])+';--bx:'+pct(g.beard[0])+';--by:'+pct(g.beard[1])+'">'+
+  '<div class="gw"><div class="gm"><div class="gb">'+
+   '<i class="aura" style="-webkit-mask-image:url('+src("sil")+');mask-image:url('+src("sil")+')"><b></b></i>'+
+   '<img class="ly core" src="'+src("core")+'" alt="" draggable="false">'+
+   '<img class="ly band" src="'+src("band")+'" alt="" draggable="false">'+
+   '<img class="ly tail" src="'+src("tail")+'" alt="" draggable="false">'+
+   '<img class="ly beard" src="'+src("beard")+'" alt="" draggable="false">'+
+   '<img class="ly bolt" src="'+src("bolt")+'" alt="" draggable="false">'+
+   '<img class="ly bolt b2" src="'+src("bolt")+'" alt="" draggable="false">'+
+   '<img class="ly glow" src="'+src("glow")+'" alt="" draggable="false">'+
+   '<div class="motes">'+motes+'</div>'+
+  '</div></div></div></div>';
 }
 function ensure(p){
  style();
  if(!p.querySelector(".gt")){
+  const base = p.querySelector(":scope>img");
+  if(base){ const b = document.createElement("img"); b.className = "gt-branch"; b.src = "goats/branch.webp"; b.alt = ""; b.draggable = false; b.setAttribute("style", base.getAttribute("style")||""); base.after(b); }
   const big = p.id === "pCx" || p.id === "pHero";
-  p.insertAdjacentHTML("beforeend", ["tg","tn"].map(k => { const g = G[k];
-   return '<div class="gt '+k+'" data-gt="'+k+'" hidden style="--d:'+g.d+';--hx:'+(g.hoof*100)+'%;--hind:'+(g.hind*100)+'%;--glow:'+g.glow+'"><div class="gm"><div class="gb"><img src="'+g.src+'" alt="" draggable="false"></div></div></div>'; }).join("")
-   + (big ? '<div class="gsay tg"></div><div class="gsay tn"></div>' : ''));
-  if(!p._gtRO && "ResizeObserver" in window){ p._gtRO = new ResizeObserver(() => place(p)); p._gtRO.observe(p); }
+  p.insertAdjacentHTML("beforeend", goatHTML("tg") + goatHTML("tn") + (big ? '<div class="gsay tg"></div><div class="gsay tn"></div>' : ''));
  }
- place(p);
- const on = S.who === "goats" && !S.busy;
  if(!S.busy){ p.classList.toggle("gt-on", S.who === "goats"); p.querySelectorAll(".gt").forEach(g => g.hidden = S.who !== "goats"); }
- return on;
 }
 const goatEls = k => perches().map(p => p.querySelector(".gt."+k)).filter(Boolean);
 function anim(k, cls, ms){ goatEls(k).forEach(el => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); clearTimeout(el["_"+cls]); el["_"+cls] = setTimeout(() => el.classList.remove(cls), ms); }); }
 
+// a point on a goat's sprite, in perch pixels (follows the goat's tilt; ignores in-flight motion)
+function gp(p, k, fx, fy){
+ const g = G[k], el = p.querySelector(".gt."+k); if(!el) return [0,0];
+ const w = el.offsetWidth, h = el.offsetHeight, a = g.rot*Math.PI/180, x = fx*w, y = fy*h;
+ return [el.offsetLeft + x*Math.cos(a) - y*Math.sin(a), el.offsetTop + x*Math.sin(a) + y*Math.cos(a)];
+}
+const hornTip = (p,k) => gp(p, k, k==="tg" ? G.tg.horn[1]-.06 : G.tn.horn[0]+.06, .06);
+
 // ---------------- effects ----------------
-function pt(p, k, which){ const el = p.querySelector(".gt."+k), g = G[k]; if(!el) return [0,0]; const v = g[which];
- return [el.offsetLeft + el.offsetWidth*v[0], el.offsetTop + el.offsetHeight*v[1]]; }
-function sparks(k, n, color){
- const p = main(); if(!p || !onScreen(p)) return; const [x,y] = pt(p,k,"horn");
- for(let i=0;i<(n||8);i++){ const s = document.createElement("i"); s.className = "gspk"; const a = rnd(0,Math.PI*2), r = rnd(14,38);
-  s.style.cssText = "left:"+(x+rnd(-8,8))+"px;top:"+(y+rnd(-4,10))+"px;--x:"+(Math.cos(a)*r)+"px;--y:"+(Math.sin(a)*r - 8)+"px;--t:"+rnd(.45,.85)+"s;--c:"+(color||G[k].col);
-  p.appendChild(s); setTimeout(() => s.remove(), 900); }
+function add(p, el, ms){ p.appendChild(el); setTimeout(() => el.remove(), ms); return el; }
+function sparks(k, n, color, at){
+ const p = main(); if(!p || !onScreen(p)) return; const [x,y] = at || hornTip(p,k);
+ for(let i=0;i<(n||8);i++){ const s = document.createElement("i"); s.className = "gspk"; const a = rnd(0,Math.PI*2), r = rnd(14,42);
+  s.style.cssText = "left:"+(x+rnd(-6,6))+"px;top:"+(y+rnd(-4,8))+"px;--x:"+(Math.cos(a)*r)+"px;--y:"+(Math.sin(a)*r - 10)+"px;--t:"+rnd(.45,.9)+"s;--c:"+(color||G[k].col);
+  add(p, s, 950); }
 }
-function clack(text){ const p = main(); if(!p || !onScreen(p)) return;
- const a = pt(p,"tg","mouth"), b = pt(p,"tn","mouth"), d = document.createElement("div"); d.className = "gclack"; d.textContent = text || "CLACK!";
- d.style.left = ((a[0]+b[0])/2)+"px"; d.style.top = (Math.min(a[1],b[1]) - 6)+"px"; p.appendChild(d); setTimeout(() => d.remove(), 850);
- sparks("tg",6,"#ffc35a"); sparks("tn",6,"#7fb2ff"); }
-function bolt(p, x, y){
- const H = y + p.offsetHeight*.25, svg = document.createElementNS("http://www.w3.org/2000/svg","svg"); svg.setAttribute("class","gbolt");
- svg.style.cssText = "left:0;top:"+(-p.offsetHeight*.25)+"px;width:"+p.offsetWidth+"px;height:"+H+"px"; svg.setAttribute("viewBox","0 0 "+p.offsetWidth+" "+H);
- let d = "M"+(x+rnd(-20,20))+" 0", cx = x; for(let i=1;i<=7;i++){ cx = x + rnd(-14,14)*(1-i/8); d += " L"+cx+" "+(H*i/7); }
- svg.innerHTML = '<path d="'+d+'"/>'; p.appendChild(svg); setTimeout(() => svg.remove(), 520);
- const f = document.createElement("div"); f.className = "gflash"; f.style.setProperty("--fx", (x/p.offsetWidth*100)+"%"); f.style.setProperty("--fy", (y/p.offsetHeight*100)+"%");
- p.appendChild(f); setTimeout(() => f.remove(), 600);
+function chips(p, k, n){ // bits of bark kicked up from the branch
+ [0,1].forEach(j => { const hp = gp(p, k, j ? (k==="tg"?.83:.22) : (k==="tg"?.65:.35), .99);
+  for(let i=0;i<n;i++){ const c = document.createElement("i"); c.className = "gchip";
+   c.style.cssText = "left:"+(hp[0]+rnd(-6,6))+"px;top:"+(hp[1]-2)+"px;--x:"+rnd(-18,18)+"px;--y:"+rnd(10,34)+"px;--r:"+rnd(-200,200)+"deg;background:"+pick(["#6b5a44","#4f6b33","#857056"]);
+   add(p, c, 950); } });
 }
+function bolt(p, x0, y0, x1, y1, w){
+ const L = Math.hypot(x1-x0, y1-y0), n = Math.max(5, Math.round(L/18)), svg = document.createElementNS("http://www.w3.org/2000/svg","svg"); svg.setAttribute("class","gbolt");
+ svg.style.cssText = "left:0;top:0;width:"+p.offsetWidth+"px;height:"+p.offsetHeight+"px"; svg.setAttribute("viewBox","0 0 "+p.offsetWidth+" "+p.offsetHeight);
+ const nx = -(y1-y0)/L, ny = (x1-x0)/L; let d = "M"+x0.toFixed(1)+" "+y0.toFixed(1), br = "";
+ for(let i=1;i<=n;i++){ const t = i/n, j = i<n ? rnd(-1,1)*(w||12)*Math.sin(Math.PI*t) : 0, x = x0+(x1-x0)*t+nx*j, y = y0+(y1-y0)*t+ny*j; d += " L"+x.toFixed(1)+" "+y.toFixed(1);
+  if(i>1 && i<n-1 && Math.random()<.3){ br += '<path style="stroke-width:1.2" d="M'+x.toFixed(1)+' '+y.toFixed(1)+' l'+rnd(-16,16).toFixed(1)+' '+rnd(4,16).toFixed(1)+' l'+rnd(-8,8).toFixed(1)+' '+rnd(4,10).toFixed(1)+'"/>'; } }
+ svg.innerHTML = '<path d="'+d+'"/>'+br; add(p, svg, 600);
+}
+function flash(p, x, y){ const f = document.createElement("div"); f.className = "gflash"; f.style.setProperty("--fx", ((x/p.offsetWidth*100+12)/1.24).toFixed(2)+"%"); f.style.setProperty("--fy", ((y/p.offsetHeight*100+12)/1.24).toFixed(2)+"%"); add(p, f, 550); }
 
 // ---------------- talking ----------------
 const BUSYT = {tg:0, tn:0};
+const free = () => Date.now() > BUSYT.tg && Date.now() > BUSYT.tn;
 function say(k, line, ms){
  const p = main(); if(!p || !onScreen(p)) return false;
  const b = p.querySelector(".gsay."+k); if(!b) return false;
  const o = p.querySelector(".gsay."+(k==="tg"?"tn":"tg")); if(o) o.classList.remove("on");
  b.innerHTML = '<small>'+G[k].name+'</small>'+esc(line);
- anim(k, "nod", 1300); BUSYT[k] = Date.now() + 1500;
+ if(Date.now() > BUSYT[k]) anim(k, "nod", 1300);
  setTimeout(() => b.classList.add("on"), 120); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("on"), ms || 4200);
  return true;
 }
 function exchange(ex){ if(!say(ex[0][0], ex[0][1], 3400)) return; S.timers.push(setTimeout(() => { if(S.who==="goats" && !S.busy) say(ex[1][0], ex[1][1], 3800); }, 2900)); }
+let recent = [];
 function talk(){
  const live = liveLines(pulse), r = Math.random();
- if(live.length && r < .3){ const l = pick(live); say(l[0], l[1]); return; }
- if(r < .72) exchange(pick(BANTER)); else { const k = Math.random()<.5 ? "tg" : "tn"; say(k, pick(SOLO[k])); }
+ if(live.length && r < .28){ const l = pick(live); say(l[0], l[1]); return; }
+ if(r < .74){ let ex, n = 0; do { ex = pick(BANTER); } while(recent.includes(ex) && ++n < 12); recent = [ex].concat(recent).slice(0, 8); exchange(ex); }
+ else { const k = Math.random()<.5 ? "tg" : "tn"; say(k, pick(SOLO[k])); }
 }
 
-// ---------------- moves ----------------
+// ---------------- the head-clash: back up, rear, drop, horns meet ----------------
+// Keyframes for Tanngrisnir (facing right); mirrored for Tanngnjóstr. [ms, x% of width, y% of height, rotation° about the hind hooves]
+const CLASH = [[0,0,0,0],[340,-4,.6,2.5],[520,-4.5,.8,3],[700,-4.4,.6,2.5],[980,-2,-1.5,-19],[1120,-1.2,-2.2,-22],[1300,5.2,0,6],[1420,5.2,0,6],[1600,1.2,.3,-3.5],[1820,.3,0,1.8],[2100,0,0,-.6],[2400,0,0,0]];
+const HIT = 1300, STOP = 120;
+function clashPose(t){
+ const K = CLASH, n = K.length; if(t <= 0 || t >= K[n-1][0]) return [0,0,0];
+ let i = 0; while(K[i+1][0] < t) i++;
+ const a = K[i], b = K[i+1], u = (t - a[0])/(b[0]-a[0]);
+ // the drop into the hit is fast and straight: it accelerates and never overshoots before contact
+ if(b[0] === HIT) return [1,2,3].map(c => a[c] + (b[c]-a[c])*u*u);
+ const tan = (j,c) => j<=0||j>=n-1||K[j][0]===HIT ? 0 : (K[j+1][c]-K[j-1][c])/(K[j+1][0]-K[j-1][0]);
+ const h = c => { const dt = b[0]-a[0], m0 = tan(i,c)*dt, m1 = tan(i+1,c)*dt, u2 = u*u, u3 = u2*u;
+  return (2*u3-3*u2+1)*a[c] + (u3-2*u2+u)*m0 + (-2*u3+3*u2)*b[c] + (u3-u2)*m1; };
+ return [h(1),h(2),h(3)];
+}
+let clashing = false;
+function clash(){
+ const p = main(); if(!p || !onScreen(p) || clashing) return;
+ clashing = true; BUSYT.tg = BUSYT.tn = Date.now() + 2800;
+ const els = ["tg","tn"].map(k => [k, p.querySelector(".gt."+k+" .gm")]);
+ els.forEach(([k,m]) => { m.style.animation = "none"; m.style.transformOrigin = "var(--hix) var(--hiy)"; });
+ const t0 = performance.now(); let hit = false;
+ S.timers.push(setTimeout(() => { chips(p,"tg",2); chips(p,"tn",2); }, 420));
+ const step = now => {
+  let t = now - t0;
+  if(t >= HIT && t < HIT+STOP) t = HIT;            // hit-stop: a beat of stillness sells the impact
+  else if(t >= HIT+STOP) t -= STOP;
+  if(!hit && now - t0 >= HIT){ hit = true; impact(p); }
+  const q = clashPose(t), since = now - t0 - HIT, sq = hit && since < STOP+160 ? .04*(1 - since/(STOP+160)) : 0;
+  els.forEach(([k,m]) => { const d = G[k].d;
+   m.style.transform = "translate("+(q[0]*d).toFixed(2)+"%,"+q[1].toFixed(2)+"%) rotate("+(q[2]*d).toFixed(2)+"deg) scale("+(1+sq).toFixed(3)+","+(1-sq).toFixed(3)+")"; });
+  if(t < CLASH[CLASH.length-1][0]) requestAnimationFrame(step);
+  else { els.forEach(([k,m]) => { m.style.transform = ""; m.style.animation = ""; m.style.transformOrigin = ""; }); clashing = false; }
+ };
+ requestAnimationFrame(step);
+}
+function impact(p){
+ const a = p.querySelector(".gt.tg .core").getBoundingClientRect(), b = p.querySelector(".gt.tn .core").getBoundingClientRect(), r = p.getBoundingClientRect();
+ const x = ((a.right - a.width*.07) + (b.left + b.width*.07))/2 - r.left, y = Math.min(a.top + a.height*.16, b.top + b.height*.16) - r.top;
+ flash(p, x, y);
+ for(let i=0;i<2;i++){ const s = document.createElement("i"); s.className = "gshock"; s.style.left = x+"px"; s.style.top = y+"px"; s.style.animationDelay = (i*90)+"ms"; add(p, s, 700); }
+ const c = document.createElement("div"); c.className = "gclack"; c.textContent = pick(["KRAK!","BOOM!","CLANG!","THOOM!"]); c.style.left = x+"px"; c.style.top = (y-8)+"px"; add(p, c, 950);
+ sparks("tg", 14, "#7fb2ff", [x,y]); sparks("tn", 14, "#ffc35a", [x,y]); sparks("tg", 8, "#b26bff", [x,y]);
+ bolt(p, x-28, y-4, x+28, y+6, 8);
+ p.classList.remove("gt-quake"); void p.offsetWidth; p.classList.add("gt-quake"); setTimeout(() => p.classList.remove("gt-quake"), 340);
+ chips(p,"tg",4); chips(p,"tn",4);
+ goatEls("tg").concat(goatEls("tn")).forEach(el => { el.classList.add("surge"); setTimeout(() => el.classList.remove("surge"), 900); });
+ const k = Math.random()<.5 ? "tg" : "tn", hp = gp(p, k, k==="tg" ? .78 : .22, .02);
+ S.timers.push(setTimeout(() => { for(let i=0;i<3;i++){ const s = document.createElement("span"); s.className = "gstar"; s.textContent = "✦"; s.style.left = hp[0]+"px"; s.style.top = hp[1]+"px"; s.style.setProperty("--a", (i*120)+"deg"); add(p, s, 1550); } }, 350));
+ if(Math.random() < .55) S.timers.push(setTimeout(() => say(k, pick(k==="tg" ? ["Worth it.","Did we win? I think we won.","Again! AGAIN!"] : ["*grinds teeth* ...ow.","My leg. My other leg. Everything.","Fine. You win. This time."]), 2600), 1500));
+}
+
+// ---------------- Mjölnir zap: a bolt from Thor straight into the wool ----------------
+function zap(){
+ const p = main(); if(!p || !onScreen(p)) return; S.gag = true;
+ const k = Math.random()<.5 ? "tg" : "tn", o = k==="tg" ? "tn" : "tg"; BUSYT[k] = BUSYT[o] = Date.now() + 4200;
+ say(o, pick(["Uh oh. Hammer weather.","Thor's awake.","Was that thunder or your stomach?"]), 1700);
+ S.timers.push(setTimeout(() => {
+  const [x,y] = gp(p, k, k==="tg" ? .55 : .45, .2);
+  bolt(p, x + rnd(-30,30), -p.offsetHeight*.45, x, y, 26); setTimeout(() => bolt(p, x + rnd(-20,20), -p.offsetHeight*.45, x, y, 18), 90);
+  flash(p, x, y); anim(k, "zapped", 2600); sparks(k, 18, G[k].col, [x,y]); sparks(k, 10, "#ffffff", [x,y]);
+  p.classList.remove("gt-quake"); void p.offsetWidth; p.classList.add("gt-quake"); setTimeout(() => p.classList.remove("gt-quake"), 340);
+  for(let i=0;i<6;i++) setTimeout(() => { const [sx,sy] = gp(p, k, rnd(.25,.75), rnd(.15,.4)); const s = document.createElement("i"); s.className = "gsmoke"; s.style.left = sx+"px"; s.style.top = sy+"px"; s.style.setProperty("--x", rnd(-12,12)+"px"); add(p, s, 1700); }, 250 + i*160);
+ }, 1300));
+ S.timers.push(setTimeout(() => { anim(k, "shake", 750); sparks(k, 8); }, 3000));
+ S.timers.push(setTimeout(() => say(k, pick(k==="tg" ? ["[System: Goat recharged. Fur: crispy.]","I'M FINE. I'm better than fine. I'm toasted.","Thor says hi. Loudly."] : ["[System: Status effect: Singed.]","...I smell like dinner. Again.","Bro, I'm not an undead. I'm medium-rare."]), 3200), 3200));
+}
+
+// ---------------- idle moves ----------------
 function move(){
  const r = Math.random();
- if(r < .16){ anim("tg","hop",900); setTimeout(() => sparks("tg",5),380); }
- else if(r < .3){ anim("tn","limp",1000); }
- else if(r < .42){ anim("tg","rear",1200); setTimeout(() => sparks("tg",10),400); }
- else if(r < .54){ anim("tn","chew",1600); }
- else if(r < .66){ anim("tg","butt",950); anim("tn","butt",950); setTimeout(() => clack(pick(["CLACK!","BONK!","KRAK!"])), 500); }
- else if(r < .78){ const k = Math.random()<.5 ? "tg" : "tn"; anim(k,"shake",750); anim(k,"crackle",600); sparks(k,7); }
- else if(r < .88){ anim("tn","rear",1200); setTimeout(() => sparks("tn",10),400); }
- else if(!S.died && Date.now() - S.since > 15000){ faint(); }
- else { anim("tg","hop",900); }
+ if(r < .14){ anim("tg","hop",900); setTimeout(() => sparks("tg",5),380); }
+ else if(r < .26){ anim("tn","limp",1000); }
+ else if(r < .38){ anim("tg","rear",1250); setTimeout(() => sparks("tg",10),420); }
+ else if(r < .48){ anim("tn","chew",1600); }
+ else if(r < .66){ clash(); }
+ else if(r < .76){ const k = Math.random()<.5 ? "tg" : "tn"; anim(k,"shake",750); goatEls(k).forEach(el => { el.classList.add("surge"); setTimeout(() => el.classList.remove("surge"), 700); }); sparks(k,7); }
+ else if(r < .86){ anim("tn","rear",1250); setTimeout(() => sparks("tn",10),420); }
+ else if(!S.gag && Date.now() - S.since > 14000){ zap(); }
+ else { anim(Math.random()<.5?"tg":"tn","stamp",700); }
 }
-// the running gag: one keels over, Thor's hammer brings him back
-function faint(){
- S.died = true; const k = Math.random()<.5 ? "tg" : "tn", o = k==="tg" ? "tn" : "tg";
- anim(k, "dead", 3400); BUSYT[k] = BUSYT[o] = Date.now() + 5200;
- S.timers.push(setTimeout(() => say(o, pick(["Not again.","He's fine. Probably.","[System: Goat has fainted. Respawn in 3... 2...]"]), 2400), 700));
- S.timers.push(setTimeout(() => { const p = main(); if(p && onScreen(p)){ const [x,y] = pt(p,k,"horn"); bolt(p, x, y); } }, 3000));
- S.timers.push(setTimeout(() => { anim(k,"hop",900); sparks(k,12); say(k, pick(["BRO, I'M NOT AN UNDEAD!","Mjölnir-certified. I'm back.","Let's get busy, Sockethole!"]), 3200); }, 3420));
-}
+// now and then the lightning in the wool surges on its own
+function surgeLoop(){ if(S.who === "goats" && !document.hidden){ const k = Math.random()<.5 ? "tg" : "tn"; goatEls(k).forEach(el => { el.classList.add("surge"); setTimeout(() => el.classList.remove("surge"), rnd(250,600)); }); } setTimeout(surgeLoop, rnd(2500, 6000)); }
+setTimeout(surgeLoop, 3000);
 
 // ---------------- Bifröst ----------------
-const RUNES = "ᛒᛁᚠᚱᛟᛋᛏᚦᚢᚨᛗᛃ";
+// A canvas aurora: soft blended violet light with ribbons of the bridge's colours, a bright core, and motes spiralling up it.
+function bifrost(p, beams, ms){
+ const cv = document.createElement("canvas"); cv.className = "bf-canvas"; p.appendChild(cv);
+ const dpr = Math.min(2, devicePixelRatio || 1), W = p.offsetWidth*1.12, H = p.offsetHeight*1.6, ox = p.offsetWidth*.06, oy = p.offsetHeight*.55;
+ cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); const c = cv.getContext("2d"); c.scale(dpr,dpr);
+ const dark = DARK(), t0 = performance.now(), off = document.createElement("canvas"), oc = off.getContext("2d");
+ const mot = beams.map(() => Array.from({length:70}, () => ({a:rnd(0,Math.PI*2), r:rnd(.08,.55), v:rnd(.25,.7), s:rnd(.7,2.4), y:rnd(0,1), h:pick([268,276,284,292,300,312,322,196,206]), sp:rnd(1.5,3.2)*(Math.random()<.5?-1:1)})));
+ const comp = dark ? "lighter" : "source-over";
+ const draw = now => {
+  const t = (now - t0)/ms; if(t >= 1 || !cv.isConnected){ cv.remove(); return; }
+  const e = t < .2 ? sm(t/.2) : t > .74 ? 1 - sm((t-.74)/.26) : 1, ts = (now - t0)/1000;
+  c.clearRect(0,0,W,H);
+  beams.forEach((b, bi) => {
+   const x = b[0] + ox, hh = b[1] + oy, bw = b[2]*(.55 + .45*e);
+   // 1. haze: a broad, soft violet column, white-hot in the middle, fading upward
+   off.width = Math.ceil(bw*2.6); off.height = Math.ceil(hh+20);
+   const hg = oc.createLinearGradient(0,0,off.width,0), hue = 272 + 12*Math.sin(ts*1.3 + bi);
+   hg.addColorStop(0,"hsla("+(hue-70)+",90%,65%,0)"); hg.addColorStop(.18,"hsla("+(hue-75)+",95%,62%,.2)"); hg.addColorStop(.33,"hsla("+hue+",92%,60%,.55)");
+   hg.addColorStop(.45,"hsla("+(hue+8)+",90%,80%,.85)"); hg.addColorStop(.5,"rgba(255,250,255,.95)"); hg.addColorStop(.55,"hsla("+(hue+18)+",90%,80%,.85)");
+   hg.addColorStop(.67,"hsla("+(hue+36)+",92%,64%,.55)"); hg.addColorStop(.82,"hsla("+(hue+50)+",95%,66%,.2)"); hg.addColorStop(1,"hsla("+(hue+55)+",90%,65%,0)");
+   oc.fillStyle = hg; oc.fillRect(0,0,off.width,off.height);
+   oc.globalCompositeOperation = "destination-in";
+   const vg = oc.createLinearGradient(0,0,0,off.height); vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(.35,"rgba(0,0,0,.6)"); vg.addColorStop(.88,"rgba(0,0,0,1)"); vg.addColorStop(1,"rgba(0,0,0,.55)");
+   oc.fillStyle = vg; oc.fillRect(0,0,off.width,off.height); oc.globalCompositeOperation = "source-over";
+   c.save(); c.globalAlpha = .9*e; c.globalCompositeOperation = comp; c.drawImage(off, x - off.width/2, 0); c.restore();
+   // 2. ribbons: sinuous aurora curtains drifting up the beam
+   c.save(); c.globalCompositeOperation = comp; c.lineCap = "round";
+   [[282,6,.9],[300,4,1.3],[262,5,1.1],[318,3,1.7],[205,3,.8]].forEach((rb,i) => {
+    c.beginPath(); const amp = bw*(.22 + .025*i), k = .025 + i*.004;
+    for(let y = hh; y >= 0; y -= 6){ const fade = y/hh, xx = x + Math.sin(y*k + ts*rb[2]*3 + i*1.7)*amp*(.4 + .6*fade); if(y === hh) c.moveTo(xx,y); else c.lineTo(xx,y); }
+    const sg = c.createLinearGradient(0,hh,0,0); sg.addColorStop(0,"hsla("+rb[0]+",95%,72%,"+(.7*e)+")"); sg.addColorStop(.6,"hsla("+(rb[0]+12)+",95%,72%,"+(.35*e)+")"); sg.addColorStop(1,"hsla("+rb[0]+",95%,72%,0)");
+    c.strokeStyle = sg; c.lineWidth = rb[1]*(.7 + .3*Math.sin(ts*4+i)); c.shadowColor = "hsla("+rb[0]+",100%,65%,.9)"; c.shadowBlur = 12; c.stroke(); });
+   c.restore();
+   // 3. core: a thin white-lavender filament with a flicker
+   c.save(); c.globalCompositeOperation = comp; const cg = c.createLinearGradient(0,hh,0,0);
+   cg.addColorStop(0,"rgba(255,255,255,"+(.95*e)+")"); cg.addColorStop(.7,"rgba(236,222,255,"+(.6*e)+")"); cg.addColorStop(1,"rgba(236,222,255,0)");
+   c.strokeStyle = cg; c.lineWidth = 2 + 1.5*Math.abs(Math.sin(ts*23)); c.shadowColor = "#b48cff"; c.shadowBlur = 16;
+   c.beginPath(); c.moveTo(x, hh); c.lineTo(x + Math.sin(ts*9)*1.5, 0); c.stroke(); c.restore();
+   // 4. motes spiralling up the bridge
+   c.save(); c.globalCompositeOperation = comp; c.shadowBlur = 6;
+   mot[bi].forEach(m => { const yy = hh - ((m.y + ts*m.v*1.6) % 1)*hh, ang = m.a + ts*m.sp, dep = Math.sin(ang)*.5 + .5, xx = x + Math.cos(ang)*m.r*bw;
+    const al = e*(.35 + .65*dep)*Math.min(1, yy/(hh*.25)); c.fillStyle = "hsla("+m.h+",100%,"+(70 + 20*dep)+"%,"+al.toFixed(3)+")";
+    c.shadowColor = "hsla("+m.h+",100%,65%,1)"; c.beginPath(); c.arc(xx, yy, m.s*(.7+.3*dep), 0, Math.PI*2); c.fill(); });
+   c.restore();
+   // 5. a pool of light where the bridge touches the branch
+   c.save(); c.globalCompositeOperation = comp; c.translate(x, hh); c.scale(1, .28);
+   const pg = c.createRadialGradient(0,0,0,0,0,bw*1.2); pg.addColorStop(0,"rgba(255,255,255,"+(.85*e)+")"); pg.addColorStop(.25,"hsla(282,95%,70%,"+(.6*e)+")"); pg.addColorStop(.6,"hsla(300,95%,65%,"+(.22*e)+")"); pg.addColorStop(1,"hsla(270,90%,60%,0)");
+   c.fillStyle = pg; c.beginPath(); c.arc(0,0,bw*1.2,0,Math.PI*2); c.fill(); c.restore();
+  });
+  requestAnimationFrame(draw);
+ };
+ requestAnimationFrame(draw);
+}
+const RUNES = "ᛒᛁᚠᚱᛟᛋᛏᚦᚢᚨᛗᛃᛉᛞ";
+// where each raven's feet are, as fractions of the perch
+function feet(p, k){
+ const b = p.querySelector('.rv[data-rv="'+k+'"] > .lyr.body'); const F = k==="h" ? [.67,.87] : [.51,.84];
+ if(!b || !p.offsetWidth) return k==="h" ? [.31,.79] : [.71,.78];
+ return [(b.offsetLeft + b.offsetWidth*F[0])/p.offsetWidth, (b.offsetTop + b.offsetHeight*F[1])/p.offsetHeight];
+}
 function warp(toGoats){
  const ps = perches(); if(!ps.length) return;
  S.busy = true; S.timers.forEach(clearTimeout); S.timers = [];
  ps.forEach(p => { ensure(p); p.querySelectorAll(".gsay.on, .say.on").forEach(b => b.classList.remove("on")); });
  const fast = RM();
- ps.forEach(p => {
-  const W = p.offsetWidth, H = p.offsetHeight, pts = [feet(p,"h"), feet(p,"m")], gpos = [[G.tg.foot, pts[0][1]], [G.tn.foot, pts[1][1]]];
-  const outs = toGoats ? [p.querySelector('.rv[data-rv="h"]'), p.querySelector('.rv[data-rv="m"]')] : [p.querySelector(".gt.tg"), p.querySelector(".gt.tn")];
-  const ins  = toGoats ? [p.querySelector(".gt.tg"), p.querySelector(".gt.tn")] : [p.querySelector('.rv[data-rv="h"]'), p.querySelector('.rv[data-rv="m"]')];
-  if(fast){ return; }
+ if(!fast) ps.forEach(p => {
+  const W = p.offsetWidth, H = p.offsetHeight, rf = [feet(p,"h"), feet(p,"m")];
+  const gf = ["tg","tn"].map(k => { const q = gp(p, k, G[k].hoofC[0], .99); return [q[0]/W, q[1]/H]; });
+  const xs = [0,1].map(i => ((rf[i][0] + gf[i][0])/2)*W), ys = [0,1].map(i => Math.max(rf[i][1], gf[i][1])*H);
+  bifrost(p, [0,1].map(i => [xs[i], ys[i], W*.13]), 2300);
+  const outs = toGoats ? [p.querySelector('.rv[data-rv="h"]'), p.querySelector('.rv[data-rv="m"]')] : [p.querySelector(".gt.tg .gw"), p.querySelector(".gt.tn .gw")];
   [0,1].forEach(i => {
-   const x = (toGoats ? pts[i][0]*.5 + gpos[i][0]*.5 : pts[i][0]*.5 + gpos[i][0]*.5)*W, y = gpos[i][1]*H;
-   setTimeout(() => {
-    const beam = document.createElement("div"); beam.className = "bf-beam"; const bw = W*.24;
-    beam.style.cssText = "left:"+(x-bw/2)+"px;width:"+bw+"px;top:"+(-H*.45)+"px;height:"+(y+H*.45+4)+"px"; p.appendChild(beam); setTimeout(() => beam.remove(), 2000);
-    setTimeout(() => { const o = outs[i]; if(o){ o.classList.add("bf-out"); } }, 330);
-    setTimeout(() => {
-     const ring = document.createElement("div"); ring.className = "bf-ring"; ring.style.left = x+"px"; ring.style.top = y+"px"; p.appendChild(ring); setTimeout(() => ring.remove(), 950);
-     const f = document.createElement("div"); f.className = "gflash"; f.style.setProperty("--fx",(x/W*100)+"%"); f.style.setProperty("--fy",(y/H*100)+"%"); p.appendChild(f); setTimeout(() => f.remove(), 600);
-     for(let r=0;r<5;r++){ const s = document.createElement("span"); s.className = "bf-rune"; s.textContent = RUNES[Math.floor(Math.random()*RUNES.length)];
-      s.style.left = (x + rnd(-bw*.3,bw*.3))+"px"; s.style.top = (y - rnd(0,H*.25))+"px"; s.style.animationDelay = (r*90)+"ms"; p.appendChild(s); setTimeout(() => s.remove(), 1800); }
-    }, 1000);
-   }, i*160);
+   setTimeout(() => { if(outs[i]) outs[i].classList.add("bf-out"); }, 420 + i*120);
+   setTimeout(() => { flash(p, xs[i], ys[i]*.7);
+    for(let r=0;r<6;r++){ const s = document.createElement("span"); s.className = "bf-rune"; s.textContent = RUNES[Math.floor(Math.random()*RUNES.length)];
+     s.style.left = (xs[i] + rnd(-W*.05,W*.05))+"px"; s.style.top = (ys[i] - rnd(0,H*.3))+"px"; s.style.animationDelay = (r*80)+"ms"; add(p, s, 1900); } }, 1150 + i*120);
   });
  });
- const swapAt = fast ? 0 : 1180, endAt = fast ? 0 : 2400;
+ const swapAt = fast ? 0 : 1300, endAt = fast ? 0 : 2600;
  setTimeout(() => {
   S.who = toGoats ? "goats" : "ravens";
   perches().forEach(p => {
    p.classList.toggle("gt-on", toGoats);
-   p.querySelectorAll(".gt").forEach(g => { g.hidden = !toGoats; g.classList.remove("bf-out"); if(toGoats && !fast){ g.classList.remove("bf-in"); void g.offsetWidth; g.classList.add("bf-in"); } });
+   p.querySelectorAll(".gt").forEach(g => { g.hidden = !toGoats; const w = g.querySelector(".gw"); w.classList.remove("bf-out"); if(toGoats && !fast){ w.classList.remove("bf-in"); void w.offsetWidth; w.classList.add("bf-in"); } });
    p.querySelectorAll(".rv").forEach(r => { r.classList.remove("bf-out"); if(!toGoats && !fast){ r.classList.remove("bf-in"); void r.offsetWidth; r.classList.add("bf-in"); } });
   });
  }, swapAt);
  setTimeout(() => {
   perches().forEach(p => p.querySelectorAll(".bf-in").forEach(e => e.classList.remove("bf-in")));
-  S.busy = false; S.since = Date.now(); S.died = false; save();
-  if(toGoats){ S.talkAt = Date.now() + 9000; S.moveAt = Date.now() + 3000; loadPulse(); const a = pick(ARRIVE); S.timers.push(setTimeout(() => exchange(a), 500)); }
+  S.busy = false; S.since = Date.now(); S.gag = false; save();
+  if(toGoats){ S.talkAt = Date.now() + 9000; S.moveAt = Date.now() + 3200; loadPulse(); S.timers.push(setTimeout(() => exchange(pick(ARRIVE)), 500)); }
  }, endAt);
 }
-function goHome(){ const l = LEAVE; if(say(l[0][0], l[0][1], 2600)) S.timers.push(setTimeout(() => say(l[1][0], l[1][1], 2400), 2300)); S.timers.push(setTimeout(() => warp(false), 4600)); S.busy = true; S.leaving = true; }
+function goHome(){ const l = pick(LEAVE); S.busy = true; S.leaving = true; if(say(l[0][0], l[0][1], 2600)) S.timers.push(setTimeout(() => say(l[1][0], l[1][1], 2400), 2300)); S.timers.push(setTimeout(() => warp(false), 4600)); }
 
 // ---------------- the clock ----------------
-// The goats only count time while you can actually see the branch. First visit comes quickly so you meet them.
+// The goats only count time while you can actually see the branch. The first visit comes quickly so you meet them.
 function schedule(first){ S.visMs = 0; S.nextSwap = first ? rnd(35e3, 60e3) : rnd(150e3, 300e3); }
 let met = false; try{ met = !!localStorage.getItem("az-goats-met"); }catch(e){}
 schedule(!met);
 function tick(){
  const now = Date.now(), dt = Math.min(2000, now - (S.last || now)); S.last = now;
- const ps = perches(); ps.forEach(p => { ensure(p); });
+ perches().forEach(ensure);
  const p = main(), vis = onScreen(p);
  if(!S.busy && vis){
   S.visMs += dt;
   if(S.who === "ravens" && S.visMs >= S.nextSwap){ S.until = now + rnd(100e3, 200e3); S.visMs = 0; S.leaving = false; try{ localStorage.setItem("az-goats-met","1"); }catch(e){} warp(true); }
   else if(S.who === "goats"){
-   if(now > S.until && !S.leaving){ goHome(); }
+   if(now > S.until && !S.leaving && free()){ goHome(); }
    else if(!S.leaving){
-    if(now > S.talkAt && now > BUSYT.tg && now > BUSYT.tn){ talk(); S.talkAt = now + rnd(9e3, 14e3); }
-    if(now > S.moveAt && now > BUSYT.tg && now > BUSYT.tn){ move(); S.moveAt = now + rnd(4e3, 7.5e3); }
+    if(now > S.talkAt && free()){ talk(); S.talkAt = now + rnd(9e3, 14e3); }
+    if(now > S.moveAt && free()){ move(); S.moveAt = now + rnd(4.5e3, 8e3); }
    }
   }
  }
  if(S.who === "ravens" && S.leaving && !S.busy){ S.leaving = false; schedule(false); }
 }
 setInterval(tick, 500);
-// tap a goat: it reacts and says something
 document.addEventListener("click", e => {
  const g = e.target.closest && e.target.closest(".gt"); if(!g || S.busy) return;
- e.stopPropagation(); const k = g.dataset.gt;
- if(k === "tg"){ anim(k, Math.random()<.5 ? "rear" : "hop", 1200); setTimeout(() => sparks(k,10),380); } else { anim(k, Math.random()<.5 ? "limp" : "shake", 1000); sparks(k,7); }
- const live = liveLines(pulse).filter(l => l[0]===k), pool = SOLO[k].map(l => [k,l]).concat(live);
- const l = pick(pool); say(k, l[1]);
+ e.stopPropagation(); const k = g.dataset.gt; if(!free()) return;
+ if(Math.random() < .3){ clash(); return; }
+ if(k === "tg"){ anim(k, Math.random()<.5 ? "rear" : "hop", 1250); setTimeout(() => sparks(k,10),400); } else { anim(k, Math.random()<.5 ? "limp" : "stamp", 1000); sparks(k,7); }
+ const pool = SOLO[k].map(l => [k,l]).concat(liveLines(pulse).filter(l => l[0]===k)), l = pick(pool); say(k, l[1]);
 }, true);
-// #goats in the address bar summons them right away (handy for a preview)
 function hashCheck(){ if(/(^|[#&])goats\b/.test(location.hash) && S.who === "ravens" && !S.busy){ S.until = Date.now() + 180e3; setTimeout(() => warp(true), 1200); } }
 addEventListener("hashchange", hashCheck); setTimeout(hashCheck, 2500);
 
-window.ArjuunPerch = { get away(){ return S.who === "goats" || S.busy; }, warp, state:S };
+window.ArjuunPerch = { get away(){ return S.who === "goats" || S.busy; }, warp, clash, zap, state:S };
 })();
