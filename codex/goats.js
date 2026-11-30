@@ -94,6 +94,7 @@ const CSS = `
 .perch.gt-on .say{display:none!important}
 .perch>.gt-branch{opacity:0;transition:opacity .45s ease;pointer-events:none}
 .perch.gt-on>.gt-branch{opacity:1}
+.perch .rv{cursor:pointer}
 .gt{position:absolute;z-index:3;transform-origin:0 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .gt .gw,.gt .gm,.gt .gb,.gt .ly{position:absolute;inset:0}
 .gt .gw{transform-origin:var(--hcx) var(--hcy)}
@@ -524,12 +525,46 @@ function tick(){
  if(S.who === "ravens" && S.leaving && !S.busy){ S.leaving = false; schedule(false); }
 }
 setInterval(tick, 500);
+// ---------------- tap a creature to call the other pair ----------------
+// A .rv box covers the whole perch, so a plain hit on it would also catch the branch and the sky.
+// This tests the bird's own layers, above the line its feet stand on.
+function hitRaven(p, x, y){
+ for(const k of ["h","m"]){
+  const rv = p.querySelector('.rv[data-rv="'+k+'"]'); if(!rv) continue;
+  const fy = feet(p, k)[1]*p.offsetHeight + 4;
+  for(const L of ["body","wing","head"]){ const e = rv.querySelector(":scope>.lyr."+L); if(!e || !e.offsetWidth) continue;
+   if(x >= e.offsetLeft && x <= e.offsetLeft + e.offsetWidth && y >= e.offsetTop && y <= Math.min(fy, e.offsetTop + e.offsetHeight)) return k; }
+ }
+ return null;
+}
+function callGoats(k){
+ S.busy = true; S.timers.forEach(clearTimeout); S.timers = []; S.leaving = false; S.visMs = 0;
+ try{ localStorage.setItem("az-goats-met","1"); }catch(e){}
+ if(window.RavenMotion && RavenMotion.trigger) RavenMotion.trigger(k, "cawing", 950);   // one last caw, then the bridge
+ S.until = Date.now() + rnd(100e3, 200e3);
+ setTimeout(() => warp(true), 460);
+}
+function sendHome(k){
+ S.busy = true; S.timers.forEach(clearTimeout); S.timers = []; S.leaving = true;
+ anim(k, "stamp", 700); sparks(k, 7);
+ say(k, pick(k === "tg" ? ["Fine! But we're taking the mead.","Rude. We just got here.","Back to the chariot, then."]
+                        : ["*grinds teeth* ...fine.","Good. The skillet misses me.","Say hi to the birds."]), 1500);
+ setTimeout(() => warp(false), 1200);
+}
+const SKIP = ".say, .gsay, .az-sheet, .az-pill, button, a, input, textarea, select, [data-tab], [data-go]";
 document.addEventListener("click", e => {
- const g = e.target.closest && e.target.closest(".gt"); if(!g || S.busy) return;
- e.stopPropagation(); const k = g.dataset.gt; if(!free()) return;
- if(Math.random() < .3){ clash(); return; }
- if(k === "tg"){ anim(k, Math.random()<.5 ? "rear" : "hop", 1250); setTimeout(() => sparks(k,10),400); } else { anim(k, Math.random()<.5 ? "limp" : "stamp", 1000); sparks(k,7); }
- const pool = SOLO[k].map(l => [k,l]).concat(liveLines(pulse).filter(l => l[0]===k)), l = pick(pool); say(k, l[1]);
+ const t = e.target; if(!t || !t.closest || S.busy) return;
+ if(t.closest(SKIP)) return;
+ const p = main(); if(!p || !onScreen(p)) return;
+ if(S.who === "goats"){
+  const g = t.closest(".gt"); if(!g || !p.contains(g)) return;
+  e.stopPropagation(); sendHome(g.dataset.gt); return;
+ }
+ const rv = t.closest(".rv"); if(!rv || !p.contains(rv) || rv.closest(".rvfly")) return;
+ const r = p.getBoundingClientRect(), sc = p.offsetWidth / r.width;
+ const k = hitRaven(p, (e.clientX - r.left)*sc, (e.clientY - r.top)*sc);
+ if(!k) return;                        // a tap on the branch or the sky still belongs to the app
+ e.stopPropagation(); callGoats(k);
 }, true);
 function hashCheck(){ if(/(^|[#&])goats\b/.test(location.hash) && S.who === "ravens" && !S.busy){ S.until = Date.now() + 180e3; setTimeout(() => warp(true), 1200); } }
 addEventListener("hashchange", hashCheck); setTimeout(hashCheck, 2500);
