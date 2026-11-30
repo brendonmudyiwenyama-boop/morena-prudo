@@ -25,6 +25,10 @@ create table if not exists public.nudge_log (
 );
 alter table public.nudge_log enable row level security;   -- no policies: only the server function touches it
 
+-- Newer projects don't open new tables to the API roles automatically
+grant select, insert, update, delete on table public.push_subs to authenticated;
+grant select, insert, update, delete on table public.push_subs, public.nudge_log, public.kv to service_role;
+
 -- 3. Wake the function every 15 minutes
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
