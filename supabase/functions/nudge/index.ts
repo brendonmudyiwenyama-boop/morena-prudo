@@ -7,7 +7,12 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 type Any = Record<string, any>;
 const env = (k: string, d = "") => Deno.env.get(k) ?? d;
-const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
+// Newer projects expose the server key as SUPABASE_SECRET_KEYS (JSON); older ones as SUPABASE_SERVICE_ROLE_KEY.
+const SERVER_KEY = (() => {
+  try { const j = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}")); const k = j.default || Object.values(j)[0]; if (k) return String(k); } catch { /* fall through */ }
+  return env("SUPABASE_SERVICE_ROLE_KEY");
+})();
+const db = createClient(env("SUPABASE_URL"), SERVER_KEY, { auth: { persistSession: false } });
 const OWNER = env("KV_OWNER_COLUMN", "user_id");
 const SITE = env("SITE_URL", "https://brendonmudyiwenyama-boop.github.io/morena-prudo/");
 try { webpush.setVapidDetails(env("VAPID_SUBJECT", "mailto:nudges@example.com"), env("VAPID_PUBLIC_KEY"), env("VAPID_PRIVATE_KEY")); }
