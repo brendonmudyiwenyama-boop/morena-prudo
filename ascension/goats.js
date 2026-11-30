@@ -385,22 +385,25 @@ function bifrost(p, beams, ms){
   const e = t < .2 ? sm(t/.2) : t > .74 ? 1 - sm((t-.74)/.26) : 1, ts = (now - t0)/1000;
   c.clearRect(0,0,W,H);
   beams.forEach((b, bi) => {
-   const x = b[0] + ox, hh = b[1] + oy, bw = b[2]*(.55 + .45*e);
+   // each beam is anchored on a creature, so it slides from the one leaving to the one arriving
+   // during the moment the branch is empty, instead of standing in a spot that fits neither
+   const k = sm((t - .48)/.13), x = (b.x0 + (b.x1 - b.x0)*k) + ox, hh = (b.y0 + (b.y1 - b.y0)*k) + oy;
+   const bw = clamp((b.w0 + (b.w1 - b.w0)*k)*.7, p.offsetWidth*.085, p.offsetWidth*.155)*(.55 + .45*e);
    // 1. haze: a broad, soft violet column, white-hot in the middle, fading upward
    off.width = Math.ceil(bw*2.6); off.height = Math.ceil(hh+20);
-   const hg = oc.createLinearGradient(0,0,off.width,0), hue = 272 + 12*Math.sin(ts*1.3 + bi);
-   hg.addColorStop(0,"hsla("+(hue-70)+",90%,65%,0)"); hg.addColorStop(.18,"hsla("+(hue-75)+",95%,62%,.2)"); hg.addColorStop(.33,"hsla("+hue+",92%,60%,.55)");
-   hg.addColorStop(.45,"hsla("+(hue+8)+",90%,80%,.85)"); hg.addColorStop(.5,"rgba(255,250,255,.95)"); hg.addColorStop(.55,"hsla("+(hue+18)+",90%,80%,.85)");
-   hg.addColorStop(.67,"hsla("+(hue+36)+",92%,64%,.55)"); hg.addColorStop(.82,"hsla("+(hue+50)+",95%,66%,.2)"); hg.addColorStop(1,"hsla("+(hue+55)+",90%,65%,0)");
+   const hg = oc.createLinearGradient(0,0,off.width,0), hue = 273 + 9*Math.sin(ts*1.3 + bi);
+   hg.addColorStop(0,"hsla("+(hue-34)+",90%,62%,0)"); hg.addColorStop(.2,"hsla("+(hue-30)+",92%,60%,.13)"); hg.addColorStop(.35,"hsla("+(hue-10)+",92%,62%,.42)");
+   hg.addColorStop(.45,"hsla("+(hue+4)+",94%,80%,.8)"); hg.addColorStop(.5,"rgba(252,246,255,.95)"); hg.addColorStop(.55,"hsla("+(hue+12)+",94%,80%,.8)");
+   hg.addColorStop(.65,"hsla("+(hue+24)+",92%,64%,.42)"); hg.addColorStop(.8,"hsla("+(hue+32)+",92%,64%,.13)"); hg.addColorStop(1,"hsla("+(hue+36)+",90%,64%,0)");
    oc.fillStyle = hg; oc.fillRect(0,0,off.width,off.height);
    oc.globalCompositeOperation = "destination-in";
    const vg = oc.createLinearGradient(0,0,0,off.height); vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(.35,"rgba(0,0,0,.6)"); vg.addColorStop(.88,"rgba(0,0,0,1)"); vg.addColorStop(1,"rgba(0,0,0,.55)");
    oc.fillStyle = vg; oc.fillRect(0,0,off.width,off.height); oc.globalCompositeOperation = "source-over";
-   c.save(); c.globalAlpha = .9*e; c.globalCompositeOperation = comp; c.drawImage(off, x - off.width/2, 0); c.restore();
+   c.save(); c.globalAlpha = .76*e; c.globalCompositeOperation = comp; c.drawImage(off, x - off.width/2, 0); c.restore();
    // 2. ribbons: sinuous aurora curtains drifting up the beam
    c.save(); c.globalCompositeOperation = comp; c.lineCap = "round";
-   [[282,6,.9],[300,4,1.3],[262,5,1.1],[318,3,1.7],[205,3,.8]].forEach((rb,i) => {
-    c.beginPath(); const amp = bw*(.22 + .025*i), k = .025 + i*.004;
+   [[280,6,.9],[296,4,1.3],[258,5,1.1],[312,3,1.7],[210,3,.8]].forEach((rb,i) => {
+    c.beginPath(); const amp = bw*(.18 + .022*i), k = .025 + i*.004;
     for(let y = hh; y >= 0; y -= 6){ const fade = y/hh, xx = x + Math.sin(y*k + ts*rb[2]*3 + i*1.7)*amp*(.4 + .6*fade); if(y === hh) c.moveTo(xx,y); else c.lineTo(xx,y); }
     const sg = c.createLinearGradient(0,hh,0,0); sg.addColorStop(0,"hsla("+rb[0]+",95%,72%,"+(.7*e)+")"); sg.addColorStop(.6,"hsla("+(rb[0]+12)+",95%,72%,"+(.35*e)+")"); sg.addColorStop(1,"hsla("+rb[0]+",95%,72%,0)");
     c.strokeStyle = sg; c.lineWidth = rb[1]*(.7 + .3*Math.sin(ts*4+i)); c.shadowColor = "hsla("+rb[0]+",100%,65%,.9)"; c.shadowBlur = 12; c.stroke(); });
@@ -426,6 +429,36 @@ function bifrost(p, beams, ms){
  requestAnimationFrame(draw);
 }
 const RUNES = "ᛒᛁᚠᚱᛟᛋᛏᚦᚢᚨᛗᛃᛉᛞ";
+// Where the paint actually sits in each sprite: the alpha-weighted centre of the artwork as a fraction of
+// its own width, and how much of it is painted. A layer box has transparent margin, so its middle is not
+// the bird's middle — these are measured from the images themselves.
+const PAINT = {
+ h:{body:[.5596,123020], wing:[.5580,75868], head:[.4378,12588]},
+ m:{body:[.5088,127203], wing:[.4348,80240], head:[.5702,12492]},
+ tg:.5534, tn:.4599
+};
+// A creature's column on the branch: [centre x, the line it stands on, half-width], in perch pixels.
+// The beam is hung on this, so it lands on the bird or the goat instead of between them.
+function span(p, k){
+ const W = p.offsetWidth, H = p.offsetHeight;
+ if(k === "tg" || k === "tn"){ const el = p.querySelector(".gt."+k);
+  if(el){ const wasHidden = el.hidden; if(wasHidden) el.hidden = false;   // still parked offstage: measure it anyway
+   const w = el.offsetWidth, c = gp(p, k, PAINT[k], .5), q = gp(p, k, G[k].hoofC[0], .99);
+   if(wasHidden) el.hidden = true;
+   if(w) return [c[0], q[1], w/2]; }
+  const g = G[k]; return [(g.L + g.W*PAINT[k])*W/100, (g.T/100 + g.W*g.ar/100*1264/848)*H, g.W*W/200];
+ }
+ const rv = p.querySelector('.rv[data-rv="'+k+'"]'), f = feet(p, k);
+ let sum = 0, wt = 0, x0 = Infinity, x1 = -Infinity;
+ if(rv) for(const L in PAINT[k]){ const e = rv.querySelector(":scope>.lyr."+L), q = PAINT[k][L];
+  if(!e || !e.offsetWidth) continue;
+  const img = e.querySelector("img"), nat = img && img.naturalWidth, sc = nat ? e.offsetWidth/nat : 1;
+  const m = q[1]*sc*sc;                                    // painted area as it appears on screen
+  sum += m*(e.offsetLeft + q[0]*e.offsetWidth); wt += m;
+  x0 = Math.min(x0, e.offsetLeft); x1 = Math.max(x1, e.offsetLeft + e.offsetWidth); }
+ if(!wt) return [f[0]*W, f[1]*H, W*.18];
+ return [sum/wt, f[1]*H, (x1 - x0)/2];
+}
 // where each raven's feet are, as fractions of the perch
 function feet(p, k){
  const b = p.querySelector('.rv[data-rv="'+k+'"] > .lyr.body'); const F = k==="h" ? [.67,.87] : [.51,.84];
@@ -438,10 +471,11 @@ function warp(toGoats){
  ps.forEach(p => { ensure(p); p.querySelectorAll(".gsay.on, .say.on").forEach(b => b.classList.remove("on")); });
  const fast = RM();
  if(!fast) ps.forEach(p => {
-  const W = p.offsetWidth, H = p.offsetHeight, rf = [feet(p,"h"), feet(p,"m")];
-  const gf = ["tg","tn"].map(k => { const q = gp(p, k, G[k].hoofC[0], .99); return [q[0]/W, q[1]/H]; });
-  const xs = [0,1].map(i => ((rf[i][0] + gf[i][0])/2)*W), ys = [0,1].map(i => Math.max(rf[i][1], gf[i][1])*H);
-  bifrost(p, [0,1].map(i => [xs[i], ys[i], W*.13]), 2300);
+  const W = p.offsetWidth, H = p.offsetHeight;
+  const R = [span(p,"h"), span(p,"m")], Gs = [span(p,"tg"), span(p,"tn")];
+  const from = toGoats ? R : Gs, to = toGoats ? Gs : R;
+  bifrost(p, [0,1].map(i => ({x0:from[i][0], y0:from[i][1], w0:from[i][2], x1:to[i][0], y1:to[i][1], w1:to[i][2]})), 2300);
+  const xs = [0,1].map(i => to[i][0]), ys = [0,1].map(i => to[i][1]);
   const outs = toGoats ? [p.querySelector('.rv[data-rv="h"]'), p.querySelector('.rv[data-rv="m"]')] : [p.querySelector(".gt.tg .gw"), p.querySelector(".gt.tn .gw")];
   [0,1].forEach(i => {
    setTimeout(() => { if(outs[i]) outs[i].classList.add("bf-out"); }, 420 + i*120);
@@ -500,5 +534,6 @@ document.addEventListener("click", e => {
 function hashCheck(){ if(/(^|[#&])goats\b/.test(location.hash) && S.who === "ravens" && !S.busy){ S.until = Date.now() + 180e3; setTimeout(() => warp(true), 1200); } }
 addEventListener("hashchange", hashCheck); setTimeout(hashCheck, 2500);
 
-window.ArjuunPerch = { get away(){ return S.who === "goats" || S.busy; }, warp, clash, zap, state:S };
+window.ArjuunPerch = { get away(){ return S.who === "goats" || S.busy; }, warp, clash, zap, state:S,
+ spans(){ const p = main(); return p ? {a:span(p, S.who==="goats"?"tg":"h"), b:span(p, S.who==="goats"?"tn":"m")} : null; } };
 })();

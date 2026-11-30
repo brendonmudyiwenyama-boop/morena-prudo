@@ -74,7 +74,7 @@ const ACTIONS = {
 };
 
 // ---------- per-bird state ----------
-const ST = new WeakMap(); let birds = [], scanAt = 0;
+const ST = new WeakMap(); let birds = [], scanAt = 0, tipOn = false;
 const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { const s = ST.get(e.target); if(s) s.vis = e.isIntersecting; })) : null;
 function init(el){
  const k = el.dataset.rv || (el.classList.contains("m") ? "m" : "h"), D = k==="h" ? 1 : -1;
@@ -83,7 +83,7 @@ function init(el){
   body:q(".lyr.body>.act"), wing:q(".lyr.wing>.act"), head:q(".lyr.head>.act"), jaw:q(".jaw"),
   lyrs:[...el.querySelectorAll(":scope>.lyr")], geoW:0,
   inst:[], fl:null, on:new Set(),
-  hu:{x:0,v:0}, hx:{x:0,v:0}, hy:{x:0,v:0}, wl:{x:0,v:0}, jw:{x:0,v:0}, sw:{x:0,v:0}, pf:{x:0,v:0}, ws:{x:0,v:0},
+  hu:{x:0,v:0}, hx:{x:0,v:0}, hy:{x:0,v:0}, wl:{x:0,v:0}, jw:{x:0,v:0}, sw:{x:0,v:0}, pf:{x:0,v:0}, ws:{x:0,v:0}, tp:{x:0,v:0},
   look:{up:0, fx:0, next:0}, beatA:{x:0,v:0}};
  el.setAttribute("data-rm","1");
  // a peek clone arrives with the flight already under way: let it start clean
@@ -136,6 +136,15 @@ function pose(s, now, dt){
  if(now > s.look.next){ s.look.next = now + 1400 + Math.random()*3400;
   s.look.up = Math.random()<.35 ? 0 : -2 + Math.random()*4; s.look.fx = -1.2 + Math.random()*2.4; }
  up += s.look.up; fx += s.look.fx;
+ // tipsy: the mead sway. It rides the same channels as everything else, so the body still pivots on the
+ // feet and the head still turns about its own neck — a drunk bird, not a bird coming apart.
+ const tp = spring(s.tp, tipOn ? 1 : 0, dt, 1.6, 1);
+ if(tp > .002){ const w = tp;
+  sw += w*(2.1*Math.sin(TAU*t/3.3 + s.seed) + 1.1*Math.sin(TAU*t/1.42 + s.seed*2));   // slow weave about the feet
+  up += w*(1.8 + 1.5*Math.sin(TAU*t/2.45 + s.seed));                                   // beak drifts up, then nods off
+  fx += w*(1.1*Math.sin(TAU*t/1.93 + s.seed + 2.2));
+  hy += w*(.7 + .45*Math.sin(TAU*t/2.9 + s.seed));                                     // head sinks into the shoulders
+  wl += w*.5; pf += w*.004; }
  // perched actions, summed
  s.inst = s.inst.filter(i => now - i.t0 < i.ms && !(i.fade && now - i.fade > 220));
  for(const i of s.inst){ const p = (now - i.t0)/i.ms, o = ACTIONS[i.name].f(p), w = i.fade ? 1 - (now - i.fade)/220 : 1;
@@ -148,7 +157,7 @@ function pose(s, now, dt){
  // springs, all near critically damped: the head snaps to a new gaze and holds (no jelly), the body follows through softly
  const hu = spring(s.hu, clamp(up,-6,6), dt, 5.2, .9), hxp = spring(s.hx, clamp(fx,-2.6,2.6), dt, 4.8, .92), hyp = spring(s.hy, clamp(hy,-1,2.8), dt, 4.8, .92);
  const wlp = spring(s.wl, clamp(wl,-1,4.5), dt, 4.5, .9), wsp = spring(s.ws, ws, dt, 4.5, .9), jw = spring(s.jw, clamp(jaw,0,1.05), dt, 11, .85);
- const swp = spring(s.sw, clamp(sw,-2,2), dt, 9, .7), pfp = spring(s.pf, clamp(pf,0,.05), dt, 4, .95);
+ const swp = spring(s.sw, clamp(sw, -2-2.4*tp, 2+2.4*tp), dt, tp > .3 ? 4.5 : 9, .78), pfp = spring(s.pf, clamp(pf,0,.05), dt, 4, .95);
  const bA = spring(s.beatA, beat, dt, 4, 1);
  // wingbeats in flight: a folded cut-out can't open, so it beats small and fast (a flicker of lift and spread), never a door swing
  const ph = TAU*6.4*t, stroke = Math.sin(ph);
@@ -156,7 +165,8 @@ function pose(s, now, dt){
  // head stays level while the body pitches (the way a real bird holds its head steady)
  let hr = -hu*D;
  if(F && F.stab) hr += clamp(-F.r*D*F.stab, -5, 5);
- hr = clamp(hr, -7, 7);
+ if(tp > .002) hr += tp*3.6*Math.sin(TAU*t/3.3 + s.seed - .95)*D;   // the head lags the body's weave
+ hr = clamp(hr, -7 - 5*tp, 7 + 5*tp);
  const whole = "rotate("+(swp*D).toFixed(3)+"deg) scale("+(1 + pfp*.7).toFixed(4)+","+(1 + pfp).toFixed(4)+")";
  for(const l of s.lyrs) l.style.transform = whole;
  if(s.head) s.head.style.transform = "translate("+(hxp*D).toFixed(2)+"%,"+hyp.toFixed(2)+"%) rotate("+hr.toFixed(2)+"deg)";
@@ -212,6 +222,8 @@ function flutterTo(el, from, to, ms, endRot, place, done){
 }
 
 // each app's act() calls RavenMotion.trigger, so a move that restarts while already running restarts here too
-window.RavenMotion = {fall, flutterTo, trigger};
+// the Codex turns this on after a drink from the vessels; every bird on screen picks it up
+function tipsy(on){ tipOn = !!on; }
+window.RavenMotion = {fall, flutterTo, trigger, tipsy};
 requestAnimationFrame(frame);
 })();

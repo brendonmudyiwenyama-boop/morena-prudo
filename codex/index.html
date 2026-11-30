@@ -1867,16 +1867,17 @@ function tipsyUntil(){ try{ return +localStorage.getItem("codex-tipsy") || 0; }c
 function makeTipsy(sec){ const u = Math.max(tipsyUntil(), Date.now() + sec*1000); try{ localStorage.setItem("codex-tipsy", String(u)); }catch(e){} tipsyRun(); }
 function tipsyRun(){
  cancelAnimationFrame(tipsyRAF);
- const clear = () => document.querySelectorAll(".perch").forEach(p => { p.classList.remove("tipsy"); p.querySelectorAll(".rv,.lyr.head").forEach(e => e.style.rotate = ""); });
+ const clear = () => { document.querySelectorAll(".perch").forEach(p => { p.classList.remove("tipsy"); p.querySelectorAll(".rv,.lyr.head").forEach(e => e.style.rotate = ""); });
+  if(window.RavenMotion && RavenMotion.tipsy) RavenMotion.tipsy(false); };
  if(Date.now() >= tipsyUntil() || RM_()){ clear(); return; }
  let lastHic = 0;
+ // The sway itself lives in RavenMotion, which knows where each bird's feet and neck are. Rotating the
+ // layers from out here pivoted the head around the feet and tore it off the body.
  const f = now => {
   if(Date.now() >= tipsyUntil()){ clear(); return; }
-  if(!document.hidden){ const t = now/1000;
-   document.querySelectorAll(".perch").forEach(p => { p.classList.add("tipsy");
-    p.querySelectorAll(".rv").forEach((rv, i) => { const ph = i*1.9 + (p.id==="pMast"?.6:0);
-     rv.style.rotate = (Math.sin(t*1.7+ph)*2.4 + Math.sin(t*.63+ph)*1.3).toFixed(2)+"deg";
-     const hd = rv.querySelector(".lyr.head"); if(hd) hd.style.rotate = (Math.sin(t*1.15+ph+1)*6 + 3).toFixed(2)+"deg"; }); });
+  if(!document.hidden){
+   document.querySelectorAll(".perch").forEach(p => p.classList.add("tipsy"));
+   if(window.RavenMotion && RavenMotion.tipsy) RavenMotion.tipsy(true);
    if(now - lastHic > 2400 + Math.random()*2200){ lastHic = now; hic(Math.random() < .5 ? "h" : "m"); }
   }
   tipsyRAF = requestAnimationFrame(f);
@@ -2691,6 +2692,6 @@ window.rvAct = (w, cls, ms) => { if(typeof act === "function") act(w, cls, ms ||
 
 })();
 </script>
-<script src="raven-motion.js?v=202611301300"></script>
-<script src="goats.js?v=202611301500"></script>
+<script src="raven-motion.js?v=202611302130"></script>
+<script src="goats.js?v=202611302130"></script>
 </body></html>
