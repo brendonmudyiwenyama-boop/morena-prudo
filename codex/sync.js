@@ -125,9 +125,10 @@ async function loadPriv(){
 // tap the sync status line for: paste an update, or sign out
 document.addEventListener("click", e => {
  if(!client || !e.target.closest || !e.target.closest("#sync, .az-cloud")) return;
- const w = sheet('<h3>Sync</h3><p>Paste an update Claude gave you, or sign out of this device.</p><textarea id="azUp" placeholder="Paste update (optional)"></textarea><div class="az-err" id="azErr"></div>'+
+ const w = sheet('<h3>Sync</h3><p>Paste an update Claude gave you, or sign out of this device.</p><button class="az-no" id="azNudge" style="width:100%;font:700 15px system-ui;padding:12px;border-radius:999px;border:none;margin:0 0 12px;cursor:pointer">🔔 Nudges &amp; stakes</button><textarea id="azUp" placeholder="Paste update (optional)"></textarea><div class="az-err" id="azErr"></div>'+
   '<div class="az-row"><button class="az-no" id="azOut">Sign out</button><button class="az-no" id="azX">Close</button><button class="az-go" id="azApply">Apply</button></div>');
  w.querySelector("#azX").onclick = () => w.remove();
+ w.querySelector("#azNudge").onclick = () => { w.remove(); if(window.arjuunNudgeSheet) window.arjuunNudgeSheet(); };
  w.querySelector("#azOut").onclick = async () => { await client.auth.signOut(); try{ localStorage.removeItem("az-priv-"+P); }catch(x){} location.reload(); };
  w.querySelector("#azApply").onclick = async () => {
   const er = m => w.querySelector("#azErr").textContent = m; let pack;
@@ -146,6 +147,7 @@ async function boot(){
  style();
  if(!configured || !window.supabase){ runApp(cachedPriv()); readyFn(null); return; }
  client = window.supabase.createClient(CFG.url, CFG.key, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:false, storageKey:"arjuun-auth-"+P}});
+ window.__azClient = client;
  const {data} = await tmo(client.auth.getSession(), 4000, {data:{session:null}});
  if(!data.session){ readyFn(null);
   let later = 0; try{ later = +(localStorage.getItem("az-later-"+P)||0); }catch(e){}
@@ -157,6 +159,7 @@ async function boot(){
  await tmo(maybeImport(), 3500, null);
  runApp(await tmo(loadPriv(), 3500, cachedPriv()));
  readyFn(makeDb());
+ window.__azReady = true; window.dispatchEvent(new Event("az-ready"));
  const c = document.createElement("button"); c.className = "az-pill az-cloud"; c.textContent = "☁"; c.setAttribute("aria-label","Sync settings"); document.body.appendChild(c);
 }
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();

@@ -11,6 +11,7 @@
 <script src="config.js?v=202611201249"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js?v=202611201249"></script>
+<script src="nudge.js?v=202611301100"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1276,6 +1277,17 @@ function seals(ws){
 }
 function moonstones(){ let n=0; for(let ws=START; ws<weekStart(today()); ws=add(ws,7)){ if(S.eclipse[ws]) continue; if(seals(ws).every(x=>x.met)) n++; } if(!S.eclipse[weekStart(today())] && seals(weekStart(today())).every(x=>x.met)) n++; return n; }
 
+// accountability pulse: a small summary the nudge server reads
+function pulse(){
+ if(typeof window.arjuunPulse !== "function") return;
+ try{
+  const t = today(), ws = weekStart(t);
+  const sum = w => { const ss = seals(w); return {eclipse:!!S.eclipse[w], met:ss.filter(x=>x.met).length, of:ss.length, seals:ss.map(x=>({k:x.k, n:x.n, have:x.have, need:x.need, met:x.met})), logs:S.logs.filter(l=>l.d>=w && l.d<=add(w,6)).length}; };
+  const last = S.logs.reduce((m,l) => l.d > m ? l.d : m, "");
+  window.arjuunPulse({date:t, todayLogs:S.logs.filter(l=>l.d===t).length, lastLog:last, moonstones:moonstones(), weeks:{[ws]:sum(ws), [add(ws,-7)]:sum(add(ws,-7))}});
+ }catch(e){}
+}
+
 // ================= persistence =================
 let saveT = null, saving = Promise.resolve();
 function touch(){ dirty = true; cache(); clearTimeout(saveT); saveT = setTimeout(flush, 600); }
@@ -2102,6 +2114,7 @@ function render(){
  renderHeader();
  ({desk:renderDesk, verse:renderVerse, tales:renderTales, novels:renderNovels, studio:renderStudio})[tab]();
  if(tipsyUntil() > Date.now() && !tipsyRAF) tipsyRun();
+ pulse();
 }
 function go(t){ tab = t; try{ localStorage.setItem("codex-tab",t); }catch(e){}
  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===t));

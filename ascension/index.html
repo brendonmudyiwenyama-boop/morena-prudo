@@ -10,6 +10,7 @@
 <script src="config.js?v=202611201129"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js?v=202611201129"></script>
+<script src="nudge.js?v=202611301100"></script>
 <meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* no sideways drift */html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}.aura{overflow:hidden}.heat{overflow:hidden}
 </style></head><body>
 <title>Ascension Log</title>
@@ -1375,6 +1376,28 @@ function streak(){
  return {n, warn};
 }
 
+// ---------- accountability pulse: a small summary the nudge server reads (dates and counts, not your schedule) ----------
+function weekSum(ws){
+ const t = today(), out = {xp:0, counted:0, cleared:0, paused:0, missed:0, floor:0, days:[]};
+ for(let i=0;i<7;i++){ const d = add(ws,i); if(d < START || d > t) continue;
+  const p = !!pauseOf(d), x = dayXP(d), ok = counted(d), cl = cleared(d), g = (days[d]||{}).gear || "";
+  out.days.push({d, xp:x, ok, cl, p, g}); out.xp += x;
+  if(p) out.paused++; else if(ok) out.counted++; else if(d < t) out.missed++;
+  if(cl) out.cleared++; if(g==="red" && !p) out.floor++; }
+ const q = quests(ws); out.quests = q.filter(x=>x.done).length; out.questsOf = q.length; out.questsLeft = q.filter(x=>!x.done).map(x=>x.t);
+ return out;
+}
+function pulse(){
+ if(typeof window.arjuunPulse !== "function") return;
+ try{
+  const t = today(), st = streak(), x = totalXP(), L = levelOf(x), ws = weekStart(t), locked = isLocked();
+  const all = locked ? [] : checkable(t), left = all.filter(k => !(days[t] && days[t].checks && days[t].checks[k.id]));
+  window.arjuunPulse({date:t, start:START, paused:locked, pauses:PAUSES.map(p=>[p[0],p[1]]), gear:(days[t]||{}).gear||"yellow",
+   xpToday:dayXP(t), counted:counted(t), cleared:cleared(t), left:left.length, total:all.length, next:left.slice(0,3).map(k=>k.t),
+   streak:st.n, warn:st.warn, level:L, realm:realm(L), xp:x, weeks:{[ws]:weekSum(ws), [add(ws,-7)]:weekSum(add(ws,-7))}});
+ }catch(e){}
+}
+
 // ---------- buffer ----------
 function modeOn(d){ let m = meta.modes[0]; for(const x of meta.modes) if(x.from <= d) m = x; return m.type; }
 const relOn = d => pauseOf(d) ? 0 : modeOn(d)==="cruise" ? ((dow(d)===5||dow(d)===0) ? 2 : 1) : 1;
@@ -2197,6 +2220,7 @@ function render(){
  if(tab==="today") renderToday(); else if(tab==="write") renderWrite(); else if(tab==="read") renderRead(); else renderStats();
  armed = false;
  fx.task = null; fx.q = null;
+ pulse();
 }
 
 // ---------- interactions ----------
