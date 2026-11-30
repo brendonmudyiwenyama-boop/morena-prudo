@@ -328,6 +328,24 @@ body.splashing .perch,body.splashing .perch *,body.splashing .gly *{animation-pl
 @keyframes gFlood{0%{opacity:0;transform:scale(.5)}60%{opacity:1}100%{opacity:1;transform:scale(1.6)}}
 .splash.gone{transition:opacity 1s cubic-bezier(.37,0,.63,1)}
 #gateFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+/* ===== the doors have real thickness: each leaf is a slab, and its free edge turns to face you as it swings ===== */
+.gate .leaf{transform-style:preserve-3d}
+.leaf .slab{position:absolute;top:0;height:100%;width:10%;background:#2a1b10 center/100% 100% no-repeat;pointer-events:none;backface-visibility:visible}
+.leaf.l .slab{left:100%;transform-origin:0 50%;transform:rotateY(90deg);background-image:url(art/gate_edge_l.webp)}
+.leaf.r .slab{right:100%;transform-origin:100% 50%;transform:rotateY(-90deg);background-image:url(art/gate_edge_r.webp)}
+/* the edge starts in shadow and catches the warm light from the doorway as it comes round */
+.leaf .slab::after{content:"";position:absolute;inset:0;opacity:.55;transition:opacity 2.3s cubic-bezier(.55,0,.15,1);background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.8))}
+.leaf .slab::before{content:"";position:absolute;inset:0;opacity:0;mix-blend-mode:screen;transition:opacity 2.3s cubic-bezier(.55,0,.15,1);
+ background:radial-gradient(ellipse 140% 60% at 50% 48%,rgba(255,205,130,.55),rgba(255,150,60,.18) 55%,transparent 80%)}
+.splash.open .leaf .slab::after{opacity:.08}
+.splash.open .leaf .slab::before{opacity:1}
+/* a rounded arris along each door's free edge, so the front face doesn't end in a paper-cut line */
+.leaf.l>img{-webkit-mask-image:linear-gradient(90deg,#000 98.6%,rgba(0,0,0,.6) 100%);mask-image:linear-gradient(90deg,#000 98.6%,rgba(0,0,0,.6) 100%)}
+.leaf.r>img{-webkit-mask-image:linear-gradient(270deg,#000 98.6%,rgba(0,0,0,.6) 100%);mask-image:linear-gradient(270deg,#000 98.6%,rgba(0,0,0,.6) 100%)}
+.leaf .bevel{position:absolute;top:0;bottom:0;width:3%;pointer-events:none}
+.leaf.l .bevel{right:0;background:linear-gradient(90deg,transparent,rgba(255,214,150,.22) 55%,rgba(0,0,0,.45))}
+.leaf.r .bevel{left:0;background:linear-gradient(270deg,transparent,rgba(255,214,150,.22) 55%,rgba(0,0,0,.45))}
+
 
 /* ravens: Canva painting split into layers. Idle motion lives on .lyr, actions on .act, so they blend instead of snapping */
 .perch{position:relative;aspect-ratio:3/2;width:100%;--eg:.35;--ez:cubic-bezier(.37,0,.63,1);--ezo:cubic-bezier(.22,1,.36,1)}
@@ -965,8 +983,8 @@ main :is(h1,h2,h3,.h2,.h3,b,.spot b,.dcard b,.mcard b,.d-hello h2){color:color-m
     <img src="art/gate_frame.webp" alt="" draggable="false">
     <div class="light"></div>
     <svg class="runes" id="lintelRunes" viewBox="0 0 1080 1913" aria-hidden="true"></svg>
-    <div class="leaf l"><img src="art/gate_left.webp" alt="" draggable="false"><svg class="runes" id="leafRunesL" viewBox="0 0 420 1588" aria-hidden="true"></svg></div>
-    <div class="leaf r"><img src="art/gate_right.webp" alt="" draggable="false"><svg class="runes" id="leafRunesR" viewBox="0 0 416 1588" aria-hidden="true"></svg></div>
+    <div class="leaf l"><i class="slab"></i><img src="art/gate_left.webp" alt="" draggable="false"><svg class="runes" id="leafRunesL" viewBox="0 0 420 1588" aria-hidden="true"></svg><i class="bevel"></i></div>
+    <div class="leaf r"><i class="slab"></i><img src="art/gate_right.webp" alt="" draggable="false"><svg class="runes" id="leafRunesR" viewBox="0 0 416 1588" aria-hidden="true"></svg><i class="bevel"></i></div>
     <div class="torch"></div>
     <div class="crack"></div>
     <div class="rays"><i></i><i></i></div>
@@ -2367,7 +2385,7 @@ function whenLoaded(srcs, maxMs){
  try{ if(localStorage.getItem("codex-sp")===line) line = SPLASH[(SPLASH.indexOf(line)+1)%SPLASH.length]; localStorage.setItem("codex-sp",line); }catch(e){}
  p.textContent = line;
  const sp = document.getElementById("splash");
- whenLoaded(["art/gate_frame.webp","art/gate_left.webp","art/gate_right.webp","art/parch_tile.webp","art/rv3/base.webp","art/rv3/h_body.webp","art/rv3/m_body.webp","art/rv3/h_head.webp","art/rv3/m_head.webp","art/rv3/h_wing.webp","art/rv3/m_wing.webp","art/moon.webp"], 3500).then(()=>{
+ whenLoaded(["art/gate_frame.webp","art/gate_left.webp","art/gate_right.webp","art/gate_edge_l.webp","art/gate_edge_r.webp","art/parch_tile.webp","art/rv3/base.webp","art/rv3/h_body.webp","art/rv3/m_body.webp","art/rv3/h_head.webp","art/rv3/m_head.webp","art/rv3/h_wing.webp","art/rv3/m_wing.webp","art/moon.webp"], 3500).then(()=>{
   if(gateStage) return; gateStage = 1;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    sp.classList.add("ready");
