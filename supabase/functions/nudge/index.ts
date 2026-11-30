@@ -282,13 +282,13 @@ async function statusText(key: string) {
   const uid = (data?.[0] as Any | undefined)?.[OWNER]; if (!uid) return null;
   const { st, al, cx } = await state(uid);
   const L = local(st.tz, new Date());
-  if (pausedOn(al, L.date)) return "Paused today. Rest is part of the plan.";
+  if (pausedOn(al, L.date)) return "DONE. Paused today. Rest is part of the plan.";
   const fresh = !!al && al.date === L.date;
   const streak = al && (al.date === L.date || al.date === addDays(L.date, -1)) ? al.streak || 0 : 0;
   let log: string;
-  if (fresh && al!.counted) log = `Log: ${al!.xpToday} XP today, counted. Streak ${streak}.${al!.left ? ` ${al!.left} task${al!.left === 1 ? "" : "s"} still open.` : ""}`;
-  else if (fresh) log = `Log: ${al!.xpToday || 0} XP today, needs 25. ${al!.left} of ${al!.total} tasks open${al!.next?.[0] ? `. Next: ${al!.next[0]}` : ""}. ${streak ? `Streak ${streak} at risk.` : "No streak yet."}`;
-  else log = `Log: not opened today. ${streak ? `Streak ${streak} at risk.` : "No streak yet."}`;
+  if (fresh && al!.counted) log = `DONE. Log: ${al!.xpToday} XP today, counted. Streak ${streak}.${al!.left ? ` ${al!.left} task${al!.left === 1 ? "" : "s"} still open.` : ""}`;
+  else if (fresh) log = `TODO. Log: ${al!.xpToday || 0} XP today, needs 25. ${al!.left} of ${al!.total} tasks open${al!.next?.[0] ? `. Next: ${al!.next[0]}` : ""}. ${streak ? `Streak ${streak} at risk.` : "No streak yet."}`;
+  else log = `TODO. Log: not opened today. ${streak ? `Streak ${streak} at risk.` : "No streak yet."}`;
   const ws = addDays(L.date, -L.dow), cw = cx?.weeks?.[ws];
   const todayLogs = cx && cx.date === L.date ? cx.todayLogs || 0 : 0;
   let codex: string;
