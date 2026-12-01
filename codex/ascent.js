@@ -45,7 +45,9 @@ const FORMS = [
  {k:"dread", n:"Dread-Wolf", size:120, d:"only his head shows behind the tree"},
  {k:"ragnarok", n:"Ragnarök Wolf", size:100, d:"jaws from sky to earth"}
 ];
-const FORM_ART = {whelp:["art/fen0.webp","art/fen1.webp","art/fen2.webp"], cub:["art/fen/cub0.webp","art/fen/cub1.webp","art/fen/cub2.webp"]};
+const FORM_ART = {whelp:["art/fen0.webp","art/fen1.webp","art/fen2.webp"], cub:["art/fen/cub0.webp","art/fen/cub1.webp","art/fen/cub2.webp"],
+ yearling:["art/fen/yearling0.webp","art/fen/yearling1.webp","art/fen/yearling2.webp"], ironwood:["art/fen/ironwood0.webp","art/fen/ironwood1.webp","art/fen/ironwood2.webp"]};
+const BIG = {dread:"art/fen/dread.webp", ragnarok:"art/fen/ragnarok.webp", bound:"art/fen/bound.webp", hati:"art/fen/hati.webp"};
 const formArt = k => { const order = ["whelp","cub","yearling","ironwood","dread","ragnarok"]; for(let i = order.indexOf(k); i >= 0; i--) if(FORM_ART[order[i]]) return {k:order[i], src:FORM_ART[order[i]]}; return {k:"whelp", src:FORM_ART.whelp}; };
 const FORM_WEEK = [0,0,1,1,2,2,2,3,3,3,4,4,4];   // base form for weeks 1..13
 
@@ -106,6 +108,21 @@ function bonusFromSeasons(){
   if(se.end >= t) break; const o = season(se); if(o.outcome === "bound") n += 1200; else if(o.outcome === "vidarr") n += 600; }
  return n;
 }
+function lastSeason(){
+ const a = A(), t = a.today(), se = seasonOf(t); if(!se || se.i === 0) return null;
+ if(a.diff(se.start, t) > 13) return null;
+ const ps = {i:se.i-1, id:"s"+se.i, num:se.i, start:a.add(SEASON0, (se.i-1)*SEASON_DAYS)}; ps.end = a.add(ps.start, SEASON_DAYS-1);
+ return season(ps);
+}
+function endingHTML(s){
+ const words = {bound:["Fenrir is bound.","Gleipnir held. He lies on Lyngvi with a sword in his jaws, and the season is yours: +1,200 renown."],
+  vidarr:["Víðarr pinned the wolf.","He broke loose, but you survived Ragnarök Week: +600 renown and Týr's pledge is waived."],
+  loose:["Fenrir broke free.","Týr's pledge goes to your partner. Bind him next season to clear the scar."],
+  ragnarok:["Ragnarök Week.","He is loose. Meet every seal twice over before the week ends."]}[s.outcome];
+ if(!words) return "";
+ const pic = s.outcome === "bound" || s.outcome === "vidarr" ? BIG.bound : BIG.ragnarok;
+ return '<div class="folio as-end as-'+s.outcome+'"><img src="'+pic+'" alt=""><div><div class="eyebrow">Season '+s.se.num+' · ended '+A().fmt(s.se.end)+'</div><div class="h3">'+esc(words[0])+'</div><p>'+esc(words[1])+'</p></div></div>';
+}
 function current(){ const a = A(), se = seasonOf(a.today()); return se ? season(se) : null; }
 
 // ---------------- Orðstírr ----------------
@@ -132,9 +149,13 @@ function artOf(R){ return (R.art && ART[R.art]) || FALLBACK; }
 const lit = {};
 function sceneHTML(R, sea){
  const f = sea ? FORMS[sea.form] : FORMS[0], fa = formArt(f.k);
+ if(f.k === "ragnarok") return '<div class="as-scene as-rag" data-realm="'+R.k+'" id="asScene"><div class="as-bg" style="background-image:url('+BIG.ragnarok+')"></div>'+
+  '<div class="as-name"><span>Fenrir is loose</span><b>Ragnarök</b></div></div>';
+ const dread = f.k === "dread";
  return '<div class="as-scene" data-realm="'+R.k+'" id="asScene"><div class="as-bg" style="background-image:url('+artOf(R)+')"></div>'+
+  (dread ? '<div class="as-dread"><img src="'+BIG.dread+'" alt="Fenrir, the Dread-Wolf, looming behind the tree" data-lk="dread" draggable="false"></div>' : '')+
   '<div class="as-br"><img src="art/rv3/base.webp" alt="" class="as-brimg" data-lk="branch" draggable="false">'+
-  '<div class="as-wolf as-'+fa.k+'" role="button" tabindex="0" aria-label="Fenrir, '+esc(f.n)+'"><img src="'+fa.src[0]+'" alt="" data-lk="'+fa.k+'0" draggable="false"></div></div>'+
+  (dread ? '' : '<div class="as-wolf as-'+fa.k+'" role="button" tabindex="0" aria-label="Fenrir, '+esc(f.n)+'"><img src="'+fa.src[0]+'" alt="" data-lk="'+fa.k+'0" draggable="false"></div>')+'</div>'+
   '<div class="as-fog"></div><div class="as-name"><span>Realm '+(REALMS.indexOf(R)+1)+' of 10</span><b>'+esc(R.n)+'</b></div></div>';
 }
 // re-light the branch and the wolf for the realm (see realmlight.js)
@@ -154,11 +175,11 @@ function relight(root){
 }
 function sceneMove(root){
  const sc = root.querySelector("#asScene"); if(!sc || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
- const bg = sc.querySelector(".as-bg"), br = sc.querySelector(".as-br");
- const mv = (x, y) => { bg.style.transform = "translate("+(x*-10)+"px,"+(y*-6)+"px) scale(1.04)"; br.style.transform = "translate("+(x*16)+"px,"+(y*7)+"px)"; };
+ const bg = sc.querySelector(".as-bg"), br = sc.querySelector(".as-br"), dr = sc.querySelector(".as-dread");
+ const mv = (x, y) => { bg.style.transform = "translate("+(x*-10)+"px,"+(y*-6)+"px) scale(1.04)"; if(br) br.style.transform = "translate("+(x*16)+"px,"+(y*7)+"px)"; if(dr) dr.style.transform = "translate("+(x*-4)+"px,"+(y*-3)+"px)"; };
  sc.addEventListener("pointermove", e => { const r = sc.getBoundingClientRect(); mv((e.clientX-r.left)/r.width-.5, (e.clientY-r.top)/r.height-.5); });
  sc.addEventListener("pointerleave", () => mv(0,0));
- const wolf = sc.querySelector(".as-wolf"); let fr = 0;
+ const wolf = sc.querySelector(".as-wolf"); if(!wolf) return; let fr = 0;
  wolf.addEventListener("click", () => { const fa = formArt(wolf.className.match(/as-(\w+)/)[1]); fr = (fr+1) % fa.src.length; const img = wolf.querySelector("img");
   img.setAttribute("data-lk", fa.k+fr); img.src = fa.src[fr]; relightImg(img, sc.dataset.realm);
   wolf.classList.remove("bump"); void wolf.offsetWidth; wolf.classList.add("bump"); });
@@ -185,6 +206,8 @@ function render(el){
  h += '<details class="as-parts"><summary>Where your renown comes from</summary><div class="as-grid">'+
   [["Ink",o.parts.ink],["The Weave (all five crafts in a week, +25%)",o.parts.weave],["Folios bound, 25 each",o.parts.folios],["Moonstones, 150 each",o.parts.moons],["Mead drunk, 500 each",o.parts.mead],["Seasons won",o.parts.seasons]]
    .map(p => '<span>'+esc(p[0])+'</span><b>'+fmtN(p[1])+'</b>').join("")+'</div></details></div>';
+ // last season's ending stays on show for the first two weeks of the next
+ const prev = lastSeason(); if(prev) h += endingHTML(prev);
  // the season
  if(sea) h += seasonHTML(sea);
  else h += '<div class="folio"><div class="eyebrow">Fenrir and Gleipnir</div><div class="h3">Season 1 begins Sunday, December 6</div><p class="muted">Thirteen weeks to bind the wolf. Each of your six weekly seals becomes one strand of Gleipnir; forge a strand by meeting its seal in 9 of the 13 weeks.</p>'+pledgeHTML({se:seasonOf(A().add(SEASON0,0)), pledge:(ensure().pledges.s1||""), wk:0})+'</div>';
@@ -210,6 +233,7 @@ function seasonHTML(s){
  h += '<div class="as-strands">'+s.strands.map(x => '<div class="as-str'+(x.forged?" forged":"")+'"><b>'+esc(x.n)+'</b><span>'+({verse:"Verse",tale:"Tale",quill:"Quill",saga:"Saga",brush:"Brush",guild:"Guild"})[x.k]+' seal · '+x.met+' of '+x.need+' weeks</span><i style="--f:'+Math.min(1, x.met/x.need).toFixed(3)+'"></i></div>').join("")+'</div>';
  h += '<div class="as-checks">'+s.checks.map(c => '<div class="as-ck '+(c.held===null?"":c.held?"held":"snapped")+'"><b>'+esc(c.n)+'</b><span>'+(c.held===null ? "tested "+a.fmt(c.end)+" · "+c.onPace+" of 6 strands on pace (4 hold it)" : c.held ? "held · he stays his size" : "snapped · he grew early")+'</span></div>').join("")+
   '<div class="as-ck"><b>Hati</b><span>'+(s.hati >= 6 ? "far behind the moon" : s.hati === 0 ? "has caught the moon" : s.hati+(s.hati===1?" length":" lengths")+" behind the moon")+'</span></div></div>';
+ h += '<div class="as-chase" aria-hidden="true"><i class="as-moon"></i><img class="as-hati" src="'+BIG.hati+'" alt="" style="--d:'+(s.hati/6).toFixed(3)+'"></div>';
  h += pledgeHTML(s) + '</div>';
  return h;
 }
@@ -232,7 +256,9 @@ function cross(g){
 }
 
 // ---------------- what other parts of the Codex ask for ----------------
-function fenForm(){ const s = current(); const f = FORMS[s ? s.form : 0]; return {k:f.k, n:f.n, size:f.size, art:formArt(f.k)}; }
+function fenForm(){ const s = current(); const f = FORMS[s ? s.form : 0], art = formArt(f.k);
+ // the two largest forms are too big to roam the pages; the wanderer hides and he lives in the Ascent scene
+ return {k:f.k, n:f.n, size:f.size, art: (f.k === "dread" || f.k === "ragnarok") ? Object.assign({}, art, {k:f.k}) : art}; }
 function headerLine(){ const o = ordstirr(); return REALMS[realmIx()].n+" · "+fmtN(o.total)+" renown"; }
 function gateReady(){ const g = nextGate(); return g && g.open ? g.R.n : null; }
 function pulseData(){

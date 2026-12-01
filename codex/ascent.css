@@ -5,6 +5,19 @@
 .as-br .as-brimg{width:100%;display:block}
 .as-wolf{position:absolute;left:47%;bottom:37%;height:24%;cursor:pointer;transform-origin:50% 100%;filter:drop-shadow(0 6px 8px #0009)}
 .as-wolf.as-cub{height:36%}
+.as-wolf.as-yearling{height:50%;left:44%}
+.as-wolf.as-ironwood{height:74%;left:40%;bottom:24%}
+.as-dread{position:absolute;right:-6%;top:-4%;width:82%;pointer-events:none;transition:transform .5s cubic-bezier(.2,.7,.2,1);-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 92%);mask-image:linear-gradient(to bottom,#000 55%,transparent 92%)}
+.as-dread img,.as-dread canvas{width:100%;display:block}
+.as-rag .as-bg{background-position:center 30%;animation:asQuake 5s ease-in-out infinite}
+@keyframes asQuake{50%{transform:scale(1.06) translate(0,-1%)}}
+.as-chase{position:relative;height:74px;margin-top:12px;border-radius:12px;background:radial-gradient(ellipse at 88% 50%,#3a3f6a55,transparent 50%),linear-gradient(90deg,#070912,#141a33);overflow:hidden}
+.as-moon{position:absolute;right:16px;top:50%;width:46px;height:46px;margin-top:-23px;border-radius:50%;background:url(art/moon.webp) center/cover;box-shadow:0 0 22px #cfd8ff88}
+.as-hati{position:absolute;top:50%;height:58px;transform:translateY(-50%);right:calc(70px + var(--d) * (100% - 200px));transition:right 1s}
+.as-end{display:flex;gap:14px;align-items:center}
+.as-end img{width:42%;max-width:260px;border-radius:10px;flex:none}
+.as-end p{margin:6px 0 0;font-size:14px;color:var(--ink-2)}
+.as-end.as-loose,.as-end.as-ragnarok{border-color:var(--verm)}
 .as-wolf img,.as-wolf canvas{height:100%;width:auto;display:block}
 .as-wolf.bump{animation:asBump .5s}
 @keyframes asBump{40%{transform:translateY(-6%) scale(1.04)}}
