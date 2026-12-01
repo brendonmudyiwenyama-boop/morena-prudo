@@ -161,6 +161,23 @@ export function weekReport(al: Any | null, cx: Any | null, ws: string) {
   }
   return { ws, days, ok, missed, paused, of: 7 - paused - before, aw: al?.weeks?.[ws] || null, cw: cx?.weeks?.[ws] || null };
 }
+// The Great Ascent: renown, the realm he's reached, and this season's fight to bind Fenrir (with Týr's pledge on the line)
+export function ascentHTML(cx: Any | null) {
+  const a = cx?.ascent; if (!a) return "";
+  const row = (k: string, v: string) => `<tr><td style="padding:6px 0;color:#a8b0a9">${k}</td><td style="padding:6px 0;text-align:right;font-weight:700;color:#eaeee9">${v}</td></tr>`;
+  let h = `<table style="width:100%;border-collapse:collapse">${row("Realm of Yggdrasil", escH(a.realm || ""))}${row("Renown (Orðstírr)", String(a.ordstirr ?? 0))}${a.next ? row("Next realm", escH(a.next)) : ""}</table>`;
+  const s = a.season; if (!s) return h;
+  const strands = (s.strands || []).map((x: Any) => `${x.met}/${x.need}${x.forged ? "✓" : ""}`).join(" · ");
+  const checks = (s.checks || []).map((c: Any) => `${escH(c.n)}: ${c.held === null ? "not yet tested" : c.held ? "held" : "snapped"}`).join(" · ");
+  const state = s.outcome === "bound" ? "Fenrir is bound. Season won." : s.outcome === "vidarr" ? "Fenrir broke loose, but he survived Ragnarök Week." :
+    s.outcome === "loose" ? "Fenrir broke free." : s.outcome === "ragnarok" ? "Fenrir is loose: Ragnarök Week, every seal doubled." : `Week ${s.week} of 13. Fenrir is a ${escH(s.form)}.`;
+  h += `<p style="margin:12px 0 4px;color:#f0dfb0;font-family:Georgia,serif">Season ${s.num}: binding Fenrir</p><p style="margin:0 0 6px">${state}</p>
+<table style="width:100%;border-collapse:collapse">${row("Gleipnir strands forged", `${s.forged}/6`)}${row("Weeks met per strand", strands)}${row("Chains", checks)}${row("Hati", s.hati === 0 ? "has caught the moon" : `${s.hati} length${s.hati === 1 ? "" : "s"} behind the moon`)}</table>`;
+  if (s.pledge) h += s.outcome === "loose"
+    ? `<div style="margin:14px 0;padding:14px;border-radius:12px;background:#3a1512;border:1px solid #c2412e"><b style="color:#ff8a76">Týr's pledge owed.</b> Fenrir broke free this season. His pledge: <b>${escH(s.pledge)}</b>. Hold him to it.</div>`
+    : `<p style="color:#a8b0a9;font-size:13px">Týr's pledge on the line this season: <i>${escH(s.pledge)}</i>. It's owed if Fenrir breaks free.</p>`;
+  return h;
+}
 export function reportHTML(st: Any, rep: Any, al: Any | null, cx: Any | null, preview: boolean) {
   const name = escH(st.name || "Prudes");
   const color: Any = { ok: "#3f9a6e", missed: "#c2412e", paused: "#6b7280", before: "#2a2f33" };
@@ -192,6 +209,7 @@ ${aw ? `<table style="width:100%;border-collapse:collapse">${row("XP earned", St
 ${aw.questsLeft?.length ? `<p style="color:#a8b0a9;font-size:13px">Quests not finished: ${aw.questsLeft.map(escH).join(" · ")}</p>` : ""}` : `<p style="color:#c2412e">The Log wasn't opened at all this week. Last opened: ${lastOpen}.</p>`}
 <h3 style="font-family:Georgia,serif;color:#f0dfb0;margin:18px 0 6px">Arjuun Codex</h3>
 ${seals}
+${ascentHTML(cx)}
 <p style="color:#7d877f;font-size:12px;margin-top:22px">You're getting this because ${name} asked you to hold him to his goals. Reply to this email to reach him directly. A day counts as kept when he logs at least 25 XP; paused days are planned breaks.</p>
 </div></div>`;
 }

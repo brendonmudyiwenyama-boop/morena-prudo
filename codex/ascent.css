@@ -1,0 +1,82 @@
+/* The Great Ascent tab: realm scene, renown, the season, the tree, and the gate crossing */
+.as-scene{position:relative;aspect-ratio:2/1;min-height:220px;border-radius:12px;overflow:hidden;background:#06080a;margin-bottom:14px;box-shadow:0 14px 30px -20px #000}
+.as-bg{position:absolute;inset:-3%;background:center/cover no-repeat;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.as-br{position:absolute;left:-4%;bottom:-6%;width:78%;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.as-br .as-brimg{width:100%;display:block}
+.as-wolf{position:absolute;left:47%;bottom:37%;height:24%;cursor:pointer;transform-origin:50% 100%;filter:drop-shadow(0 6px 8px #0009)}
+.as-wolf.as-cub{height:36%}
+.as-wolf img,.as-wolf canvas{height:100%;width:auto;display:block}
+.as-wolf.bump{animation:asBump .5s}
+@keyframes asBump{40%{transform:translateY(-6%) scale(1.04)}}
+.as-fog{position:absolute;inset:0;pointer-events:none}
+.as-scene[data-realm=helheim] .as-fog{background:linear-gradient(to top,rgba(20,44,38,.55),rgba(30,60,50,.12) 18%,transparent 34%),radial-gradient(ellipse at 10% 105%,rgba(8,16,14,.55),transparent 45%)}
+.as-scene[data-realm=niflheim] .as-fog{background:linear-gradient(to top,rgba(200,220,240,.32),rgba(180,200,230,.1) 20%,transparent 40%)}
+.as-scene[data-realm=svartalfheim] .as-fog{background:linear-gradient(to top,rgba(80,24,6,.5),rgba(255,110,30,.1) 20%,transparent 40%)}
+.as-name{position:absolute;right:14px;top:12px;text-align:right;color:#f1e4c6;text-shadow:0 2px 10px #000}
+.as-name span{display:block;font:600 10.5px var(--f-cap);letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.as-name b{display:block;font:700 clamp(22px,4vw,32px)/1.05 var(--f-deco)}
+.as-renown .as-big{font:700 clamp(36px,7vw,54px)/1 var(--f-deco);color:var(--gold);margin-top:4px}
+.as-next{text-align:right;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--ink-2)}
+.as-next b{font:700 18px var(--f-deco);color:var(--ink)}
+.as-bar{height:8px;border-radius:99px;background:var(--page-2);margin:14px 0 12px;overflow:hidden}
+.as-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--gold),#e8c46c)}
+.as-trial{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.as-trial b{display:block;font-size:14.5px}
+.as-trial span{display:block;font-size:13px;color:var(--ink-2)}
+.as-chk{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--edge);display:grid;place-items:center;font-size:13px;color:#fff}
+.as-trial.ok .as-chk{background:var(--verd,#2f8f6e);border-color:transparent}
+button.btn.as-cross{width:100%;margin-top:10px;min-height:48px;font:700 15px var(--f-body);background:linear-gradient(90deg,#6d4bd8,#3fb6c8,#e0b84e);color:#120e0b;border:0;border-radius:12px;animation:asGlow 2.4s ease-in-out infinite}
+@keyframes asGlow{50%{box-shadow:0 0 22px #9b7bff88}}
+.as-parts{margin-top:10px}
+.as-parts summary{cursor:pointer;font-size:13.5px;color:var(--ink-2)}
+.as-grid{display:grid;grid-template-columns:1fr auto;gap:4px 16px;margin-top:8px;font-size:13.5px}
+.as-grid b{text-align:right;font-variant-numeric:tabular-nums}
+.as-form{display:flex;align-items:flex-end;gap:8px;font-size:12px;color:var(--ink-2);text-align:right}
+.as-form img{height:54px;width:auto}
+.as-strands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.as-str{position:relative;padding:10px 12px 14px;border:1px solid var(--edge);border-radius:10px;background:var(--page)}
+.as-str b{display:block;font-size:13.5px;line-height:1.3}
+.as-str span{display:block;font-size:12px;color:var(--ink-2);margin-top:2px}
+.as-str i{position:absolute;left:12px;right:12px;bottom:6px;height:3px;border-radius:2px;background:var(--page-2);overflow:hidden}
+.as-str i::after{content:"";position:absolute;inset:0;width:calc(var(--f)*100%);background:linear-gradient(90deg,#b8c4d8,#f4f0ff);box-shadow:0 0 6px #d8d0ff}
+.as-str.forged{border-color:#b9a8ff;background:linear-gradient(135deg,var(--page),color-mix(in srgb,#b9a8ff 18%,var(--page)))}
+.as-checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.as-ck{padding:8px 10px;border-radius:10px;background:var(--page-2)}
+.as-ck b{display:block;font:700 13px var(--f-deco)}
+.as-ck span{display:block;font-size:12px;color:var(--ink-2)}
+.as-ck.snapped{background:color-mix(in srgb,var(--verm) 18%,var(--page-2))}
+.as-ck.held{background:color-mix(in srgb,#3f9a6e 18%,var(--page-2))}
+.as-warn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--verm) 20%,var(--page));font-size:14px}
+.as-pledge{margin-top:14px;padding-top:12px;border-top:1px solid var(--edge)}
+.as-pledge .row{gap:8px;margin-top:6px}
+.as-pledge .inp{flex:1;min-width:0;font-size:16px}
+.as-tree{list-style:none;margin:10px 0 0;padding:0 0 0 6px;position:relative}
+.as-tree::before{content:"";position:absolute;left:12px;top:8px;bottom:8px;width:3px;border-radius:2px;background:linear-gradient(#cdb36a,#6b4f2a)}
+.as-tree li{display:flex;gap:12px;padding:7px 0;position:relative}
+.as-tree li i{flex:none;width:15px;height:15px;margin-top:3px;border-radius:50%;background:var(--page);border:2px solid var(--edge);position:relative;z-index:1}
+.as-tree li.done i{background:var(--gold);border-color:var(--gold)}
+.as-tree li.here i{background:#9fe9cf;border-color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,#9fe9cf 35%,transparent)}
+.as-tree li b{display:block;font:700 15px var(--f-deco)}
+.as-tree li span{display:block;font-size:13px;color:var(--ink-2)}
+.as-tree li em{display:block;font-style:normal;font-size:12px;color:var(--gold);margin-top:1px}
+.as-tree li.ahead{opacity:.72}
+/* gate crossing */
+.as-warp{position:fixed;inset:0;z-index:60;background:#000;opacity:0;transition:opacity .6s;display:grid;place-items:center;cursor:pointer;overflow:hidden}
+.as-warp.on{opacity:1}.as-warp.out{opacity:0}
+.as-wbg{position:absolute;inset:0;background:center/cover;opacity:0;transform:scale(1.25);transition:opacity 1.6s 1.4s,transform 4s cubic-bezier(.15,.7,.2,1) 1.2s}
+.as-warp.on .as-wbg{opacity:1;transform:scale(1)}
+.as-beam{position:absolute;left:50%;top:-10%;bottom:-10%;width:22vw;transform:translateX(-50%) scaleX(.05);background:linear-gradient(90deg,transparent,#7a6cff66 18%,#59f3ff 34%,#fff 50%,#ffc35a 66%,#ff6f6f66 82%,transparent);filter:blur(6px);opacity:0;animation:asBeam 3.4s ease-in-out .2s forwards}
+@keyframes asBeam{25%{opacity:1;transform:translateX(-50%) scaleX(1)}55%{opacity:1;transform:translateX(-50%) scaleX(6)}100%{opacity:0;transform:translateX(-50%) scaleX(9)}}
+.as-wtxt{position:relative;text-align:center;color:#f4e8cc;text-shadow:0 2px 16px #000;opacity:0;animation:asTxt 4s ease 1.6s forwards}
+.as-wtxt span{display:block;font:600 12px var(--f-cap);letter-spacing:.2em;text-transform:uppercase}
+.as-wtxt b{display:block;font:700 clamp(40px,9vw,72px)/1.05 var(--f-deco);margin:6px 0}
+.as-wtxt em{font-style:normal;font-size:15px;opacity:.85}
+@keyframes asTxt{15%,80%{opacity:1}100%{opacity:1}}
+/* a small realm line on the Desk */
+.as-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,#0d1714,#1b2a24);color:#e9f3ea;margin-bottom:12px;cursor:pointer}
+.as-chip b{font:700 15px var(--f-deco)}
+.as-chip span{font-size:12.5px;opacity:.8}
+.as-chip em{margin-left:auto;font-style:normal;font-size:12px;padding:4px 10px;border-radius:99px;background:#ffffff1c}
+.as-chip.ready em{background:linear-gradient(90deg,#6d4bd8,#3fb6c8);color:#fff}
+@media(max-width:560px){.as-scene{aspect-ratio:4/3}.as-br{width:118%;left:-22%;bottom:-8%}.as-strands{grid-template-columns:1fr}.as-checks{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.as-bg,.as-br{transition:none}.as-beam,.as-wtxt{animation:none;opacity:1}.as-wbg{transition:none}}

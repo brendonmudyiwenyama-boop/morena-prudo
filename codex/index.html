@@ -12,6 +12,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js?v=202611201249"></script>
 <script src="nudge.js?v=202611301300"></script>
+<link rel="stylesheet" href="ascent.css?v=202612011400">
+<script src="realmlight.js?v=202612011400"></script>
+<script src="ascent.js?v=202612011400"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -661,6 +664,7 @@ body.splashing .perch,body.splashing .perch *,body.splashing .gly *{animation-pl
 #fenrir[data-f="0"] .f0,#fenrir[data-f="1"] .f1,#fenrir[data-f="2"] .f2{display:block}
 #fenrir .f0{height:75px}#fenrir .f1{height:65px}#fenrir .f2{height:52px;bottom:10px}
 #fenrir.left .fw{transform:scaleX(-1)}
+#fenrir.form-cub{width:84px;height:108px}#fenrir.form-cub .f0{height:108px}#fenrir.form-cub .f1{height:84px}#fenrir.form-cub .f2{height:84px;bottom:6px}#fenrir.form-cub .fbub{bottom:112px}#fenrir.form-cub .fsh{width:62px;margin-left:-31px}
 #fenrir.idle .f0{animation:fenBreath 2.4s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes fenBreath{0%,100%{transform:translateX(-50%) scaleY(1)}50%{transform:translateX(-50%) scaleY(1.025)}}
 #fenrir .fsh{position:absolute;left:50%;bottom:-3px;width:44px;height:8px;margin-left:-22px;border-radius:50%;background:radial-gradient(rgba(30,15,0,.3),rgba(30,15,0,0) 70%)}
@@ -1017,6 +1021,7 @@ main :is(h1,h2,h3,.h2,.h3,b,.spot b,.dcard b,.mcard b,.d-hello h2){color:color-m
     <button role="tab" data-tab="tales" aria-selected="false"><i class="tabic" data-g="tale"></i>Tales</button>
     <button role="tab" data-tab="novels" aria-selected="false"><i class="tabic" data-g="saga"></i>Novels</button>
     <button role="tab" data-tab="studio" aria-selected="false"><i class="tabic" data-g="palette"></i>Studio</button>
+    <button role="tab" data-tab="ascent" aria-selected="false"><i class="tabic" data-g="tree"></i>Ascent</button>
   </nav>
 </div></header>
 
@@ -1026,6 +1031,7 @@ main :is(h1,h2,h3,.h2,.h3,b,.spot b,.dcard b,.mcard b,.d-hello h2){color:color-m
   <section class="panel" id="p-tales" hidden></section>
   <section class="panel" id="p-novels" hidden></section>
   <section class="panel" id="p-studio" hidden></section>
+  <section class="panel" id="p-ascent" hidden></section>
   <div class="sync" id="sync"></div>
   <button class="mv-btn" id="mvBtn">Move my data to the app</button>
 </main>
@@ -1302,7 +1308,8 @@ function pulse(){
   const t = today(), ws = weekStart(t);
   const sum = w => { const ss = seals(w); return {eclipse:!!S.eclipse[w], met:ss.filter(x=>x.met).length, of:ss.length, seals:ss.map(x=>({k:x.k, n:x.n, have:x.have, need:x.need, met:x.met})), logs:S.logs.filter(l=>l.d>=w && l.d<=add(w,6)).length}; };
   const last = S.logs.reduce((m,l) => l.d > m ? l.d : m, "");
-  window.arjuunPulse({date:t, todayLogs:S.logs.filter(l=>l.d===t).length, lastLog:last, moonstones:moonstones(), weeks:{[ws]:sum(ws), [add(ws,-7)]:sum(add(ws,-7))}});
+  let asc = null; try{ asc = window.Ascent ? window.Ascent.pulseData() : null; }catch(e){}
+  window.arjuunPulse({date:t, todayLogs:S.logs.filter(l=>l.d===t).length, lastLog:last, moonstones:moonstones(), weeks:{[ws]:sum(ws), [add(ws,-7)]:sum(add(ws,-7))}, ascent:asc});
  }catch(e){}
 }
 
@@ -1582,6 +1589,7 @@ const GLYPH = {
  scroll:'<path d="M7 4h11a2 2 0 0 1 0 4H7"/><path d="M7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8"/><g class="a-bob"><path d="M9 12h6M9 15h4"/></g>',
  candle:'<path d="M8 21.5h8M10 21.5v-9h4v9"/><path class="a-flick" style="transform-origin:12px 11px" d="M12 3.5c1.7 2.1 2.5 3.4 2.5 4.6a2.5 2.5 0 0 1-5 0c0-1.2.8-2.5 2.5-4.6z" fill="currentColor"/>',
  moon:'<path d="M20 15A8.5 8.5 0 1 1 9 4a7 7 0 0 0 11 11z"/><path class="a-twinkle" d="M17 4l.6 1.5 1.5.6-1.5.6L17 8.2l-.6-1.5-1.5-.6 1.5-.6z" fill="currentColor"/>',
+ tree:'<path d="M12 21v-7"/><path d="M12 14c-3 0-6-1.5-6-4.5 0-2 1.5-3 3-3 0-2 1.4-4 3-4s3 2 3 4c1.5 0 3 1 3 3 0 3-3 4.5-6 4.5z"/><path class="a-twinkle" d="M8 21.5h8"/>',
  undo:'<g class="a-rock" style="transform-origin:12px 12px"><path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5L4 9l4 4"/></g>',
  palette:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 4 0 5-2a9 9 0 0 0-7-11z"/><g class="a-spin" style="transform-origin:12px 11px"><circle cx="8" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="7" r="1.3" fill="currentColor"/><circle cx="16" cy="10" r="1.3" fill="currentColor"/></g>'
 };
@@ -1595,7 +1603,10 @@ const FEN_SEL = {verse:".fcard:not(:has(.wax))", tales:".tale:not(.read)", novel
 function fenInit(){
  if(FEN.el || RM_()) return;
  const el = document.createElement("div"); el.id = "fenrir"; el.setAttribute("aria-hidden","true");
- el.innerHTML = '<div class="fsh"></div><div class="fw"><img class="f0" src="art/fen0.webp" alt=""><img class="f1" src="art/fen1.webp" alt=""><img class="f2" src="art/fen2.webp" alt=""></div>';
+ let fa = {k:"whelp", src:["art/fen0.webp","art/fen1.webp","art/fen2.webp"]}; try{ if(window.Ascent) fa = window.Ascent.fenForm().art; }catch(e){}
+ const f2 = fa.k === "whelp" ? fa.src[2] : fa.src[1];   // later forms hop in their play-bow pose
+ el.innerHTML = '<div class="fsh"></div><div class="fw"><img class="f0" src="'+fa.src[0]+'" alt=""><img class="f1" src="'+fa.src[1]+'" alt=""><img class="f2" src="'+f2+'" alt=""></div>';
+ el.classList.add("form-"+fa.k);
  el.dataset.f = "0"; document.body.appendChild(el); FEN.el = el;
  el.querySelector(".fw").addEventListener("click", e => { e.stopPropagation(); if(FEN.busy) return; fenAct(["wag","bow","spin","howl","hop"][Math.floor(Math.random()*5)]); });
  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) fenSoon(800); });
@@ -1642,7 +1653,7 @@ function fenAct(name){
  setTimeout(()=>{ el.classList.remove(a.cls); el.dataset.f = "0"; el.classList.add("idle"); FEN.busy = false; }, a.ms);
 }
 function fenSoon(ms){ clearTimeout(FEN.timer); FEN.timer = setTimeout(fenTick, ms); }
-function fenPut(x,y){ FEN.x = x; FEN.y = y; FEN.el.style.transform = "translate3d("+(x-29).toFixed(1)+"px,"+(y-75).toFixed(1)+"px,0)"; }
+function fenPut(x,y){ FEN.x = x; FEN.y = y; const w = FEN.el.offsetWidth||58, hh = FEN.el.offsetHeight||75; FEN.el.style.transform = "translate3d("+(x-w/2).toFixed(1)+"px,"+(y-hh).toFixed(1)+"px,0)"; }
 function fenTick(){
  if(!FEN.el) return; clearTimeout(FEN.timer);
  if(!FEN_SEL[tab] || document.hidden){ FEN.el.classList.remove("on"); FEN.cur = null; return; }
@@ -1679,6 +1690,7 @@ function fenHop(tx, ty){
  }, 260);
 }
 window.__cx={drop:(w,n)=>dropFeather(w,n),act:n=>fenAct(n),tick:()=>fenTick()};
+window.__cx.api = {S:()=>S, seals, moonstones, meadDrunk, discInk, folios, inkOf, logsOf, stageOfStory, weekStart, add, today, diff, fmt, KDISC, touch, render:()=>render(), toast};
 // ================= the Mead of Poetry =================
 // Every deed's ink is poured as mead. Each full moon adds a moon-brew. Fill Boðn, then Són, then Óðrerir; drink when all three brim.
 // Everything is derived from the logs + moonstones; only the number of times you've drunk is stored (S.mead.drunk).
@@ -1907,6 +1919,7 @@ function log(k, extra){
  if(rankOf(after[d])>rankOf(before.r[d])) setTimeout(()=>toast(DISC[d].n+" rank: "+DISC[d].ranks[rankOf(after[d])],"big"),400);
  const st = codexStage(folios().length); if(st>before.st) setTimeout(()=>{ toast("The Codex grows: "+codexTitle(folios().length)[1],"big"); },900);
  if(FOLIO_K.includes(k)) ui.newSpine = true;
+ try{ const gr = window.Ascent && window.Ascent.gateReady(); if(gr) setTimeout(()=>toast("The gate to "+gr+" stands open","big"),1300); }catch(e){}
  const ws = weekStart(today()), ss = seals(ws); if(ss.every(x=>x.met) && !S.eclipse[ws] && !before.full) {}
  render();
  return l;
@@ -1957,6 +1970,7 @@ function renderDesk(){
   perchHTML("pHero")+
   '<div class="d-msg"><div class="ic">'+gl("scroll","#fff")+'</div><div><b>'+esc(msg)+'</b><span>'+esc(sub)+'</span></div></div>'+
   '<div class="d-send"><a class="btn sm pillbtn" href="'+esc(ravenOut())+'" target="_blank" rel="noopener" id="sendRaven">Send a raven ↗</a></div></div>';
+ h += ascentChip();
  // spotlight + deck
  const dueLbl = x => x.days>=90 ? ["∞","ongoing"] : x.days<0 ? [String(-x.days),"days late"] : x.days===0 ? ["!","today"] : [String(x.days), x.days===1?"day":"days"];
  const chipOf = x => x.days<0 ? '<span class="chip late">'+(-x.days)+'d late</span>' : x.days<=2 ? '<span class="chip soon">'+relDays(x.days)+'</span>' : x.days>=90 ? '<span class="chip dim">ongoing</span>' : '<span class="chip ok">'+x.days+' days</span>';
@@ -2132,15 +2146,17 @@ function renderStudio(){
 }
 
 // ================= render =================
+function renderAscent(){ const el = document.getElementById("p-ascent"); if(window.Ascent) window.Ascent.render(el); else el.innerHTML = '<p class="muted">The Ascent is loading.</p>'; }
+function ascentChip(){ if(!window.Ascent) return ""; try{ const r = window.Ascent.gateReady(); return '<div class="as-chip'+(r?" ready":"")+'" data-go="ascent" role="button" tabindex="0"><div><b>'+esc(window.Ascent.headerLine())+'</b><br><span>'+(r?"The gate to "+esc(r)+" stands open":"Yggdrasil · your climb")+'</span></div><em>'+(r?"Cross":"Ascent")+' →</em></div>'; }catch(e){ return ""; } }
 function render(){
  renderHeader();
- ({desk:renderDesk, verse:renderVerse, tales:renderTales, novels:renderNovels, studio:renderStudio})[tab]();
+ ({desk:renderDesk, verse:renderVerse, tales:renderTales, novels:renderNovels, studio:renderStudio, ascent:renderAscent})[tab]();
  if(tipsyUntil() > Date.now() && !tipsyRAF) tipsyRun();
  pulse();
 }
 function go(t){ tab = t; try{ localStorage.setItem("codex-tab",t); }catch(e){}
  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===t));
- ["desk","verse","tales","novels","studio"].forEach(p=>document.getElementById("p-"+p).hidden = p!==t);
+ ["desk","verse","tales","novels","studio","ascent"].forEach(p=>document.getElementById("p-"+p).hidden = p!==t);
  window.scrollTo(0,0); render(); if(FEN.el){ FEN.el.classList.remove("on"); FEN.cur = null; fenSoon(900); } }
 
 // ================= sheet (poem form) =================
@@ -2414,7 +2430,7 @@ document.querySelectorAll(".tabic").forEach(e=>{ e.outerHTML = gl(e.dataset.g,"c
 if(window.ARJUUN_CFG){ const mb=document.getElementById("mvBtn"); if(mb) mb.remove(); }
 parseHash();
 document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===tab));
-["desk","verse","tales","novels","studio"].forEach(p=>document.getElementById("p-"+p).hidden = p!==tab);
+["desk","verse","tales","novels","studio","ascent"].forEach(p=>document.getElementById("p-"+p).hidden = p!==tab);
 render();
 setSync("Saving on this device");
 setInterval(()=>{ if(tab==="desk" || tab==="verse") renderHeader(); }, 60000);
