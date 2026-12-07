@@ -120,7 +120,7 @@ function frame(now){
 
 // Where each raven's feet grip the branch, as a fraction of its body layer. Everything that moves the
 // whole bird (breathing, puffing, a shiver) pivots here, so the feet stay planted.
-const FEET = {h:[.548,.70], m:[.472,.638]};
+const FEET = {h:[.67,.87], m:[.51,.84]};
 function geo(s){
  const w = s.el.offsetWidth; if(!w || w === s.geoW) return; s.geoW = w;
  const b = s.el.querySelector(":scope>.lyr.body"), f = FEET[s.k] || [.5,.9]; if(!b) return;

@@ -15,10 +15,10 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 // Where each goat stands, fitted to the branch (percent of the perch), plus the points of its own sprite
 // (fractions of the sprite): hooves, hind hoof (pivot for rearing), beard and tail pivots, horn span.
 const G = {
- tg:{name:"Tanngrisnir", L:18.2, T:27.4, W:30, ar:.9925, rot:-3, d:1,
+ tg:{name:"Tanngrisnir", L:10.154, T:25.093, W:33.228, ar:.9925, rot:-4, d:1,
      hind:[.08,.99], hoofC:[.45,.99], beard:[.953,.291], tail:[.142,.438], horn:[.457,.947], col:"#4d8dff",
      glow:"rgba(90,150,255,.55)", motes:["#a98bff","#7fb2ff","#e1d4ff","#5ad8ff"]},
- tn:{name:"Tanngnjóstr", L:50.3, T:21.25, W:30, ar:.9351, rot:9, d:-1,
+ tn:{name:"Tanngnjóstr", L:47.588, T:23.588, W:33.228, ar:.9351, rot:6, d:-1,
      hind:[.916,.997], hoofC:[.57,.99], beard:[.055,.319], tail:[.91,.49], horn:[.075,.4], col:"#d79a1c",
      glow:"rgba(255,180,60,.5)", motes:["#ffcf6a","#b48cff","#ffe7b0","#ff9d5c"]}
 };
@@ -207,7 +207,7 @@ const pct = v => (v*100).toFixed(2)+"%";
 function goatHTML(k){
  const g = G[k], motes = Array.from({length:9}, (_,i) => '<i style="left:'+(12+i*9+rnd(-4,4)).toFixed(1)+'%;--mc:'+g.motes[i%g.motes.length]+';--md:'+rnd(2.6,4.6).toFixed(2)+'s;--mdl:-'+rnd(0,4).toFixed(2)+'s;--mx:'+rnd(-14,14).toFixed(0)+'px;--my:-'+rnd(40,90).toFixed(0)+'px"></i>').join("");
  const src = n => 'goats/'+k+'_'+n+'.webp';
- return '<div class="gt '+k+'" data-gt="'+k+'" hidden style="left:'+g.L+'%;top:'+g.T+'%;width:'+g.W+'%;height:'+(g.W*g.ar*1.5).toFixed(3)+'%;transform:rotate('+g.rot+'deg);'+
+ return '<div class="gt '+k+'" data-gt="'+k+'" hidden style="left:'+g.L+'%;top:'+g.T+'%;width:'+g.W+'%;height:'+(g.W*g.ar*1264/848).toFixed(3)+'%;transform:rotate('+g.rot+'deg);'+
   '--d:'+g.d+';--glow:'+g.glow+';--hcx:'+pct(g.hoofC[0])+';--hcy:'+pct(g.hoofC[1])+';--hix:'+pct(g.hind[0])+';--hiy:'+pct(g.hind[1])+';--tx:'+pct(g.tail[0])+';--ty:'+pct(g.tail[1])+';--bx:'+pct(g.beard[0])+';--by:'+pct(g.beard[1])+'">'+
   '<div class="gw"><div class="gm"><div class="gb">'+
    '<i class="aura" style="-webkit-mask-image:url('+src("sil")+');mask-image:url('+src("sil")+')"><b></b></i>'+
@@ -434,8 +434,8 @@ const RUNES = "ᛒᛁᚠᚱᛟᛋᛏᚦᚢᚨᛗᛃᛉᛞ";
 // its own width, and how much of it is painted. A layer box has transparent margin, so its middle is not
 // the bird's middle — these are measured from the images themselves.
 const PAINT = {
- h:{body:[0.4779,220329], wing:[0.5237,93158], head:[0.4928,22124]},
- m:{body:[0.529,233460], wing:[0.4893,99002], head:[0.4888,26710]},
+ h:{body:[.5596,123020], wing:[.5580,75868], head:[.4378,12588]},
+ m:{body:[.5088,127203], wing:[.4348,80240], head:[.5702,12492]},
  tg:.5534, tn:.4599
 };
 // A creature's column on the branch: [centre x, the line it stands on, half-width], in perch pixels.
@@ -447,7 +447,7 @@ function span(p, k){
    const w = el.offsetWidth, c = gp(p, k, PAINT[k], .5), q = gp(p, k, G[k].hoofC[0], .99);
    if(wasHidden) el.hidden = true;
    if(w) return [c[0], q[1], w/2]; }
-  const g = G[k]; return [(g.L + g.W*PAINT[k])*W/100, (g.T/100 + g.W*g.ar/100*1.5)*H, g.W*W/200];
+  const g = G[k]; return [(g.L + g.W*PAINT[k])*W/100, (g.T/100 + g.W*g.ar/100*1264/848)*H, g.W*W/200];
  }
  const rv = p.querySelector('.rv[data-rv="'+k+'"]'), f = feet(p, k);
  let sum = 0, wt = 0, x0 = Infinity, x1 = -Infinity;
@@ -462,8 +462,8 @@ function span(p, k){
 }
 // where each raven's feet are, as fractions of the perch
 function feet(p, k){
- const b = p.querySelector('.rv[data-rv="'+k+'"] > .lyr.body'); const F = k==="h" ? [.548,.70] : [.472,.638];
- if(!b || !p.offsetWidth) return k==="h" ? [.278,.70] : [.722,.60];
+ const b = p.querySelector('.rv[data-rv="'+k+'"] > .lyr.body'); const F = k==="h" ? [.67,.87] : [.51,.84];
+ if(!b || !p.offsetWidth) return k==="h" ? [.31,.79] : [.71,.78];
  return [(b.offsetLeft + b.offsetWidth*F[0])/p.offsetWidth, (b.offsetTop + b.offsetHeight*F[1])/p.offsetHeight];
 }
 function warp(toGoats){
