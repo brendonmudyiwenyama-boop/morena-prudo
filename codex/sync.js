@@ -12,7 +12,7 @@ window.claude.use = async name => name === "db" ? await ready : null;
 // ---------- tiny UI: a sheet for sign-in / import, and a toast ----------
 const css = `.az-sheet{position:fixed;inset:0;z-index:99;background:rgba(6,10,10,.62);display:grid;align-items:end;justify-items:center;font:500 15px/1.45 system-ui,-apple-system,sans-serif}
 .az-in{background:#fbf8f0;color:#1c1f1b;width:min(520px,100%);border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.35)}
-@media (prefers-color-scheme:dark){.az-in{background:#141c1d;color:#e7eee8}}
+.az-in{background:#0e1220;color:#dfe3ee}
 .az-in h3{margin:0 0 4px;font:700 19px Georgia,serif}.az-in p{margin:4px 0 12px;opacity:.8;font-size:14px}
 .az-in input,.az-in textarea{width:100%;box-sizing:border-box;font:inherit;padding:11px 12px;border-radius:10px;border:1px solid #9aa59c66;background:transparent;color:inherit}
 .az-in textarea{min-height:120px;font:12px ui-monospace,monospace}

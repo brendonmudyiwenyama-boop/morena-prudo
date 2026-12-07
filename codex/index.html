@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<meta name="theme-color" content="#2a0d08">
+<meta name="theme-color" content="#06070d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,6 +14,7 @@
 <script src="nudge.js?v=202611301300"></script>
 <link rel="stylesheet" href="ascent.css?v=202612011415">
 <script src="realmlight.js?v=202612011400"></script>
+<script src="ravenfx.js?v=202612071200" defer></script>
 <script src="ascent.js?v=202612011415"></script>
 
 <meta charset="utf-8">
@@ -30,9 +31,9 @@
   --raven:#1d1a26; --eye:#d9a520; --ok:#4f6b4b; --late:#94402a; --soon:#8f6a2a;
   --f-cap:"Avenir Next","Avenir","Nunito Sans",system-ui,sans-serif; --f-head:"Avenir Next","Avenir","Nunito Sans",system-ui,sans-serif; --f-body:"Avenir Next","Avenir","Nunito Sans",system-ui,sans-serif; --f-deco:"Cinzel",Georgia,serif;
   --r:6px;
-  color-scheme:light;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme:dark){:root{
+@media all{:root{
   --bg:#13100f; --page:#1d1916; --page-2:#27211c; --edge:#3d342b; --ink:#eadcc0; --ink-2:#b4a58a;
   --verm:#cf7a5f; --gold:#cfa257; --gold-soft:#3a2d18; --verd:#86ab92; --lapis:#9aa7c6; --plum:#c3939f; --umber:#c79b6c;
   --raven:#2c2738; --eye:#ffcf4a; --ok:#93b08a; --late:#cf7a5f; --soon:#cfa257;
@@ -234,13 +235,13 @@ ul.rules{margin:6px 0;padding-left:18px;display:flex;flex-direction:column;gap:4
 /* parchment texture (Canva) */
 :root{--parch:url("art/parch_tile.webp")}
 body{background-color:var(--bg);background-image:var(--parch);background-size:560px 560px}
-@media (prefers-color-scheme:dark){body{background-image:linear-gradient(rgba(17,15,23,.9),rgba(17,15,23,.9)),var(--parch);background-size:auto,560px 560px}}
+@media all{body{background-image:linear-gradient(rgba(17,15,23,.9),rgba(17,15,23,.9)),var(--parch);background-size:auto,560px 560px}}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;box-shadow:inset 0 0 120px rgba(90,55,20,.32)}
-@media (prefers-color-scheme:dark){body::before{box-shadow:inset 0 0 140px rgba(0,0,0,.6)}}
+@media all{body::before{box-shadow:inset 0 0 140px rgba(0,0,0,.6)}}
 main,header{position:relative;z-index:1}
 .mast{z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent)}
 .folio{background-color:var(--page);background-image:linear-gradient(color-mix(in srgb,var(--page) 62%,transparent),color-mix(in srgb,var(--page) 62%,transparent)),var(--parch);background-size:auto,560px 560px;border-radius:7px 5px 8px 4px/5px 8px 4px 7px;box-shadow:inset 0 0 28px rgba(140,90,30,.18),0 1px 0 var(--edge),0 10px 24px -16px rgba(40,25,10,.4)}
-@media (prefers-color-scheme:dark){.folio{background-image:linear-gradient(color-mix(in srgb,var(--page) 93%,transparent),color-mix(in srgb,var(--page) 93%,transparent)),var(--parch);box-shadow:inset 0 0 30px rgba(0,0,0,.45),0 1px 0 var(--edge),0 10px 24px -16px rgba(0,0,0,.6)}}
+@media all{.folio{background-image:linear-gradient(color-mix(in srgb,var(--page) 93%,transparent),color-mix(in srgb,var(--page) 93%,transparent)),var(--parch);box-shadow:inset 0 0 30px rgba(0,0,0,.45),0 1px 0 var(--edge),0 10px 24px -16px rgba(0,0,0,.6)}}
 .folio.gilt{box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px color-mix(in srgb,var(--gold) 55%,transparent),inset 0 0 30px rgba(140,90,30,.18),0 10px 24px -16px rgba(40,25,10,.4)}
 .ink,.fcard,.dcard,.mcard{background-image:linear-gradient(color-mix(in srgb,var(--page) 55%,transparent),color-mix(in srgb,var(--page) 55%,transparent)),var(--parch);background-size:auto,560px 560px}
 
@@ -443,7 +444,7 @@ body.splashing .perch,body.splashing .perch *,body.splashing .gly *{animation-pl
 .aura{animation:auraBreath 4.2s var(--ez) infinite}
 .rv.m .aura{animation-duration:4.9s;animation-delay:-1.6s}
 @keyframes auraBreath{0%,100%{opacity:calc(var(--ao,.55)*.7)}50%{opacity:var(--ao,.55)}}
-@media (prefers-color-scheme:dark){.aura{mix-blend-mode:screen;--ao:.8}}
+@media all{.aura{mix-blend-mode:screen;--ao:.8}}
 .rv.speak .aura,.rv.hop .aura{--ao:.95}
 /* motes of rainbow light drifting up from the aura */
 .motes{position:absolute;inset:0;pointer-events:none}
@@ -558,7 +559,7 @@ body.splashing .perch,body.splashing .perch *,body.splashing .gly *{animation-pl
 /* a slow iridescent shimmer running along the barbs, like oil on a crow's back */
 .perch .barbs2{mix-blend-mode:color-dodge;opacity:.22;background:linear-gradient(100deg,transparent 30%,#3c6bff 42%,#a14dff 50%,#21c6c9 58%,transparent 70%);background-size:300% 100%;animation:pSheen 7.5s var(--ez) infinite}
 .rv.m .barbs2{animation-delay:-3s;animation-duration:8.6s}
-@media (prefers-color-scheme:dark){.perch .barbs{opacity:.7}.perch .barbs2{opacity:.3}}
+@media all{.perch .barbs{opacity:.7}.perch .barbs2{opacity:.3}}
 
 /* more motes: sparks, long embers and little rune-stars rising out of each raven */
 .motes b:nth-child(n+7){animation-name:mote2}
@@ -854,7 +855,7 @@ body.splashing .perch,body.splashing .perch *,body.splashing .gly *{animation-pl
 /* ink on parchment: warm sepia text with a soft bleed so it sits in the paper instead of on it */
 main{color:color-mix(in srgb,var(--ink) 92%,transparent)}
 main :is(h1,h2,h3,.h2,.h3,b,.spot b,.dcard b,.mcard b,.d-hello h2){color:color-mix(in srgb,var(--ink) 94%,transparent)}
-@media (prefers-color-scheme:light){
+@media not all{
  main{text-shadow:0 0 .7px rgba(70,38,12,.28)}
  main .btn,main .spot-ic,main .orb,main .chip,main .pill{text-shadow:none}
  .spot{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 13%,var(--page)),color-mix(in srgb,var(--c) 4%,var(--page)));border-color:color-mix(in srgb,var(--c) 26%,transparent);box-shadow:0 12px 26px -22px var(--c)}
@@ -980,20 +981,24 @@ main :is(h1,h2,h3,.h2,.h3,b,.spot b,.dcard b,.mcard b,.d-hello h2){color:color-m
 .rv[data-rm] .lyr>.act,.rv[data-rm] .jaw{will-change:transform;backface-visibility:hidden}
 .fthr{transform-style:preserve-3d}
 </style>
+<link rel="stylesheet" href="norse.css?v=202612071200">
 </head>
 <body>
 
 <div class="splash" id="splash" role="button" aria-label="Opening the Codex. Tap to skip.">
   <div class="gate" id="gate">
     <img src="art/gate_frame.webp" alt="" draggable="false">
+    <i class="chill"></i>
     <div class="light"></div>
     <svg class="runes" id="lintelRunes" viewBox="0 0 1080 1913" aria-hidden="true"></svg>
-    <div class="leaf l"><i class="slab"></i><img src="art/gate_left.webp" alt="" draggable="false"><svg class="runes" id="leafRunesL" viewBox="0 0 420 1588" aria-hidden="true"></svg><i class="bevel"></i></div>
-    <div class="leaf r"><i class="slab"></i><img src="art/gate_right.webp" alt="" draggable="false"><svg class="runes" id="leafRunesR" viewBox="0 0 416 1588" aria-hidden="true"></svg><i class="bevel"></i></div>
+    <div class="leaf l"><i class="slab"></i><img src="art/gate_left.webp" alt="" draggable="false"><i class="chill"></i><svg class="runes" id="leafRunesL" viewBox="0 0 420 1588" aria-hidden="true"></svg><i class="bevel"></i></div>
+    <div class="leaf r"><i class="slab"></i><img src="art/gate_right.webp" alt="" draggable="false"><i class="chill"></i><svg class="runes" id="leafRunesR" viewBox="0 0 416 1588" aria-hidden="true"></svg><i class="bevel"></i></div>
     <div class="torch"></div>
+    <i class="moonwash"></i>
     <div class="crack"></div>
     <div class="rays"><i></i><i></i></div>
   </div>
+  <i class="gmist"></i><i class="gmist b"></i>
   <canvas id="gateFx" aria-hidden="true"></canvas>
   <div class="bloomout"></div>
   <span class="sp-skip">Tap to enter</span>
@@ -1363,25 +1368,41 @@ function dueItems(){
 }
 
 // ================= art =================
-const RAV = { base:"left:0.000%;top:25.830%;width:88.770%;height:74.170%", h_body:"left:0.000%;top:11.080%;width:46.360%;height:78.540%", m_body:"left:47.310%;top:15.450%;width:47.310%;height:74.530%", h_wing:"left:8.150%;top:28.540%;width:31.570%;height:60.730%", m_wing:"left:58.230%;top:30.310%;width:35.440%;height:58.490%", h_head:"left:27.850%;top:11.080%;width:18.430%;height:12.260%", m_head:"left:47.630%;top:15.450%;width:18.990%;height:11.790%" };
+// Huginn & Muninn, v5: the moonlit pair (Canva), cut into layers — body, wing, head, jaw per bird, the branch,
+// the knotwork that crosses in front of the tails, and the mist on its own so it can move. Positions are % of the 1600×899 scene.
+const RAV = {base:"left:5.125%;top:59.622%;width:89.750%;height:26.919%", front:"left:9.062%;top:63.070%;width:79.188%;height:23.582%", mist_l:"left:1.562%;top:8.231%;width:48.688%;height:91.769%", mist_r:"left:49.750%;top:23.915%;width:48.250%;height:76.085%", h_body:"left:5.688%;top:1.446%;width:44.688%;height:94.327%", m_body:"left:50.062%;top:14.794%;width:40.562%;height:84.205%", h_wing:"left:11.625%;top:20.467%;width:26.938%;height:45.717%", m_wing:"left:60.500%;top:30.701%;width:23.812%;height:41.268%", h_head:"left:31.688%;top:1.446%;width:19.375%;height:20.578%", m_head:"left:49.438%;top:14.794%;width:14.438%;height:15.128%", h_sil:"left:3.188%;top:-2.892%;width:50.375%;height:103.115%", m_sil:"left:46.938%;top:10.567%;width:46.188%;height:92.881%" };
 const RIG = {
- h:{head:"--px:35.6%;--py:104.3%", wing:"--px:87%;--py:4%", jaw:"left:55.36%;top:43.27%;width:43.35%;height:26.92%;--jx:2%;--jy:60.7%", eye:"left:44.6%;top:33.7%;width:6.44%", feet:"30% 76%"},
- m:{head:"--px:58.5%;--py:106%", wing:"--px:9.8%;--py:4.1%", jaw:"left:0.42%;top:50%;width:43.75%;height:26%;--jx:94.3%;--jy:53.8%", eye:"left:52.6%;top:37%;width:6.25%", feet:"66% 78%"}
+ h:{head:"--px:38.1%;--py:93.5%", wing:"--px:92.6%;--py:5.1%", jaw:"left:57.1%;top:45.4%;width:38.7%;height:16.8%;--jx:5%;--jy:29%", eye:"left:51.6%;top:32.4%;width:8.4%", feet:"36.3% 71.2%"},
+ m:{head:"--px:60.2%;--py:94.9%", wing:"--px:7.1%;--py:4.3%", jaw:"left:1.7%;top:48.5%;width:58.9%;height:16.2%;--jx:94.1%;--jy:40.9%", eye:"left:61.5%;top:34.6%;width:13%", feet:"61.3% 76.8%"}
 };
-const msk = f => 'style="-webkit-mask-image:url(art/rv3/'+f+'.webp);mask-image:url(art/rv3/'+f+'.webp)"';
+const RV5 = "art/rv5/";
+const msk = f => 'style="-webkit-mask-image:url('+RV5+f+'.webp);mask-image:url('+RV5+f+'.webp)"';
 function raven(k){
  const r = RIG[k];
  return '<div class="rv '+k+'" data-rv="'+k+'" style="transform-origin:'+r.feet+'">'+
-  '<i class="aura" style="-webkit-mask-image:url(art/rv3/'+k+'_sil.webp);mask-image:url(art/rv3/'+k+'_sil.webp)"><b></b></i>'+
-  '<div class="lyr body" style="'+RAV[k+"_body"]+'"><div class="act"><img src="art/rv3/'+k+'_body.webp" alt="" draggable="false"><i class="sheen" '+msk(k+"_body")+'></i></div></div>'+
-  '<div class="lyr wing" style="'+RAV[k+"_wing"]+';'+r.wing+'"><div class="act"><img src="art/rv3/'+k+'_wing.webp" alt="" draggable="false"><i class="sheen" '+msk(k+"_wing")+'></i></div></div>'+
-  '<div class="lyr head" style="'+RAV[k+"_head"]+';'+r.head+'"><div class="act"><img src="art/rv3/'+k+'_head.webp" alt="" draggable="false"><i class="sheen" '+msk(k+"_head")+'></i>'+
-   '<div class="jaw" style="'+r.jaw+'"><img src="art/rv3/'+k+'_jaw.webp" alt="" draggable="false"></div>'+
+  '<i class="aura" style="'+RAV[k+"_sil"]+';-webkit-mask-image:url('+RV5+k+'_sil.webp);mask-image:url('+RV5+k+'_sil.webp)"><b></b></i>'+
+  '<div class="lyr body" style="'+RAV[k+"_body"]+'"><div class="act"><img src="'+RV5+k+'_body.webp" alt="" draggable="false"><i class="sheen" '+msk(k+"_body")+'></i></div></div>'+
+  '<div class="lyr wing" style="'+RAV[k+"_wing"]+';'+r.wing+'"><div class="act"><img src="'+RV5+k+'_wing.webp" alt="" draggable="false"><i class="sheen" '+msk(k+"_wing")+'></i></div></div>'+
+  '<div class="lyr head" style="'+RAV[k+"_head"]+';'+r.head+'"><div class="act"><img src="'+RV5+k+'_head.webp" alt="" draggable="false"><i class="sheen" '+msk(k+"_head")+'></i>'+
+   '<div class="jaw" style="'+r.jaw+'"><img src="'+RV5+k+'_jaw.webp" alt="" draggable="false"></div>'+
    '<span class="eye" style="'+r.eye+'"><b class="halo"></b><b class="glow"></b><b class="iris"></b><b class="flare"></b><b class="glint"></b><b class="lid"></b></span></div></div>'+
   '<span class="caw">'+(k==="h"?"Kraa!":"Krrok.")+'</span><i class="motes"><b></b><b></b><b></b><b></b><b></b><b></b></i></div>';
 }
-function perchHTML(id){ return '<div class="perch" id="'+id+'" aria-hidden="true"><img src="art/rv3/base.webp" alt="" draggable="false" style="position:absolute;'+RAV.base+'">'+raven("h")+raven("m")+
- (id==="pHero"?'<div class="say h" data-say="h"></div><div class="say m" data-say="m"></div>':'')+'</div>'; }
+// the scene, back to front: night sky and moon, mist behind, the branch, the ravens, the knotwork in front of their tails,
+// then the living layers (mist wisps and orbiting runes) that ravenfx.js draws on canvases behind and in front of the birds
+function perchHTML(id){ const hero = id==="pHero";
+ return '<div class="perch v5'+(hero?' scene':'')+'" id="'+id+'" aria-hidden="true">'+
+  (hero?'<div class="sky5"><i class="moon5"><svg viewBox="0 0 200 400" aria-hidden="true"><defs><radialGradient id="mg5" cx="70%" cy="50%" r="65%"><stop offset="0" stop-color="#fff6dc"/><stop offset=".55" stop-color="#f1d79a"/><stop offset="1" stop-color="#b98a3e"/></radialGradient>'+
+   '<mask id="mm5"><rect width="200" height="400" fill="#000"/><circle cx="20" cy="200" r="190" fill="#fff"/><circle cx="-38" cy="190" r="186" fill="#000"/></mask></defs>'+
+   '<rect width="200" height="400" fill="url(#mg5)" mask="url(#mm5)"/></svg></i></div>'+
+   '<div class="mist5 l" style="'+RAV.mist_l+'"><img src="'+RV5+'mist_l.webp" alt=""><img src="'+RV5+'mist_l.webp" alt=""></div>'+
+   '<div class="mist5 r" style="'+RAV.mist_r+'"><img src="'+RV5+'mist_r.webp" alt=""><img src="'+RV5+'mist_r.webp" alt=""></div>'+
+   '<canvas class="fx5 back"></canvas>':'')+
+  '<img class="base5" src="'+RV5+'base.webp" alt="" draggable="false" style="position:absolute;'+RAV.base+'">'+
+  (hero?'<svg class="brunes" viewBox="0 0 1600 899" preserveAspectRatio="none"></svg>':'')+
+  raven("h")+raven("m")+
+  '<img class="front5" src="'+RV5+'front.webp" alt="" draggable="false" style="position:absolute;'+RAV.front+'">'+
+  (hero?'<canvas class="fx5 front"></canvas><div class="say h" data-say="h"></div><div class="say m" data-say="m"></div>':'')+'</div>'; }
 function ravenPath(){ return ""; }
 let shownStage = null;
 function drawRavens(stage){
@@ -2353,7 +2374,7 @@ function gfTick(){
  const X = GF.x; X.setTransform(dpr,0,0,dpr,0,0); X.clearRect(0,0,W,H); X.globalCompositeOperation = "lighter";
  for(let i=GF.parts.length-1;i>=0;i--){ const q = GF.parts[i]; q.life += 1/60; const a = q.life/q.max; if(a>=1){ GF.parts.splice(i,1); continue; }
   q.vx += (Math.random()-.5)*.04; q.x += q.vx; q.y += q.vy; if(!q.mote) q.vy += .03;
-  X.globalAlpha = Math.sin(Math.PI*a)*(q.mote?.75:.5); X.fillStyle = q.mote ? "#ffe9bf" : "#d8c4a0"; X.beginPath(); X.arc(q.x,q.y,q.r,0,6.283); X.fill(); }
+  X.globalAlpha = Math.sin(Math.PI*a)*(q.mote?.75:.5); X.fillStyle = q.mote ? "#dfe8ff" : "#aab3c8"; X.beginPath(); X.arc(q.x,q.y,q.r,0,6.283); X.fill(); }
  X.globalAlpha = 1;
 }
 let splashDone = false, gateT = [], gateStage = 0;
@@ -2403,7 +2424,7 @@ function whenLoaded(srcs, maxMs){
  try{ if(localStorage.getItem("codex-sp")===line) line = SPLASH[(SPLASH.indexOf(line)+1)%SPLASH.length]; localStorage.setItem("codex-sp",line); }catch(e){}
  p.textContent = line;
  const sp = document.getElementById("splash");
- whenLoaded(["art/gate_frame.webp","art/gate_left.webp","art/gate_right.webp","art/gate_edge_l.webp","art/gate_edge_r.webp","art/parch_tile.webp","art/rv3/base.webp","art/rv3/h_body.webp","art/rv3/m_body.webp","art/rv3/h_head.webp","art/rv3/m_head.webp","art/rv3/h_wing.webp","art/rv3/m_wing.webp","art/moon.webp"], 3500).then(()=>{
+ whenLoaded(["art/gate_frame.webp","art/gate_left.webp","art/gate_right.webp","art/gate_edge_l.webp","art/gate_edge_r.webp","art/rv5/base.webp","art/rv5/front.webp","art/rv5/h_body.webp","art/rv5/m_body.webp","art/rv5/h_head.webp","art/rv5/m_head.webp","art/rv5/h_wing.webp","art/rv5/m_wing.webp","art/rv5/mist_l.webp","art/rv5/mist_r.webp","art/moon.webp"], 3500).then(()=>{
   if(gateStage) return; gateStage = 1;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    sp.classList.add("ready");

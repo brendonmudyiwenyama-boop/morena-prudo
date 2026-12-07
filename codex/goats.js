@@ -5,7 +5,7 @@
 (function(){
 "use strict";
 const RM = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-const DARK = () => !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+const DARK = () => true;   // the Codex is dark-only now
 const P = (window.ARJUUN_CFG || {}).prefix || "al";
 const PERCH_SEL = P === "al" ? "#pCx" : "#pHero, #pMast";
 const rnd = (a,b) => a + Math.random()*(b-a), pick = a => a[Math.floor(Math.random()*a.length)];

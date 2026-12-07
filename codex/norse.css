@@ -1,0 +1,191 @@
+/* =====================================================================================================
+   The Arjuun Codex — Norse night.
+   Dark-only. Midnight indigo and iron, moonlit steel-blue mist, molten rune-gold and bronze.
+   Loaded after the inline styles, so everything here wins; take this file out to undo the reskin.
+   ===================================================================================================== */
+:root{
+  --bg:#06070d; --page:#0c1020; --page-2:#141a2e; --edge:#242c46; --ink:#e2e5ee; --ink-2:#8d96b0;
+  --verm:#e07a42; --gold:#d9a94e; --gold-soft:#18150e; --verd:#72b39a; --lapis:#8ba6e4; --plum:#a993d4; --umber:#c4915c;
+  --raven:#0a0c16; --eye:#f2c14e; --ok:#7db48f; --late:#e3744f; --soon:#d9a94e;
+  --frost:#a9c0f0; --mist:#3d5cad; --bronze:#a8793c; --bronze-hi:#e0b56a;
+  --f-deco:"Cinzel",Georgia,serif;
+  color-scheme:dark;
+}
+html,body{background:var(--bg)}
+/* the night itself: deep indigo, a cold moon-glow high up, mist pooling low, the old vellum grain left only as texture */
+body{background-color:var(--bg)!important;
+ background-image:
+  radial-gradient(ellipse 120% 55% at 70% -8%,rgba(70,96,170,.22),transparent 60%),
+  radial-gradient(ellipse 140% 40% at 50% 108%,rgba(52,82,160,.20),transparent 70%),
+  linear-gradient(rgba(6,7,13,.93),rgba(6,7,13,.96)),var(--parch)!important;
+ background-size:auto,auto,auto,560px 560px!important;background-attachment:fixed,fixed,scroll,scroll;
+ background-blend-mode:normal,normal,normal,luminosity}
+body::before{box-shadow:inset 0 0 160px rgba(0,0,0,.75)!important}
+main{color:var(--ink)}
+main :is(h1,h2,h3,.h2,.h3,b,.spot b,.dcard b,.mcard b,.d-hello h2){color:#e9ecf4}
+a{color:var(--frost)}
+
+/* ---------- masthead: the leatherwork turned to cold iron, a bronze rail beneath ---------- */
+.mast{background:color-mix(in srgb,var(--bg) 88%,transparent)!important;border-bottom:1px solid #1b2236}
+.mast-row{
+ background:
+  linear-gradient(90deg,rgba(5,7,16,.30),rgba(5,7,16,.62) 55%,rgba(5,7,16,.74)),
+  url("art/banner.webp") center 45%/cover,
+  linear-gradient(135deg,#1c2645,#0b0f20)!important;
+ background-blend-mode:normal,luminosity,normal!important;
+ border-bottom:2px solid var(--bronze)!important;
+ box-shadow:inset 0 -22px 34px -18px rgba(0,0,0,.75),inset 0 12px 26px -14px rgba(0,0,0,.7)!important}
+.mast-row::after{background:repeating-linear-gradient(90deg,var(--bronze) 0 10px,transparent 10px 16px)!important;opacity:.5!important}
+.mast-row .title h1{font-family:var(--f-deco)!important;font-weight:700;letter-spacing:.04em;color:#eef0f7!important;text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 18px rgba(120,150,230,.25)!important}
+.mast-row .title .sub{color:var(--bronze-hi)!important}
+.mast-row .title .sub2,.mast-row .moonbox span{color:#c3cae0!important}
+.mast-row .ravens .perch{filter:drop-shadow(0 4px 8px rgba(0,0,0,.7))}
+/* bookmark ribbons: iron tabs, the open one lit by its rune-gold notch */
+.ribbons button{background:linear-gradient(#141a2e,#0e1222)!important;border-color:#232b45!important;color:#8d96b0!important}
+.ribbons button[aria-selected="true"]{background:linear-gradient(#1c2440,#0c1020)!important;color:var(--gold)!important;box-shadow:inset 0 2px 0 rgba(217,169,78,.35)}
+.ribbons button[aria-selected="true"]::after{background:var(--gold)!important}
+
+/* ---------- folios: dark slate pages with a hairline of bronze ---------- */
+.folio{background-color:var(--page)!important;
+ background-image:linear-gradient(rgba(12,16,32,.94),rgba(10,13,26,.96)),var(--parch)!important;background-blend-mode:normal,luminosity!important;background-size:auto,560px 560px!important;
+ border:1px solid #20283f!important;border-radius:10px!important;
+ box-shadow:inset 0 1px 0 rgba(169,192,240,.05),inset 0 0 40px rgba(0,0,0,.45),0 14px 30px -18px rgba(0,0,0,.85)!important}
+.folio.gilt{border-color:color-mix(in srgb,var(--bronze) 70%,transparent)!important;box-shadow:inset 0 0 0 3px var(--page),inset 0 0 0 4px color-mix(in srgb,var(--bronze) 45%,transparent),inset 0 0 40px rgba(0,0,0,.45),0 14px 30px -18px rgba(0,0,0,.85)!important}
+.ink,.fcard,.dcard,.mcard{background-image:linear-gradient(rgba(14,18,34,.9),rgba(14,18,34,.9)),var(--parch)!important;background-blend-mode:normal,luminosity!important;background-size:auto,560px 560px!important}
+.dcard{background-image:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,transparent),transparent 55%),linear-gradient(rgba(14,18,34,.9),rgba(14,18,34,.9))!important}
+.rubric{color:var(--gold)!important}
+.h2,.d-hello h2{font-family:var(--f-deco)!important;font-weight:700!important;letter-spacing:.02em}
+.d-hello h2 em{color:var(--gold)!important;font-style:normal}
+.drop::first-letter{color:var(--gold)!important}
+.chip{border-color:color-mix(in srgb,currentColor 55%,transparent)!important}
+.track{background:#1a2036!important}
+.inp{background:#090c18!important;border-color:#242c46!important;color:var(--ink)!important}
+.rule{background:#20283f!important}
+details>summary::before{color:var(--gold)!important}
+
+/* ---------- buttons: forged iron with a bronze edge; the call to action glows like a rune ---------- */
+.btn{background:linear-gradient(#1d2542,#121830)!important;border:1px solid color-mix(in srgb,var(--bronze) 70%,#000)!important;color:#eef0f7!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 14px -8px rgba(0,0,0,.8)}
+.btn.ghost{background:rgba(255,255,255,.02)!important;border-color:#2a3350!important;color:var(--ink)!important}
+.btn.verm{background:linear-gradient(#e89a4e,#c2602a)!important;border-color:#f0b06a!important;color:#1a0b04!important;box-shadow:0 0 18px -6px rgba(240,150,60,.7)}
+.pillbtn,#sendRaven{background:linear-gradient(#e9c27a,#c98f3e)!important;color:#1a1004!important;border-color:#f1d08e!important;box-shadow:0 0 20px -6px rgba(233,180,90,.7)!important}
+.toast{background:#141a2e!important;color:var(--ink)!important;border-left-color:var(--gold)!important;box-shadow:0 10px 26px rgba(0,0,0,.6)!important}
+.sheet{background:rgba(3,4,10,.7)!important}
+.sheet-in{background:#0c1020!important;border-top-color:var(--gold)!important}
+.scroll{background:linear-gradient(#16130c,#100e09)!important;border-color:color-mix(in srgb,var(--bronze) 50%,transparent)!important}
+.scroll::before{border-right-color:color-mix(in srgb,var(--bronze) 50%,transparent)!important}
+.say{background:rgba(10,13,26,.92)!important;border-color:rgba(169,192,240,.35)!important;color:#e9ecf4!important;box-shadow:0 10px 24px -10px rgba(0,0,0,.9),0 0 18px -8px rgba(110,140,230,.5)!important}
+.say::after{background:#0b0e1c!important;border-color:rgba(169,192,240,.35)!important}
+.say.h small{color:#f0b54a!important} .say.m small{color:#9cc4ff!important}
+.caw{color:var(--frost)!important;text-shadow:0 0 8px rgba(120,160,255,.6)}
+.mv-box>div{background:#0c1020!important;color:var(--ink)!important}
+/* the mead hall: keep the warm mead, but the hall behind it goes to iron and night */
+.mead .hall{background:
+ radial-gradient(ellipse 75% 42% at 50% 84%,color-mix(in srgb,var(--mc) 30%,transparent),transparent 72%),
+ linear-gradient(180deg,rgba(6,7,14,.93),rgba(6,7,14,.78) 42%,rgba(4,5,10,.97)),url("art/banner.webp") center 38%/cover,#10162b!important;
+ background-blend-mode:normal,normal,luminosity,normal!important}
+.mead{background:#090b16!important}
+
+/* =====================================================================================================
+   The moonlit perch (v5)
+   ===================================================================================================== */
+.perch.v5{aspect-ratio:1600/899}
+.perch.v5 .lyr,.perch.v5>img{position:absolute}
+.perch.v5 .base5,.perch.v5 .front5{z-index:0;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.perch.v5 .front5{z-index:3}
+.perch.v5 .rv{z-index:2}
+.perch.v5 .sky5,.perch.v5 .mist5,.perch.v5 canvas.fx5.back{z-index:0}
+.perch.v5 svg.brunes{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.perch.v5 canvas.fx5{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.perch.v5 canvas.fx5.front{z-index:4;mix-blend-mode:screen}
+.perch.v5 .say{z-index:6}
+.hero .perch.v5{max-width:600px;margin:0 auto}
+/* night sky behind the pair: indigo, fading out at the edges into the folio */
+.sky5{position:absolute;inset:-4% -3%;pointer-events:none;
+ background:radial-gradient(ellipse 60% 70% at 52% 40%,#16204a 0%,#0d1433 45%,rgba(8,11,26,0) 78%);
+ -webkit-mask:radial-gradient(ellipse 70% 75% at 50% 45%,#000 55%,transparent 100%);mask:radial-gradient(ellipse 70% 75% at 50% 45%,#000 55%,transparent 100%)}
+.moon5{position:absolute;left:50.6%;top:3.3%;width:12.5%;height:44.5%;display:block;animation:moonBreath 7s ease-in-out infinite;will-change:opacity}
+.moon5 svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 0 6px rgba(255,226,160,.85)) drop-shadow(0 0 22px rgba(255,200,120,.45))}
+.moon5::before{content:"";position:absolute;left:-60%;top:-10%;width:220%;height:120%;border-radius:50%;
+ background:radial-gradient(ellipse at 45% 50%,rgba(255,226,170,.16),rgba(120,150,230,.08) 40%,transparent 68%)}
+@keyframes moonBreath{0%,100%{opacity:.86}50%{opacity:1}}
+/* the painted mist, in two copies per side that drift, swell and cross-fade on different clocks — never still */
+.mist5{position:absolute;pointer-events:none}
+.mist5 img{position:absolute;inset:0;width:100%;height:100%;display:block;will-change:transform,opacity}
+.mist5.l img{transform-origin:70% 85%} .mist5.r img{transform-origin:30% 85%}
+.mist5 img:nth-child(1){animation:mistA 13s cubic-bezier(.37,0,.63,1) infinite;opacity:.85}
+.mist5 img:nth-child(2){animation:mistB 17s cubic-bezier(.37,0,.63,1) infinite;opacity:.5;mix-blend-mode:screen}
+.mist5.r img:nth-child(1){animation-duration:14.5s;animation-delay:-5s}
+.mist5.r img:nth-child(2){animation-duration:19s;animation-delay:-8s}
+@keyframes mistA{0%,100%{transform:translate3d(0,0,0) scale(1,1) rotate(0)}
+ 30%{transform:translate3d(-1.4%,-1.6%,0) scale(1.03,1.055) rotate(-1.1deg)}
+ 62%{transform:translate3d(1.1%,-2.4%,0) scale(1.015,1.08) rotate(.9deg)}}
+@keyframes mistB{0%,100%{transform:translate3d(1.5%,1%,0) scale(1.06,1.02) rotate(1.4deg);opacity:.28}
+ 45%{transform:translate3d(-1.2%,-3%,0) scale(1.1,1.12) rotate(-1.6deg);opacity:.62}
+ 75%{transform:translate3d(.6%,-1.2%,0) scale(1.04,1.07) rotate(.4deg);opacity:.4}}
+/* runes in the branch: carved deep, breathing like coals */
+.brunes .br-glow{animation:brGlow 3.6s ease-in-out infinite}
+.brunes .br-face{animation:brFace 3.6s ease-in-out infinite}
+@keyframes brGlow{0%,100%{opacity:.45}50%{opacity:.95}}
+@keyframes brFace{0%,100%{opacity:.82}50%{opacity:1}}
+/* the old rainbow aura becomes a cold moonlit rim behind each bird */
+.perch.v5 .aura{--ao:.55;mix-blend-mode:screen}
+.perch.v5 .aura b{background:conic-gradient(from var(--ba,0deg) at 50% 50%,#1f3a8a,#5d7fd6,#b9cbff,#3e5bbd,#16286a,#7b98e6,#1f3a8a)!important;filter:none}
+.ravens .perch.v5 .aura{--ao:.35}
+/* motes: pale frost and ember instead of rainbow */
+.perch.v5 .motes b:nth-child(odd){--mc:#a9c6ff} .perch.v5 .motes b:nth-child(even){--mc:#ffc46a}
+.perch.v5 .rv.h .motes b{left:calc(20% + var(--mx,0%))} .perch.v5 .rv.m .motes b{left:calc(64% + var(--mx,0%))}
+/* eyes: the painting already has detailed irises, so the overlay only lights them */
+.perch.v5 .eye .glow{inset:-4%;opacity:.14;mix-blend-mode:screen}
+.perch.v5 .eye .halo{opacity:calc(var(--eg)*.55)}
+.perch.v5 .eye .iris{opacity:.22}
+.perch.v5 .eye .halo{inset:-200%}
+.perch.v5 .eye .glint{width:18%;height:18%;left:56%;top:22%;opacity:.8}
+.perch.v5 .eye .lid{background:radial-gradient(ellipse at 50% 40%,#141a2e,#070912)}
+.perch.v5 .rv.h{--ec:#ffb02a} .perch.v5 .rv.m{--ec:#a8d4ff}
+.perch.v5 .sheen{opacity:.22;background:linear-gradient(115deg,transparent 40%,rgba(90,130,255,.45) 47%,rgba(170,190,255,.35) 52%,rgba(70,120,220,.2) 56%,transparent 62%);background-size:320% 100%}
+.ravens .perch.v5 .sheen{display:none}
+@media (prefers-reduced-motion:reduce){.mist5 img,.moon5,.brunes g{animation:none!important}}
+
+/* =====================================================================================================
+   The gate, by moonlight: the same doors, runes and timing, but colder and darker, with mist at the threshold,
+   and moonlight — not lamplight — pouring through when they open.
+   ===================================================================================================== */
+.splash{background:#04050a!important}
+.gate>img,.leaf>img{filter:brightness(.82) saturate(.66) contrast(1.06)}
+.leaf .slab{filter:brightness(.6) saturate(.6)}
+/* a cold wash over the wood so it sits in the night (does not touch the runes, which burn on top) */
+.gate .chill{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;
+ background:linear-gradient(180deg,rgba(120,140,200,.5),rgba(90,105,165,.45) 50%,rgba(50,60,110,.62))}
+.leaf .chill{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background:linear-gradient(180deg,rgba(120,140,200,.45),rgba(70,84,140,.55))}
+.gate .torch{opacity:.55;background:radial-gradient(ellipse at 2% 42%,rgba(255,150,40,.2),transparent 40%),radial-gradient(ellipse at 98% 42%,rgba(255,150,40,.16),transparent 40%)!important}
+/* moonlight from above the lintel */
+.gate .moonwash{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+ background:radial-gradient(ellipse 80% 30% at 50% -2%,rgba(150,180,255,.28),transparent 70%)}
+/* mist rolling along the threshold, two banks on different clocks */
+.splash .gmist{position:absolute;left:-20%;right:-20%;bottom:-6%;height:34%;pointer-events:none;z-index:2;will-change:transform,opacity;
+ background:
+  radial-gradient(ellipse 30% 45% at 18% 70%,rgba(110,140,220,.42),transparent 70%),
+  radial-gradient(ellipse 34% 50% at 52% 78%,rgba(90,120,210,.38),transparent 70%),
+  radial-gradient(ellipse 28% 40% at 84% 68%,rgba(120,150,230,.4),transparent 70%),
+  linear-gradient(0deg,rgba(40,56,110,.55),transparent);
+ animation:gMistA 16s cubic-bezier(.37,0,.63,1) infinite}
+.splash .gmist.b{height:26%;opacity:.7;animation:gMistB 21s cubic-bezier(.37,0,.63,1) infinite;
+ background:radial-gradient(ellipse 26% 50% at 30% 80%,rgba(150,175,240,.35),transparent 70%),radial-gradient(ellipse 30% 46% at 70% 74%,rgba(130,160,235,.32),transparent 70%)}
+@keyframes gMistA{0%,100%{transform:translate3d(0,0,0) scaleY(1)}50%{transform:translate3d(6%,-3%,0) scaleY(1.12)}}
+@keyframes gMistB{0%,100%{transform:translate3d(4%,0,0);opacity:.55}50%{transform:translate3d(-7%,-4%,0);opacity:.85}}
+.splash.open .gmist{opacity:.25;transition:opacity 2s}
+/* when the doors part: a seam of moonlight, cold god-rays, and a silver flood into the Codex */
+.gate .light{background:radial-gradient(ellipse at 50% 50%,rgba(235,242,255,1),rgba(150,180,255,.6) 38%,rgba(30,40,90,0) 72%)!important}
+.gate .crack{background:linear-gradient(90deg,transparent,rgba(190,210,255,.55) 35%,#f4f8ff 50%,rgba(190,210,255,.55) 65%,transparent)!important}
+.gate .rays i{background:repeating-conic-gradient(from 0deg,rgba(190,210,255,0) 0deg,rgba(190,210,255,.34) 4deg,rgba(190,210,255,0) 9deg,rgba(230,238,255,0) 15deg,rgba(230,238,255,.2) 18deg,rgba(230,238,255,0) 23deg)!important}
+.leaf .slab::before{background:radial-gradient(ellipse 140% 60% at 50% 48%,rgba(190,210,255,.5),rgba(110,140,230,.16) 55%,transparent 80%)!important}
+.leaf.l .bevel{background:linear-gradient(90deg,transparent,rgba(190,210,255,.16) 55%,rgba(0,0,0,.5))!important}
+.leaf.r .bevel{background:linear-gradient(270deg,transparent,rgba(190,210,255,.16) 55%,rgba(0,0,0,.5))!important}
+.splash .bloomout{background:radial-gradient(ellipse 60% 55% at 50% 48%,#f6f9ff 0%,rgba(200,215,255,.95) 30%,rgba(110,140,220,.55) 60%,rgba(10,14,30,0) 100%)!important}
+.sp-cap{color:#e6e9f2!important}
+.sp-cap h2{font-family:var(--f-deco)!important;font-weight:700!important;letter-spacing:.2em!important;text-shadow:0 2px 14px #000,0 0 26px rgba(120,150,240,.45)!important}
+.sp-cap p{color:#c9cfe0!important}
+.sp-cap .meaning{color:var(--gold)!important}
+.sp-skip{color:#9ea8c4!important}
+@media (prefers-reduced-motion:reduce){.splash .gmist{animation:none!important}}
