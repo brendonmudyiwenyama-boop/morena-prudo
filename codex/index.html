@@ -232,17 +232,17 @@ ul.rules{margin:6px 0;padding-left:18px;display:flex;flex-direction:column;gap:4
 .step b{font-size:14px;font-weight:600}
 
 /* parchment texture (Canva) */
-:root{--parch:url("art/parch_tile.webp")}
-body{background-color:var(--bg);background-image:var(--parch);background-size:560px 560px}
-@media (prefers-color-scheme:dark){body{background-image:linear-gradient(rgba(17,15,23,.9),rgba(17,15,23,.9)),var(--parch);background-size:auto,560px 560px}}
+:root{--parch:url("art/vellum_tile.webp")}
+body{background-color:var(--bg);background-image:var(--parch);background-size:640px 640px}
+@media (prefers-color-scheme:dark){body{background-image:linear-gradient(rgba(17,15,23,.9),rgba(17,15,23,.9)),var(--parch);background-size:auto,640px 640px}}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;box-shadow:inset 0 0 120px rgba(90,55,20,.32)}
 @media (prefers-color-scheme:dark){body::before{box-shadow:inset 0 0 140px rgba(0,0,0,.6)}}
 main,header{position:relative;z-index:1}
 .mast{z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent)}
-.folio{background-color:var(--page);background-image:linear-gradient(color-mix(in srgb,var(--page) 62%,transparent),color-mix(in srgb,var(--page) 62%,transparent)),var(--parch);background-size:auto,560px 560px;border-radius:7px 5px 8px 4px/5px 8px 4px 7px;box-shadow:inset 0 0 28px rgba(140,90,30,.18),0 1px 0 var(--edge),0 10px 24px -16px rgba(40,25,10,.4)}
+.folio{background-color:var(--page);background-image:linear-gradient(color-mix(in srgb,var(--page) 62%,transparent),color-mix(in srgb,var(--page) 62%,transparent)),var(--parch);background-size:auto,640px 640px;border-radius:7px 5px 8px 4px/5px 8px 4px 7px;box-shadow:inset 0 0 28px rgba(140,90,30,.18),0 1px 0 var(--edge),0 10px 24px -16px rgba(40,25,10,.4)}
 @media (prefers-color-scheme:dark){.folio{background-image:linear-gradient(color-mix(in srgb,var(--page) 93%,transparent),color-mix(in srgb,var(--page) 93%,transparent)),var(--parch);box-shadow:inset 0 0 30px rgba(0,0,0,.45),0 1px 0 var(--edge),0 10px 24px -16px rgba(0,0,0,.6)}}
 .folio.gilt{box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px color-mix(in srgb,var(--gold) 55%,transparent),inset 0 0 30px rgba(140,90,30,.18),0 10px 24px -16px rgba(40,25,10,.4)}
-.ink,.fcard,.dcard,.mcard{background-image:linear-gradient(color-mix(in srgb,var(--page) 55%,transparent),color-mix(in srgb,var(--page) 55%,transparent)),var(--parch);background-size:auto,560px 560px}
+.ink,.fcard,.dcard,.mcard{background-image:linear-gradient(color-mix(in srgb,var(--page) 55%,transparent),color-mix(in srgb,var(--page) 55%,transparent)),var(--parch);background-size:auto,640px 640px}
 
 /* splash: Canva Nordic gate, rune-carved, swings open.
    Smoothness rules: only opacity and transform animate; no animated filters; doors never pass 90deg; app animations pause underneath. */
@@ -432,7 +432,7 @@ body.splashing .perch,body.splashing .perch *,body.splashing .gly *{animation-pl
 .hero .scroll{margin-top:6px}
 
 /* ===== Huginn & Muninn, redrawn: Bifröst aura, living eyes, micro-flights ===== */
-.perch{aspect-ratio:1264/848}
+.perch{aspect-ratio:1800/1200}
 .perch .rv{position:absolute;inset:0;will-change:transform}
 .perch .rv>.lyr,.perch .rv>.aura{position:absolute}
 /* the Bifröst: a shifting rainbow-bridge light hugging each raven's silhouette */
@@ -596,7 +596,7 @@ body.splashing .perch,body.splashing .perch *,body.splashing .gly *{animation-pl
  56%{transform:translate(calc(var(--dx)*-.2),-34%) rotate(calc(var(--dr)*-3))}68%{transform:translate(calc(var(--dx)*.4),-18%) rotate(calc(var(--dr)*-4))}
  84%{transform:translateY(.8%) rotate(calc(var(--dr)*-4)) scale(1.03,.95)}}
 .rv.h{--dx:4%;--dr:90deg} .rv.m{--dx:-4%;--dr:-90deg}
-.rv.h.loop,.rv.h.roll{transform-origin:24% 52%!important}.rv.m.loop,.rv.m.roll{transform-origin:70% 54%!important}
+.rv.h.loop,.rv.h.roll{transform-origin:24% 52%!important}.rv.m.loop,.rv.m.roll{transform-origin:75% 47%!important}
 /* orbit: swing out wide, pass behind (smaller, dimmer) and come back round */
 .rv.orbit{animation:rOrbit 2.6s cubic-bezier(.45,0,.35,1)}
 @keyframes rOrbit{0%,100%{transform:none;filter:none}10%{transform:translateY(1%) scale(1.02,.96)}24%{transform:translate(calc(var(--dx)*4),-22%) rotate(calc(var(--dr)*-.12)) scale(1.06)}
@@ -858,7 +858,7 @@ main :is(h1,h2,h3,.h2,.h3,b,.spot b,.dcard b,.mcard b,.d-hello h2){color:color-m
  main{text-shadow:0 0 .7px rgba(70,38,12,.28)}
  main .btn,main .spot-ic,main .orb,main .chip,main .pill{text-shadow:none}
  .spot{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 13%,var(--page)),color-mix(in srgb,var(--c) 4%,var(--page)));border-color:color-mix(in srgb,var(--c) 26%,transparent);box-shadow:0 12px 26px -22px var(--c)}
- .dcard{background-image:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,transparent),transparent 55%),linear-gradient(color-mix(in srgb,var(--page) 55%,transparent),color-mix(in srgb,var(--page) 55%,transparent)),var(--parch);background-size:auto,auto,560px 560px}
+ .dcard{background-image:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,transparent),transparent 55%),linear-gradient(color-mix(in srgb,var(--page) 55%,transparent),color-mix(in srgb,var(--page) 55%,transparent)),var(--parch);background-size:auto,auto,640px 640px}
  .chip{border-color:color-mix(in srgb,currentColor 55%,transparent)}
  .pill{background:color-mix(in srgb,var(--c,var(--gold)) 10%,transparent)}
  .d-msg{background:color-mix(in srgb,var(--gold) 8%,transparent)}
@@ -979,6 +979,31 @@ main :is(h1,h2,h3,.h2,.h3,b,.spot b,.dcard b,.mcard b,.d-hello h2){color:color-m
 .rv[data-rm],.rv[data-rm]>.lyr,.rv[data-rm] .lyr>.act,.rv[data-rm] .jaw{animation:none!important}
 .rv[data-rm] .lyr>.act,.rv[data-rm] .jaw{will-change:transform;backface-visibility:hidden}
 .fthr{transform-style:preserve-3d}
+
+/* ===== rv4 rig: carved branch runes breathe molten gold, wing runes flicker cold blue ===== */
+.perch .brglow{pointer-events:none;mix-blend-mode:screen;opacity:.55;animation:brGlow 5.2s var(--ez) infinite}
+@keyframes brGlow{0%,100%{opacity:.35;filter:brightness(.9)}40%{opacity:.9;filter:brightness(1.15)}55%{opacity:.6}70%{opacity:.85}}
+.perch .act>img.wrune{mix-blend-mode:screen;opacity:.45;animation:wRune 6.4s var(--ez) infinite}
+.rv.m .act>img.wrune{animation-duration:7.3s;animation-delay:-2.6s}
+@keyframes wRune{0%,100%{opacity:.25}30%{opacity:.75}38%{opacity:.4}46%{opacity:.8}70%{opacity:.35}}
+.rv.speak .act>img.wrune,.rv.cawing .act>img.wrune{opacity:.95;animation-duration:1.2s}
+@media (prefers-color-scheme:dark){.perch .brglow{opacity:.8}}
+@media (prefers-reduced-motion:reduce){.perch .brglow,.perch .act>img.wrune{animation:none}}
+
+/* ===== the vellum: faded runes surface out of the page, linger, and sink back in ===== */
+/* they sit in the vellum itself: multiplied into page and folio alike, under the masthead */
+.ghostrunes{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden;contain:strict;mix-blend-mode:multiply}
+.ghostrunes svg{position:absolute;width:var(--gs,44px);height:calc(var(--gs,44px)*1.55);overflow:visible;opacity:0;
+ transform:translate(-50%,-50%) rotate(var(--gr,0deg));will-change:opacity,filter;animation:gRune var(--gd,8s) var(--gl,0s) cubic-bezier(.45,0,.55,1) both}
+.ghostrunes svg.flick{animation-name:gRuneF}
+.ghostrunes path{fill:none;stroke:var(--gc);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;vector-effect:none}
+.ghostrunes{--gc:#6b4a24}
+@keyframes gRune{0%{opacity:0;filter:blur(5px)}30%{opacity:var(--go,.16);filter:blur(.6px)}62%{opacity:var(--go,.16);filter:blur(.9px)}100%{opacity:0;filter:blur(6px)}}
+@keyframes gRuneF{0%{opacity:0;filter:blur(4px)}18%{opacity:var(--go,.16);filter:blur(.6px)}24%{opacity:.02}28%{opacity:var(--go,.16)}46%{opacity:calc(var(--go,.16)*.4)}52%{opacity:var(--go,.16);filter:blur(.6px)}100%{opacity:0;filter:blur(5px)}}
+@media (prefers-color-scheme:dark){.ghostrunes{--gc:#e2b45c;mix-blend-mode:screen}.ghostrunes svg{filter:drop-shadow(0 0 6px rgba(226,180,92,.6))}
+ @keyframes gRune{0%{opacity:0}30%,62%{opacity:var(--go,.16)}100%{opacity:0}}
+ @keyframes gRuneF{0%{opacity:0}18%{opacity:var(--go,.16)}24%{opacity:.02}28%{opacity:var(--go,.16)}46%{opacity:calc(var(--go,.16)*.4)}52%{opacity:var(--go,.16)}100%{opacity:0}}}
+@media (prefers-reduced-motion:reduce){.ghostrunes svg{animation:none;opacity:calc(var(--go,.16)*.6)}}
 </style>
 </head>
 <body>
@@ -1363,24 +1388,24 @@ function dueItems(){
 }
 
 // ================= art =================
-const RAV = { base:"left:0.000%;top:25.830%;width:88.770%;height:74.170%", h_body:"left:0.000%;top:11.080%;width:46.360%;height:78.540%", m_body:"left:47.310%;top:15.450%;width:47.310%;height:74.530%", h_wing:"left:8.150%;top:28.540%;width:31.570%;height:60.730%", m_wing:"left:58.230%;top:30.310%;width:35.440%;height:58.490%", h_head:"left:27.850%;top:11.080%;width:18.430%;height:12.260%", m_head:"left:47.630%;top:15.450%;width:18.990%;height:11.790%" };
+const RAV = { base:"left:0.000%;top:55.583%;width:94.722%;height:44.417%", h_body:"left:3.444%;top:10.917%;width:44.444%;height:84.250%", m_body:"left:50.000%;top:4.083%;width:47.111%;height:87.667%", h_wing:"left:3.944%;top:23.500%;width:27.111%;height:59.250%", m_wing:"left:68.167%;top:14.750%;width:26.000%;height:54.750%", h_head:"left:28.333%;top:10.917%;width:19.556%;height:13.750%", m_head:"left:50.000%;top:4.083%;width:18.556%;height:18.083%", glow:"left:37.389%;top:67.333%;width:39.333%;height:22.000%" };
 const RIG = {
- h:{head:"--px:35.6%;--py:104.3%", wing:"--px:87%;--py:4%", jaw:"left:55.36%;top:43.27%;width:43.35%;height:26.92%;--jx:2%;--jy:60.7%", eye:"left:44.6%;top:33.7%;width:6.44%", feet:"30% 76%"},
- m:{head:"--px:58.5%;--py:106%", wing:"--px:9.8%;--py:4.1%", jaw:"left:0.42%;top:50%;width:43.75%;height:26%;--jx:94.3%;--jy:53.8%", eye:"left:52.6%;top:37%;width:6.25%", feet:"66% 78%"}
+ h:{head:"--px:36.9%;--py:91.5%", wing:"--px:81.8%;--py:5.3%", jaw:"left:60.8%;top:58.8%;width:36.4%;height:22.4%;--jx:4.7%;--jy:32%", eye:"left:54.5%;top:41.2%;width:7.1%", feet:"27.8% 70%"},
+ m:{head:"--px:62.9%;--py:92.6%", wing:"--px:6%;--py:5.8%", jaw:"left:4.8%;top:68.7%;width:37.1%;height:26.3%;--jx:91.9%;--jy:12.3%", eye:"left:44%;top:44.7%;width:10.2%", feet:"72.2% 60%"}
 };
-const msk = f => 'style="-webkit-mask-image:url(art/rv3/'+f+'.webp);mask-image:url(art/rv3/'+f+'.webp)"';
+const msk = f => 'style="-webkit-mask-image:url(art/rv4/'+f+'.webp);mask-image:url(art/rv4/'+f+'.webp)"';
 function raven(k){
  const r = RIG[k];
  return '<div class="rv '+k+'" data-rv="'+k+'" style="transform-origin:'+r.feet+'">'+
-  '<i class="aura" style="-webkit-mask-image:url(art/rv3/'+k+'_sil.webp);mask-image:url(art/rv3/'+k+'_sil.webp)"><b></b></i>'+
-  '<div class="lyr body" style="'+RAV[k+"_body"]+'"><div class="act"><img src="art/rv3/'+k+'_body.webp" alt="" draggable="false"><i class="sheen" '+msk(k+"_body")+'></i></div></div>'+
-  '<div class="lyr wing" style="'+RAV[k+"_wing"]+';'+r.wing+'"><div class="act"><img src="art/rv3/'+k+'_wing.webp" alt="" draggable="false"><i class="sheen" '+msk(k+"_wing")+'></i></div></div>'+
-  '<div class="lyr head" style="'+RAV[k+"_head"]+';'+r.head+'"><div class="act"><img src="art/rv3/'+k+'_head.webp" alt="" draggable="false"><i class="sheen" '+msk(k+"_head")+'></i>'+
-   '<div class="jaw" style="'+r.jaw+'"><img src="art/rv3/'+k+'_jaw.webp" alt="" draggable="false"></div>'+
+  '<i class="aura" style="-webkit-mask-image:url(art/rv4/'+k+'_sil.webp);mask-image:url(art/rv4/'+k+'_sil.webp)"><b></b></i>'+
+  '<div class="lyr body" style="'+RAV[k+"_body"]+'"><div class="act"><img src="art/rv4/'+k+'_body.webp" alt="" draggable="false"><i class="sheen" '+msk(k+"_body")+'></i></div></div>'+
+  '<div class="lyr wing" style="'+RAV[k+"_wing"]+';'+r.wing+'"><div class="act"><img src="art/rv4/'+k+'_wing.webp" alt="" draggable="false"><i class="sheen" '+msk(k+"_wing")+'></i><img class="wrune" src="art/rv4/'+k+'_wrune.webp" alt="" draggable="false"></div></div>'+
+  '<div class="lyr head" style="'+RAV[k+"_head"]+';'+r.head+'"><div class="act"><img src="art/rv4/'+k+'_head.webp" alt="" draggable="false"><i class="sheen" '+msk(k+"_head")+'></i>'+
+   '<div class="jaw" style="'+r.jaw+'"><img src="art/rv4/'+k+'_jaw.webp" alt="" draggable="false"></div>'+
    '<span class="eye" style="'+r.eye+'"><b class="halo"></b><b class="glow"></b><b class="iris"></b><b class="flare"></b><b class="glint"></b><b class="lid"></b></span></div></div>'+
   '<span class="caw">'+(k==="h"?"Kraa!":"Krrok.")+'</span><i class="motes"><b></b><b></b><b></b><b></b><b></b><b></b></i></div>';
 }
-function perchHTML(id){ return '<div class="perch" id="'+id+'" aria-hidden="true"><img src="art/rv3/base.webp" alt="" draggable="false" style="position:absolute;'+RAV.base+'">'+raven("h")+raven("m")+
+function perchHTML(id){ return '<div class="perch" id="'+id+'" aria-hidden="true"><img src="art/rv4/base.webp" alt="" draggable="false" style="position:absolute;'+RAV.base+'"><img class="brglow" src="art/rv4/runes_glow.webp" alt="" draggable="false" style="position:absolute;'+RAV.glow+'">'+raven("h")+raven("m")+
  (id==="pHero"?'<div class="say h" data-say="h"></div><div class="say m" data-say="m"></div>':'')+'</div>'; }
 function ravenPath(){ return ""; }
 let shownStage = null;
@@ -2403,7 +2428,7 @@ function whenLoaded(srcs, maxMs){
  try{ if(localStorage.getItem("codex-sp")===line) line = SPLASH[(SPLASH.indexOf(line)+1)%SPLASH.length]; localStorage.setItem("codex-sp",line); }catch(e){}
  p.textContent = line;
  const sp = document.getElementById("splash");
- whenLoaded(["art/gate_frame.webp","art/gate_left.webp","art/gate_right.webp","art/gate_edge_l.webp","art/gate_edge_r.webp","art/parch_tile.webp","art/rv3/base.webp","art/rv3/h_body.webp","art/rv3/m_body.webp","art/rv3/h_head.webp","art/rv3/m_head.webp","art/rv3/h_wing.webp","art/rv3/m_wing.webp","art/moon.webp"], 3500).then(()=>{
+ whenLoaded(["art/gate_frame.webp","art/gate_left.webp","art/gate_right.webp","art/gate_edge_l.webp","art/gate_edge_r.webp","art/vellum_tile.webp","art/rv4/base.webp","art/rv4/h_body.webp","art/rv4/m_body.webp","art/rv4/h_head.webp","art/rv4/m_head.webp","art/rv4/h_wing.webp","art/rv4/m_wing.webp","art/moon.webp"], 3500).then(()=>{
   if(gateStage) return; gateStage = 1;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    sp.classList.add("ready");
@@ -2474,7 +2499,7 @@ function rpEyeSVG(k){
 function rpUpgrade(root){
  (root||document).querySelectorAll(".perch .rv:not([data-rp])").forEach(rv => {
   rv.setAttribute("data-rp","1"); const k = rv.dataset.rv || (rv.classList.contains("m") ? "m" : "h");
-  rv.querySelectorAll(".lyr > .act > img").forEach(img => {
+  rv.querySelectorAll(".lyr > .act > img:not(.wrune)").forEach(img => {
    const m = 'url('+img.getAttribute("src")+')', a = document.createElement("i"), b = document.createElement("i");
    a.className = "barbs"; b.className = "barbs2";
    [a,b].forEach(x => { x.style.webkitMaskImage = m; x.style.maskImage = m; });
@@ -2709,6 +2734,38 @@ window.rvAct = (w, cls, ms) => { if(typeof act === "function") act(w, cls, ms ||
 
 })();
 </script>
-<script src="raven-motion.js?v=202611302130"></script>
+<script>
+/* faded Elder Futhark runes that drift into the vellum and fade out again, somewhere new each time */
+(function(){
+ const F = { // the 24 runes of the Elder Futhark, as strokes in a 60 x 100 box
+  f:"M0 0V100M0 35L55 5M0 60L55 30", u:"M0 100V0L60 30V100", th:"M0 0V100M0 30L45 50L0 70", a:"M0 0V100M0 0L50 25M0 28L50 53",
+  r:"M0 100V0L50 22L0 46L56 100", k:"M45 10L5 35L45 60", g:"M0 0L60 100M60 0L0 100", w:"M0 0V100M0 0L45 20L0 40",
+  h:"M0 0V100M60 0V100M0 32L60 62", n:"M30 0V100M2 34L58 60", i:"M30 0V100", j:"M30 10L5 35L30 60M30 40L55 65L30 90",
+  ei:"M30 0V100M30 0L55 20M30 100L5 80", p:"M0 0V100M0 0L42 22L60 5M0 100L42 78L60 95", z:"M30 100V0M30 40L0 0M30 40L60 0",
+  s:"M50 0L5 35L55 65L10 100", t:"M30 0V100M0 30L30 0L60 30", b:"M0 0V100M0 0L45 25L0 50L45 75L0 100", e:"M0 100V0L30 35L60 0V100",
+  m:"M0 100V0L60 42M60 100V0L0 42", l:"M0 0V100M0 0L50 28", ng:"M30 20L60 50L30 80L0 50Z", d:"M0 0V100L60 0V100Z", o:"M0 100L55 45L30 15L5 45L60 100"
+ };
+ const K = Object.keys(F), host = document.createElement("div"); host.className = "ghostrunes"; host.setAttribute("aria-hidden","true");
+ const R = (a,b) => a + Math.random()*(b-a);
+ function place(el){
+  el.querySelector("path").setAttribute("d", F[K[Math.floor(Math.random()*K.length)]]);
+  el.style.left = R(4,96)+"vw"; el.style.top = R(4,96)+"vh";
+  el.style.setProperty("--gs", R(26,72).toFixed(0)+"px"); el.style.setProperty("--gr", R(-12,12).toFixed(1)+"deg");
+  el.style.setProperty("--go", R(.07,.2).toFixed(3)); el.style.setProperty("--gd", R(6,12).toFixed(1)+"s");
+  el.classList.toggle("flick", Math.random() < .35);
+ }
+ const n = innerWidth < 600 ? 10 : 16;
+ for(let c=0;c<n;c++){
+  const el = document.createElementNS("http://www.w3.org/2000/svg","svg"); el.setAttribute("viewBox","-8 -8 76 116");
+  el.appendChild(document.createElementNS("http://www.w3.org/2000/svg","path")); place(el);
+  el.style.setProperty("--gl", (-R(0,10)).toFixed(1)+"s");                 // start mid-life so the page is never empty
+  el.addEventListener("animationend", () => { place(el); el.style.setProperty("--gl", R(.2,3).toFixed(1)+"s"); el.style.animation = "none"; void el.getBoundingClientRect(); el.style.animation = ""; });
+  host.appendChild(el);
+ }
+ const go = () => document.body.prepend(host);
+ document.body ? go() : addEventListener("DOMContentLoaded", go);
+})();
+</script>
+<script src="raven-motion.js?v=202612062300"></script>
 <script src="goats.js?v=202611302215"></script>
 </body></html>
