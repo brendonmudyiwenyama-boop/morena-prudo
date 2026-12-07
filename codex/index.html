@@ -981,13 +981,13 @@ main :is(h1,h2,h3,.h2,.h3,b,.spot b,.dcard b,.mcard b,.d-hello h2){color:color-m
 .fthr{transform-style:preserve-3d}
 
 /* ===== rv4 rig: carved branch runes breathe molten gold, wing runes flicker cold blue ===== */
-.perch .brglow{pointer-events:none;mix-blend-mode:screen;opacity:.55;animation:brGlow 5.2s var(--ez) infinite}
-@keyframes brGlow{0%,100%{opacity:.35;filter:brightness(.9)}40%{opacity:.9;filter:brightness(1.15)}55%{opacity:.6}70%{opacity:.85}}
+.perch .brglow{pointer-events:none;mix-blend-mode:screen;opacity:.3;animation:brGlow 6.5s var(--ez) infinite}
+@keyframes brGlow{0%,100%{opacity:.12}45%{opacity:.5}60%{opacity:.3}75%{opacity:.45}}
 .perch .act>img.wrune{mix-blend-mode:screen;opacity:.45;animation:wRune 6.4s var(--ez) infinite}
 .rv.m .act>img.wrune{animation-duration:7.3s;animation-delay:-2.6s}
 @keyframes wRune{0%,100%{opacity:.25}30%{opacity:.75}38%{opacity:.4}46%{opacity:.8}70%{opacity:.35}}
 .rv.speak .act>img.wrune,.rv.cawing .act>img.wrune{opacity:.95;animation-duration:1.2s}
-@media (prefers-color-scheme:dark){.perch .brglow{opacity:.8}}
+@media (prefers-color-scheme:dark){.perch .brglow{animation-name:brGlowD}@keyframes brGlowD{0%,100%{opacity:.3}45%{opacity:.85}60%{opacity:.55}75%{opacity:.75}}}
 @media (prefers-reduced-motion:reduce){.perch .brglow,.perch .act>img.wrune{animation:none}}
 
 /* ===== the vellum: faded runes surface out of the page, linger, and sink back in ===== */
@@ -1388,7 +1388,7 @@ function dueItems(){
 }
 
 // ================= art =================
-const RAV = { base:"left:0.000%;top:55.583%;width:94.722%;height:44.417%", h_body:"left:3.444%;top:10.917%;width:44.444%;height:84.250%", m_body:"left:50.000%;top:4.083%;width:47.111%;height:87.667%", h_wing:"left:3.944%;top:23.500%;width:27.111%;height:59.250%", m_wing:"left:68.167%;top:14.750%;width:26.000%;height:54.750%", h_head:"left:28.333%;top:10.917%;width:19.556%;height:13.750%", m_head:"left:50.000%;top:4.083%;width:18.556%;height:18.083%", glow:"left:37.389%;top:67.333%;width:39.333%;height:22.000%" };
+const RAV = { base:"left:0.000%;top:55.583%;width:94.722%;height:44.417%", h_body:"left:3.444%;top:10.917%;width:44.444%;height:84.250%", m_body:"left:50.000%;top:4.083%;width:47.111%;height:87.667%", h_wing:"left:3.944%;top:23.500%;width:27.111%;height:59.250%", m_wing:"left:68.167%;top:14.750%;width:26.000%;height:54.750%", h_head:"left:28.333%;top:10.917%;width:19.556%;height:13.750%", m_head:"left:50.000%;top:4.083%;width:18.556%;height:18.083%", glow:"left:38.889%;top:69.417%;width:42.722%;height:30.167%" };
 const RIG = {
  h:{head:"--px:36.9%;--py:91.5%", wing:"--px:81.8%;--py:5.3%", jaw:"left:60.8%;top:58.8%;width:36.4%;height:22.4%;--jx:4.7%;--jy:32%", eye:"left:54.5%;top:41.2%;width:7.1%", feet:"27.8% 70%"},
  m:{head:"--px:62.9%;--py:92.6%", wing:"--px:6%;--py:5.8%", jaw:"left:4.8%;top:68.7%;width:37.1%;height:26.3%;--jx:91.9%;--jy:12.3%", eye:"left:44%;top:44.7%;width:10.2%", feet:"72.2% 60%"}
@@ -2766,6 +2766,6 @@ window.rvAct = (w, cls, ms) => { if(typeof act === "function") act(w, cls, ms ||
  document.body ? go() : addEventListener("DOMContentLoaded", go);
 })();
 </script>
-<script src="raven-motion.js?v=202612062300"></script>
+<script src="raven-motion.js?v=202612062330"></script>
 <script src="goats.js?v=202611302215"></script>
 </body></html>
