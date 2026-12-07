@@ -232,7 +232,7 @@ ul.rules{margin:6px 0;padding-left:18px;display:flex;flex-direction:column;gap:4
 .step b{font-size:14px;font-weight:600}
 
 /* parchment texture (Canva) */
-:root{--parch:url("art/vellum_tile.webp")}
+:root{--parch:url("art/vellum_painted.webp")}
 body{background-color:var(--bg);background-image:var(--parch);background-size:640px 640px}
 @media (prefers-color-scheme:dark){body{background-image:linear-gradient(rgba(17,15,23,.9),rgba(17,15,23,.9)),var(--parch);background-size:auto,640px 640px}}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;box-shadow:inset 0 0 120px rgba(90,55,20,.32)}
@@ -990,20 +990,26 @@ main :is(h1,h2,h3,.h2,.h3,b,.spot b,.dcard b,.mcard b,.d-hello h2){color:color-m
 @media (prefers-color-scheme:dark){.perch .brglow{animation-name:brGlowD}@keyframes brGlowD{0%,100%{opacity:.3}45%{opacity:.85}60%{opacity:.55}75%{opacity:.75}}}
 @media (prefers-reduced-motion:reduce){.perch .brglow,.perch .act>img.wrune{animation:none}}
 
-/* ===== the vellum: faded runes surface out of the page, linger, and sink back in ===== */
-/* they sit in the vellum itself: multiplied into page and folio alike, under the masthead */
-.ghostrunes{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden;contain:strict;mix-blend-mode:multiply}
-.ghostrunes svg{position:absolute;width:var(--gs,44px);height:calc(var(--gs,44px)*1.55);overflow:visible;opacity:0;
- transform:translate(-50%,-50%) rotate(var(--gr,0deg));will-change:opacity,filter;animation:gRune var(--gd,8s) var(--gl,0s) cubic-bezier(.45,0,.55,1) both}
-.ghostrunes svg.flick{animation-name:gRuneF}
-.ghostrunes path{fill:none;stroke:var(--gc);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;vector-effect:none}
-.ghostrunes{--gc:#6b4a24}
-@keyframes gRune{0%{opacity:0;filter:blur(5px)}30%{opacity:var(--go,.16);filter:blur(.6px)}62%{opacity:var(--go,.16);filter:blur(.9px)}100%{opacity:0;filter:blur(6px)}}
-@keyframes gRuneF{0%{opacity:0;filter:blur(4px)}18%{opacity:var(--go,.16);filter:blur(.6px)}24%{opacity:.02}28%{opacity:var(--go,.16)}46%{opacity:calc(var(--go,.16)*.4)}52%{opacity:var(--go,.16);filter:blur(.6px)}100%{opacity:0;filter:blur(5px)}}
-@media (prefers-color-scheme:dark){.ghostrunes{--gc:#e2b45c;mix-blend-mode:screen}.ghostrunes svg{filter:drop-shadow(0 0 6px rgba(226,180,92,.6))}
- @keyframes gRune{0%{opacity:0}30%,62%{opacity:var(--go,.16)}100%{opacity:0}}
- @keyframes gRuneF{0%{opacity:0}18%{opacity:var(--go,.16)}24%{opacity:.02}28%{opacity:var(--go,.16)}46%{opacity:calc(var(--go,.16)*.4)}52%{opacity:var(--go,.16)}100%{opacity:0}}}
-@media (prefers-reduced-motion:reduce){.ghostrunes svg{animation:none;opacity:calc(var(--go,.16)*.6)}}
+/* ===== the vellum: painted runes surface out of the page, flare, linger, then crumble back into it ===== */
+.ghostrunes,.ghostglow{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden;contain:strict}
+.ghostrunes{mix-blend-mode:multiply}
+.ghostrunes i,.ghostglow i{position:absolute;display:block;width:var(--gs,44px);height:calc(var(--gs,44px)*1.5);translate:-50% -50%;rotate:var(--gr,0deg);
+ background-repeat:no-repeat;background-position:var(--fx,0%) var(--ry,0%);animation-duration:var(--gd,9s);animation-delay:var(--gl,0s);animation-fill-mode:both;animation-iteration-count:1}
+.ghostrunes i{background-image:url(art/runes_ink.webp);background-size:600% 2400%;opacity:var(--go,.45);animation-name:gInk}
+.ghostglow i{background-image:url(art/runes_glow_bg.webp);background-size:100% 2400%;opacity:0;animation-name:gFlare;animation-timing-function:cubic-bezier(.4,0,.6,1)}
+/* the ink: it bleeds up through the vellum in a few beats, holds, then crumbles frame by frame */
+@keyframes gInk{
+ 0%{--fx:100%;filter:blur(2px);animation-timing-function:steps(1,end)} 3%{--fx:80%;filter:blur(1.2px);animation-timing-function:steps(1,end)}
+ 5%{--fx:60%;filter:blur(.6px);animation-timing-function:steps(1,end)} 7%{--fx:40%;filter:none;animation-timing-function:steps(1,end)}
+ 9%{--fx:20%;animation-timing-function:steps(1,end)} 11%{--fx:0%;animation-timing-function:steps(1,end)}
+ 64%{--fx:20%;animation-timing-function:steps(1,end)} 68%{--fx:40%;animation-timing-function:steps(1,end)} 72%{--fx:60%;animation-timing-function:steps(1,end)}
+ 76%{--fx:80%;animation-timing-function:steps(1,end)} 80%{--fx:100%;animation-timing-function:steps(1,end)} 100%{--fx:100%}}
+@property --fx{syntax:"<percentage>";inherits:false;initial-value:100%}
+/* the flare: the rune blinks alight as it arrives, flickers once mid-life, and glows like embers as it burns away */
+@keyframes gFlare{0%{opacity:0}2%{opacity:var(--gf,.7)}3.5%{opacity:.05}5.5%{opacity:var(--gf,.7)}7%{opacity:.15}9%{opacity:calc(var(--gf,.7)*.8)}20%{opacity:0}
+ 44%{opacity:0}45%{opacity:calc(var(--gf,.7)*.55)}46.5%{opacity:0}62%{opacity:0}67%{opacity:calc(var(--gf,.7)*.75)}74%{opacity:calc(var(--gf,.7)*.5)}80%{opacity:calc(var(--gf,.7)*.25)}86%,100%{opacity:0}}
+@media (prefers-color-scheme:dark){.ghostrunes{mix-blend-mode:normal}.ghostrunes i{opacity:calc(var(--go,.45)*.35);filter:invert(.85) sepia(.6)}.ghostglow i{--gf:1;mix-blend-mode:screen}}
+@media (prefers-reduced-motion:reduce){.ghostrunes i{animation:none;--fx:0%;opacity:calc(var(--go,.45)*.6)}.ghostglow{display:none}}
 </style>
 </head>
 <body>
@@ -2428,7 +2434,7 @@ function whenLoaded(srcs, maxMs){
  try{ if(localStorage.getItem("codex-sp")===line) line = SPLASH[(SPLASH.indexOf(line)+1)%SPLASH.length]; localStorage.setItem("codex-sp",line); }catch(e){}
  p.textContent = line;
  const sp = document.getElementById("splash");
- whenLoaded(["art/gate_frame.webp","art/gate_left.webp","art/gate_right.webp","art/gate_edge_l.webp","art/gate_edge_r.webp","art/vellum_tile.webp","art/rv4/base.webp","art/rv4/h_body.webp","art/rv4/m_body.webp","art/rv4/h_head.webp","art/rv4/m_head.webp","art/rv4/h_wing.webp","art/rv4/m_wing.webp","art/moon.webp"], 3500).then(()=>{
+ whenLoaded(["art/gate_frame.webp","art/gate_left.webp","art/gate_right.webp","art/gate_edge_l.webp","art/gate_edge_r.webp","art/vellum_painted.webp","art/rv4/base.webp","art/rv4/h_body.webp","art/rv4/m_body.webp","art/rv4/h_head.webp","art/rv4/m_head.webp","art/rv4/h_wing.webp","art/rv4/m_wing.webp","art/moon.webp"], 3500).then(()=>{
   if(gateStage) return; gateStage = 1;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    sp.classList.add("ready");
@@ -2735,34 +2741,31 @@ window.rvAct = (w, cls, ms) => { if(typeof act === "function") act(w, cls, ms ||
 })();
 </script>
 <script>
-/* faded Elder Futhark runes that drift into the vellum and fade out again, somewhere new each time */
+/* painted Elder Futhark runes that bleed up through the vellum, flare, linger and crumble away, somewhere new each time */
 (function(){
- const F = { // the 24 runes of the Elder Futhark, as strokes in a 60 x 100 box
-  f:"M0 0V100M0 35L55 5M0 60L55 30", u:"M0 100V0L60 30V100", th:"M0 0V100M0 30L45 50L0 70", a:"M0 0V100M0 0L50 25M0 28L50 53",
-  r:"M0 100V0L50 22L0 46L56 100", k:"M45 10L5 35L45 60", g:"M0 0L60 100M60 0L0 100", w:"M0 0V100M0 0L45 20L0 40",
-  h:"M0 0V100M60 0V100M0 32L60 62", n:"M30 0V100M2 34L58 60", i:"M30 0V100", j:"M30 10L5 35L30 60M30 40L55 65L30 90",
-  ei:"M30 0V100M30 0L55 20M30 100L5 80", p:"M0 0V100M0 0L42 22L60 5M0 100L42 78L60 95", z:"M30 100V0M30 40L0 0M30 40L60 0",
-  s:"M50 0L5 35L55 65L10 100", t:"M30 0V100M0 30L30 0L60 30", b:"M0 0V100M0 0L45 25L0 50L45 75L0 100", e:"M0 100V0L30 35L60 0V100",
-  m:"M0 100V0L60 42M60 100V0L0 42", l:"M0 0V100M0 0L50 28", ng:"M30 20L60 50L30 80L0 50Z", d:"M0 0V100L60 0V100Z", o:"M0 100L55 45L30 15L5 45L60 100"
- };
- const K = Object.keys(F), host = document.createElement("div"); host.className = "ghostrunes"; host.setAttribute("aria-hidden","true");
- const R = (a,b) => a + Math.random()*(b-a);
- function place(el){
-  el.querySelector("path").setAttribute("d", F[K[Math.floor(Math.random()*K.length)]]);
-  el.style.left = R(4,96)+"vw"; el.style.top = R(4,96)+"vh";
-  el.style.setProperty("--gs", R(26,72).toFixed(0)+"px"); el.style.setProperty("--gr", R(-12,12).toFixed(1)+"deg");
-  el.style.setProperty("--go", R(.07,.2).toFixed(3)); el.style.setProperty("--gd", R(6,12).toFixed(1)+"s");
-  el.classList.toggle("flick", Math.random() < .35);
+ const ROWS = 24, R = (a,b) => a + Math.random()*(b-a);
+ const ink = document.createElement("div"), glow = document.createElement("div");
+ ink.className = "ghostrunes"; glow.className = "ghostglow"; ink.setAttribute("aria-hidden","true"); glow.setAttribute("aria-hidden","true");
+ function place(a, b, first){
+  const row = Math.floor(Math.random()*ROWS), v = {
+   "--ry": (row/(ROWS-1)*100).toFixed(3)+"%", "--gs": R(30,76).toFixed(0)+"px", "--gr": R(-14,14).toFixed(1)+"deg",
+   "--go": R(.28,.55).toFixed(2), "--gf": R(.35,.75).toFixed(2), "--gd": R(8,13).toFixed(1)+"s",
+   "--gl": (first ? -R(0,11) : R(.3,3.5)).toFixed(1)+"s" };
+  // keep clear of the ravens' perch: the runes belong to the page, not the painting
+  let px, py, tries = 0;
+  do { px = R(4,96); py = R(5,95); tries++; } while(tries < 10 && [...document.querySelectorAll(".hero .perch")].some(p => { const r = p.getBoundingClientRect(), X = px*innerWidth/100, Y = py*innerHeight/100;
+   return X > r.left - 30 && X < r.right + 30 && Y > r.top - 40 && Y < r.bottom + 30; }));
+  const x = px+"vw", y = py+"vh";
+  [a,b].forEach(el => { el.style.left = x; el.style.top = y; for(const k in v) el.style.setProperty(k, v[k]);
+   el.style.animationName = "none"; void el.offsetWidth; el.style.animationName = ""; });
  }
- const n = innerWidth < 600 ? 10 : 16;
+ const n = innerWidth < 600 ? 9 : 14;
  for(let c=0;c<n;c++){
-  const el = document.createElementNS("http://www.w3.org/2000/svg","svg"); el.setAttribute("viewBox","-8 -8 76 116");
-  el.appendChild(document.createElementNS("http://www.w3.org/2000/svg","path")); place(el);
-  el.style.setProperty("--gl", (-R(0,10)).toFixed(1)+"s");                 // start mid-life so the page is never empty
-  el.addEventListener("animationend", () => { place(el); el.style.setProperty("--gl", R(.2,3).toFixed(1)+"s"); el.style.animation = "none"; void el.getBoundingClientRect(); el.style.animation = ""; });
-  host.appendChild(el);
+  const a = document.createElement("i"), b = document.createElement("i");
+  ink.appendChild(a); glow.appendChild(b); place(a, b, true);
+  a.addEventListener("animationend", () => place(a, b, false));
  }
- const go = () => document.body.prepend(host);
+ const go = () => { document.body.prepend(glow); document.body.prepend(ink); };
  document.body ? go() : addEventListener("DOMContentLoaded", go);
 })();
 </script>
