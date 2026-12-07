@@ -231,18 +231,19 @@ ul.rules{margin:6px 0;padding-left:18px;display:flex;flex-direction:column;gap:4
 .step.lock{opacity:.55}
 .step b{font-size:14px;font-weight:600}
 
-/* parchment texture (Canva) */
-:root{--parch:url("art/parch_tile.webp")}
-body{background-color:var(--bg);background-image:var(--parch);background-size:560px 560px}
-@media (prefers-color-scheme:dark){body{background-image:linear-gradient(rgba(17,15,23,.9),rgba(17,15,23,.9)),var(--parch);background-size:auto,560px 560px}}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;box-shadow:inset 0 0 120px rgba(90,55,20,.32)}
-@media (prefers-color-scheme:dark){body::before{box-shadow:inset 0 0 140px rgba(0,0,0,.6)}}
+/* parchment texture: aged vellum (seamless 1200px tile shown at 600px — hide veining, fibres, foxing, tide stains) */
+:root{--parch:url("art/parch2.webp")}
+body{background-color:var(--bg);background-image:var(--parch);background-size:600px 600px}
+@media (prefers-color-scheme:dark){body{background-image:linear-gradient(rgba(17,15,23,.9),rgba(17,15,23,.9)),var(--parch);background-size:auto,600px 600px}}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;box-shadow:inset 0 0 70px rgba(80,46,14,.30),inset 0 0 200px rgba(120,76,28,.26);
+ background:radial-gradient(ellipse 85% 75% at 50% 45%,transparent 60%,rgba(105,64,22,.16) 88%,rgba(70,40,12,.26) 100%)}
+@media (prefers-color-scheme:dark){body::before{box-shadow:inset 0 0 140px rgba(0,0,0,.6);background:radial-gradient(ellipse 85% 75% at 50% 45%,transparent 60%,rgba(0,0,0,.28) 100%)}}
 main,header{position:relative;z-index:1}
 .mast{z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent)}
-.folio{background-color:var(--page);background-image:linear-gradient(color-mix(in srgb,var(--page) 62%,transparent),color-mix(in srgb,var(--page) 62%,transparent)),var(--parch);background-size:auto,560px 560px;border-radius:7px 5px 8px 4px/5px 8px 4px 7px;box-shadow:inset 0 0 28px rgba(140,90,30,.18),0 1px 0 var(--edge),0 10px 24px -16px rgba(40,25,10,.4)}
+.folio{background-color:var(--page);background-image:linear-gradient(color-mix(in srgb,var(--page) 36%,transparent),color-mix(in srgb,var(--page) 36%,transparent)),var(--parch);background-size:auto,600px 600px;border-radius:7px 5px 8px 4px/5px 8px 4px 7px;box-shadow:inset 0 0 28px rgba(140,90,30,.18),0 1px 0 var(--edge),0 10px 24px -16px rgba(40,25,10,.4)}
 @media (prefers-color-scheme:dark){.folio{background-image:linear-gradient(color-mix(in srgb,var(--page) 93%,transparent),color-mix(in srgb,var(--page) 93%,transparent)),var(--parch);box-shadow:inset 0 0 30px rgba(0,0,0,.45),0 1px 0 var(--edge),0 10px 24px -16px rgba(0,0,0,.6)}}
 .folio.gilt{box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px color-mix(in srgb,var(--gold) 55%,transparent),inset 0 0 30px rgba(140,90,30,.18),0 10px 24px -16px rgba(40,25,10,.4)}
-.ink,.fcard,.dcard,.mcard{background-image:linear-gradient(color-mix(in srgb,var(--page) 55%,transparent),color-mix(in srgb,var(--page) 55%,transparent)),var(--parch);background-size:auto,560px 560px}
+.ink,.fcard,.dcard,.mcard{background-image:linear-gradient(color-mix(in srgb,var(--page) 34%,transparent),color-mix(in srgb,var(--page) 34%,transparent)),var(--parch);background-size:auto,600px 600px}
 
 /* splash: Canva Nordic gate, rune-carved, swings open.
    Smoothness rules: only opacity and transform animate; no animated filters; doors never pass 90deg; app animations pause underneath. */
@@ -858,7 +859,7 @@ main :is(h1,h2,h3,.h2,.h3,b,.spot b,.dcard b,.mcard b,.d-hello h2){color:color-m
  main{text-shadow:0 0 .7px rgba(70,38,12,.28)}
  main .btn,main .spot-ic,main .orb,main .chip,main .pill{text-shadow:none}
  .spot{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 13%,var(--page)),color-mix(in srgb,var(--c) 4%,var(--page)));border-color:color-mix(in srgb,var(--c) 26%,transparent);box-shadow:0 12px 26px -22px var(--c)}
- .dcard{background-image:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,transparent),transparent 55%),linear-gradient(color-mix(in srgb,var(--page) 55%,transparent),color-mix(in srgb,var(--page) 55%,transparent)),var(--parch);background-size:auto,auto,560px 560px}
+ .dcard{background-image:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,transparent),transparent 55%),linear-gradient(color-mix(in srgb,var(--page) 55%,transparent),color-mix(in srgb,var(--page) 55%,transparent)),var(--parch);background-size:auto,auto,600px 600px}
  .chip{border-color:color-mix(in srgb,currentColor 55%,transparent)}
  .pill{background:color-mix(in srgb,var(--c,var(--gold)) 10%,transparent)}
  .d-msg{background:color-mix(in srgb,var(--gold) 8%,transparent)}
@@ -2403,7 +2404,7 @@ function whenLoaded(srcs, maxMs){
  try{ if(localStorage.getItem("codex-sp")===line) line = SPLASH[(SPLASH.indexOf(line)+1)%SPLASH.length]; localStorage.setItem("codex-sp",line); }catch(e){}
  p.textContent = line;
  const sp = document.getElementById("splash");
- whenLoaded(["art/gate_frame.webp","art/gate_left.webp","art/gate_right.webp","art/gate_edge_l.webp","art/gate_edge_r.webp","art/parch_tile.webp","art/rv3/base.webp","art/rv3/h_body.webp","art/rv3/m_body.webp","art/rv3/h_head.webp","art/rv3/m_head.webp","art/rv3/h_wing.webp","art/rv3/m_wing.webp","art/moon.webp"], 3500).then(()=>{
+ whenLoaded(["art/gate_frame.webp","art/gate_left.webp","art/gate_right.webp","art/gate_edge_l.webp","art/gate_edge_r.webp","art/parch2.webp","art/rv3/base.webp","art/rv3/h_body.webp","art/rv3/m_body.webp","art/rv3/h_head.webp","art/rv3/m_head.webp","art/rv3/h_wing.webp","art/rv3/m_wing.webp","art/moon.webp"], 3500).then(()=>{
   if(gateStage) return; gateStage = 1;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    sp.classList.add("ready");
