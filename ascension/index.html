@@ -430,9 +430,6 @@ body.locked .chk svg{display:none}
 .dlv-x{border:none;background:transparent;color:var(--muted);font-size:18px;line-height:1;padding:4px 6px}
 .dlv-add{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .dlv-add .inp{flex:1 1 160px;min-width:0}
-.dlv-sz{display:flex;gap:4px}
-.dlv-sz button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:7px 9px;font-size:12.5px;font-weight:600}
-.dlv-sz button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .inp{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 .inp.n{width:96px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -2152,7 +2149,30 @@ function renderToday(){
 }
 // ---------- custom deliverables: one-off things to handle today, each worth fixed XP ----------
 const DLV_SIZES = [["s","Quick",10],["m","Solid",25],["l","Heavy",50]];
-let dlvSize = "m";
+// The app sizes each deliverable from its wording, so the XP is never self-assigned.
+const DLV_W = {
+ s:/\b(e-?mail|text|reply|respond|message|dm|send|forward|pay|book|order|buy|confirm|rsvp|check|remind|print|sign|upload|download|renew|cancel|call|ping|follow[- ]?up|share|post|schedule|log|submit|pick ?up|drop ?off|return)\b/,
+ m:/\b(write|draft|prepare|prep|review|edit|revise|proofread|meeting|meet|plan|outline|read|fill|form|update|organi[sz]e|clean|laundry|groceries|errand|workout|gym|practice|study|design|record|fix|set ?up|research|summari[sz]e|notes|slides|survey|interview|lesson|homework|quiz|chapter|groceries|grocery|errands?)\b/,
+ l:/\b(essay|paper|report|presentation|deck|proposal|application|apply|project|exam|midterm|final|portfolio|website|site|build|redesign|analysis|assignment|thesis|case study|campaign|strategy|audit|roadmap|pitch|manuscript|move|deep clean)\b/
+};
+const DLV_UP = /\b(all|every|entire|whole|full|complete|finish|finali[sz]e|from scratch)\b/, DLV_DN = /\b(quick|quickly|short|small|tiny|just|only|brief)\b/;
+function dlvSize(raw){
+ const t = " "+String(raw||"").toLowerCase()+" "; let r;
+ const tm = t.match(/(\d+(?:\.\d+)?)\s*(h|hr|hrs|hour|hours|m|min|mins|minutes)\b/);
+ if(tm){ const m = parseFloat(tm[1]) * (/^h/.test(tm[2]) ? 60 : 1); r = m>=90 ? 2 : m>=25 ? 1 : 0; return DLV_SIZES[r]; }
+ const first = (t.trim().match(/^[a-z-]+/)||[""])[0];
+ const s = DLV_W.s.test(t), m = DLV_W.m.test(t), l = DLV_W.l.test(t);
+ const makes = /\band (then )?(write|draft|finish|build|prepare|prep|complete|create|make|design|redesign|research|study)\b/.test(t);
+ const errand = /\b(groceries|grocery|errands?|laundry)\b/.test(t);
+ if(DLV_W.s.test(" "+first+" ") && !makes && !errand) r = 0;   // "Email the report": sending it is the job
+ else if(l) r = 2; else if(m) r = 1; else if(s) r = 0; else r = 1;
+ if(DLV_UP.test(t)) r = Math.min(2, r+1);
+ if(DLV_DN.test(t)) r = Math.max(0, r-1);
+ const n = t.match(/\b(\d+)\s+(?:[a-z-]+\s+){0,2}(e-?mails|texts|messages|replies|calls|forms|pages|chapters|problems|questions|posts)\b/);
+ if(n && +n[1] >= 3) r = Math.min(2, r+1);
+ return DLV_SIZES[r];
+}
+function dlvHint(v){ if(!v.trim()) return "The app sizes it from what you write: Quick +10, Solid +25, Heavy +50. Adding a time like \"45 min\" sharpens it."; const z = dlvSize(v); return "Sized as "+z[1]+" · +"+z[2]+" XP"; }
 function dlvCard(d, isToday){
  const D = day(d), cu = D.cu || [], done = cu.filter(c=>c.done).length;
  const y = add(d,-1), carry = isToday ? ((days[y]||{}).cu||[]).filter(c=>!c.done && !c.moved) : [];
@@ -2161,16 +2181,17 @@ function dlvCard(d, isToday){
   return '<div class="dlv-it'+(c.done?" done":"")+(jd?" justdone":"")+'"><button class="chk" data-dlv="'+c.id+'" aria-pressed="'+!!c.done+'" aria-label="Mark '+esc(c.t)+' done"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><b>'+esc(c.t)+'</b><span class="xp" style="position:relative">+'+c.xp+(jd?'<span class="xpfloat">+'+c.xp+' XP</span>'+burstHTML(8):'')+'</span>'+(c.done?'<span></span>':'<button class="dlv-x" data-dlvdel="'+c.id+'" aria-label="Remove '+esc(c.t)+'">×</button>')+'</div>'; }).join("")+'</div>';
  else h += '<div class="note">Anything outside the schedule that needs doing today: an email, a form, a submission. Add it, finish it, collect the XP.</div>';
  if(carry.length) h += '<button class="btn ghost sm" id="dlvCarry" style="align-self:flex-start">Carry over '+carry.length+' unfinished from yesterday</button>';
- h += '<div class="dlv-add"><input class="inp" id="dlvIn" maxlength="80" placeholder="Add a deliverable" aria-label="New deliverable"><div class="dlv-sz" role="group" aria-label="Size">'+DLV_SIZES.map(z=>'<button data-dlvsz="'+z[0]+'" aria-pressed="'+(dlvSize===z[0])+'">'+z[1]+' +'+z[2]+'</button>').join("")+'</div><button class="btn sm" id="dlvAdd">Add</button></div>';
+ h += '<div class="dlv-add"><input class="inp" id="dlvIn" maxlength="80" placeholder="Add a deliverable" aria-label="New deliverable"><button class="btn sm" id="dlvAdd">Add</button></div><div class="note" id="dlvHint">'+esc(dlvHint(""))+'</div>';
  return h + '</div>';
 }
 function dlvAdd(){
  const inp = document.getElementById("dlvIn"); if(!inp) return; const t = inp.value.trim();
  if(!t){ toast("Name the deliverable first"); inp.focus(); return; }
  const D = day(viewDate); D.cu = D.cu || [];
- D.cu.push({id:"cu"+Date.now().toString(36), t, xp:DLV_SIZES.find(z=>z[0]===dlvSize)[2], done:false});
+ const z = dlvSize(t); D.cu.push({id:"cu"+Date.now().toString(36), t, xp:z[2], done:false}); toast(z[1]+" deliverable · worth +"+z[2]+" XP");
  touchDay(viewDate); render(); const n = document.getElementById("dlvIn"); if(n) n.focus();
 }
+document.addEventListener("input", e => { if(e.target && e.target.id==="dlvIn"){ const h = document.getElementById("dlvHint"); if(h) h.textContent = dlvHint(e.target.value); } });
 document.addEventListener("keydown", e => { if(e.key==="Enter" && e.target && e.target.id==="dlvIn"){ e.preventDefault(); if(isLocked()){ toast(lockMsg()); return; } dlvAdd(); } });
 
 function qb(k,label,n,sub,hot){ const b = fx.q===k; return '<button class="qb'+(hot?" hot":"")+(b?" bumped":"")+'" data-q="'+k+'"><b class="num">'+(n||0)+'</b><span>'+label+'</span><span>'+sub+'</span>'+(b?'<span class="xpfloat">+1</span>'+burstHTML(8):'')+'</button>'; }
@@ -2250,7 +2271,7 @@ function renderStats(){
   st2(sumDays("ch",mStart,t),40,"BINAUI chapters")+st2(counterSum("call",mStart,t),4,"family calls")+st2(sumDays("pg",mStart,t),(mStart.slice(0,7)==="2026-11"?600:320),"pages read")+st2(counterSum("lang",mStart,t),24,"language sessions")+st2(counterSum("bible",mStart,t),26,"Bible chapters")+
   '</div></div>';
  h += codexStatsCard(); if(0) h += '<div class="card"><div class="eyebrow">Semester goals</div><div class="grid2" style="margin-top:8px">'+st2(counterSum("hub",START,"2099-01-01"),null,"HubSpot modules (finish by mid-Dec)")+st2(Math.min(8,sumDays("ss",START,SS_DEADLINE)),8,"S.S. sections by "+SS_LABEL())+'</div></div>';
- h += '<div class="card"><details><summary>How XP works</summary><p class="note">Checked blocks earn the XP shown beside them. Extras: chapter +20, page +1, S.S. or ITMD section +40, poem +25, finished artwork +50, extra call +20, HubSpot module +15, finished book +150. Deliverables you add yourself pay their size when checked: Quick +10, Solid +25, Heavy +50. Clearing every block at your chosen gear adds +50. A day counts toward your streak at 25 XP, which is exactly the red-day floor (3 tasks, about 15 minutes). Weekly quests pay out when completed.</p></details></div>';
+ h += '<div class="card"><details><summary>How XP works</summary><p class="note">Checked blocks earn the XP shown beside them. Extras: chapter +20, page +1, S.S. or ITMD section +40, poem +25, finished artwork +50, extra call +20, HubSpot module +15, finished book +150. Deliverables you add yourself are sized by the app from their wording (or a time like \"45 min\"): Quick +10, Solid +25, Heavy +50. Clearing every block at your chosen gear adds +50. A day counts toward your streak at 25 XP, which is exactly the red-day floor (3 tasks, about 15 minutes). Weekly quests pay out when completed.</p></details></div>';
  document.getElementById("p-stats").innerHTML = h;
 }
 const st2 = (n,g,label) => '<div class="stat"><b class="num">'+n+(g?'/'+g:'')+'</b><span>'+label+'</span></div>';
@@ -2289,7 +2310,6 @@ document.addEventListener("click", e => {
  if(e.target.closest("#prevD")){ viewDate = add(viewDate,-1); render(); return; }
  if(e.target.closest("#nextD")){ viewDate = add(viewDate,1); render(); return; }
  if(e.target.closest("#goToday")){ viewDate = today()<START?START:today(); render(); return; }
- const sz = e.target.closest("[data-dlvsz]"); if(sz){ dlvSize = sz.dataset.dlvsz; document.querySelectorAll("[data-dlvsz]").forEach(b=>b.setAttribute("aria-pressed", b===sz)); return; }
  if(e.target.closest("#dlvAdd")){ dlvAdd(); return; }
  const dv = e.target.closest("[data-dlv]"); if(dv){ const D = day(viewDate), it = (D.cu||[]).find(c=>c.id===dv.dataset.dlv); if(!it) return; const before = levelOf(totalXP());
   it.done = !it.done; if(it.done){ gain(it.xp, it.t.length>28?it.t.slice(0,26)+"…":it.t); spiritAct("hop"); cheer(); fx.dlv = it.id; } else toast("Unchecked: -"+it.xp+" XP");
