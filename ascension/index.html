@@ -1272,7 +1272,7 @@ const GYM = {
  B:"Warm up 5 min. Goblet squat 3x10, seated row 3x10, incline dumbbell press 3x10, dumbbell Romanian deadlift 3x10, dead bug 3x10.",
  C:"Warm up 5 min. Smith or leg-press squat 3x8, assisted pull-up or pulldown 3x8, push-ups 3 sets, walking lunges 2x10 each leg, 10 min incline walk."
 };
-const XPV = {chapter:20, page:1, ss:40, poem:25, art:50, call:20, hub:15, bookDone:150, clear:50};
+const XPV = {chapter:20, page:1, ss:40, poem:25, art:50, call:20, hub:15, bookDone:150, clear:50, lesson:20};
 const DEFAULT_META = {
  v:1,
  anchor:{date:START, buffer:0, chAt:0, relCounted:false},
@@ -1329,9 +1329,13 @@ function fill(task,d){
  const r = s => s==null ? s : s.replace("{RIDEBOOK}", RB.t).replace("{BOOK}", B.t).replace("{LEAD}", L.t).replace("{LEADDETAIL}", L.d).replace("{LEADPLACE}", L.p).replace("{BIBLE}", BR).replace("{GYMA}", GYM.A).replace("{GYMB}", GYM.B).replace("{GYMC}", GYM.C);
  return Object.assign({}, task, {t:r(task.t), d:r(task.d), p:r(task.p)});
 }
+// Tutor lessons no longer sit at fixed times (from Dec 16, 2026). Log each one with "+1 lesson" on Today instead.
+const LESSONS_FREE_FROM = "2026-12-16";
+const LESSON_RX = /^(?:(?:hangeul|korean|mandarin|chinese|spanish)\s+with\s+[A-Z]\.?|lesson:.*|review mandarin before class)$/i;
 function visible(d){
- const D = day(d), base = applyOverrides(d, SCHED[dow(d)]||[]).filter(t => !t.only || (t.only==="mr") === !!D.mr);
+ const D = day(d); let base = applyOverrides(d, SCHED[dow(d)]||[]).filter(t => !t.only || (t.only==="mr") === !!D.mr);
  let list;
+ if(d >= LESSONS_FREE_FROM) base = base.filter(t => !LESSON_RX.test(t.t));
  if(D.gear==="red") list = base.filter(t => t.kind==="fixed" || t.keep).concat(FLOOR);
  else if(D.gear==="green") list = base.concat(STRETCH);
  else list = base;
@@ -1344,7 +1348,7 @@ function dayXP(d){
  const D = days[d]; if(!D) return 0;
  let x = Object.values(D.checks||{}).reduce((a,b)=>a+b,0);
  x += (D.cu||[]).reduce((a,c)=>a+(c.done?c.xp:0),0);
- x += (D.ch||0)*XPV.chapter + (D.pg||0)*XPV.page + (D.ss||0)*XPV.ss + (D.poem||0)*XPV.poem + (D.art||0)*XPV.art + (D.call||0)*XPV.call + (D.hub||0)*XPV.hub + (D.books||0)*XPV.bookDone;
+ x += (D.ch||0)*XPV.chapter + (D.pg||0)*XPV.page + (D.ss||0)*XPV.ss + (D.poem||0)*XPV.poem + (D.art||0)*XPV.art + (D.call||0)*XPV.call + (D.hub||0)*XPV.hub + (D.books||0)*XPV.bookDone + (D.lesson||0)*XPV.lesson;
  if(cleared(d)) x += XPV.clear;
  return x;
 }
@@ -1352,7 +1356,7 @@ function cleared(d){ const D=days[d]; if(!D) return false; const c = checkable(d
 const counted = d => dayXP(d) >= 25;
 function counterSum(key, from, to){
  let n=0; for(const d in days){ if(d<from||d>to) continue; const D=days[d];
-  n += D[key]||0;
+  n += D[key]||0; if(key==="lang") n += D.lesson||0;
   for(const id in (D.checks||{})){ const t = findTask(d,id); if(t && t.counter===key) n++; }
  } return n;
 }
@@ -2142,6 +2146,7 @@ function renderToday(){
  h += dlvCard(d, isToday);
  h += '<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">Quick log</div><div class="quick">'+
   qb("ch","+1 chapter",D.ch,"BINAUI written",true)+
+  qb("lesson","+1 lesson",D.lesson,"tutor lesson had")+
   qb("shadow","+1 Shadow Slave",D.shadow,"reward chapters")+
   '</div><div class="note">Pages are logged in Read. Poems, stories, drawing, HubSpot and the next novels are logged in the Codex. Undo a tap by holding the button for a second.</div></div>';
  h += '<div class="sync" id="sync"></div>' + (window.ARJUUN_CFG ? '' : '<button class="mv-btn" id="mvBtn">Move my data to the app</button>');
@@ -2251,7 +2256,7 @@ function renderRead(){
   '<li><b>Use (5 min):</b> shadow 1 reel 3 times, or say 3 sentences with today\'s words.</li>'+
   '<li><b>Lunch slots are for structure:</b> one sentence pattern or grammar point, 3 sentences of your own, said aloud.</li>'+
   '<li><b>Before every tutor lesson:</b> 3 things you want to say or ask, using that week\'s words.</li></ol>'+
-  '<p class="note" style="margin:8px 0 0">Weekly targets: Mandarin 8 pinyin words, 1 tone drill and 1 pattern (Mon, Tue), reviewed Wed before X. Korean pattern (Tue) and review (Thu). Both tested in the Friday deep session. Spanish is off until classes with C. restart. Korean 5 words (Wed) feeding E. on Wednesday and B. on Thursday. Tutors: E. Sun and Wed, X. Wed (and Fri if booked), B. Thu 11pm, Y. Sat 11:30pm.</p></div>';
+  '<p class="note" style="margin:8px 0 0">Weekly targets: Mandarin 8 pinyin words, 1 tone drill and 1 pattern (Mon, Tue), reviewed Wed before X. Korean pattern (Tue) and review (Thu). Both tested in the Friday deep session. Spanish is off until classes with C. restart. Korean 5 words (Wed) feeding E. on Wednesday and B. on Thursday. Tutor lessons (E., X., B., Y.) no longer have fixed times: tap +1 lesson on Today after each one. It earns '+XPV.lesson+' XP and counts toward your language sessions.</p></div>';
  h += '<div class="card"><div class="eyebrow">Shadow Slave</div><p class="note" style="margin:6px 0 0">Reward reading only: after that day\'s BINAUI chapter, and on the Friday train home. Chapters read this month: <b class="num">'+sumDays("shadow",t.slice(0,8)+"01",t)+'</b></p></div>';
  document.getElementById("p-read").innerHTML = h;
 }
@@ -2271,7 +2276,7 @@ function renderStats(){
   st2(sumDays("ch",mStart,t),40,"BINAUI chapters")+st2(counterSum("call",mStart,t),4,"family calls")+st2(sumDays("pg",mStart,t),(mStart.slice(0,7)==="2026-11"?600:320),"pages read")+st2(counterSum("lang",mStart,t),24,"language sessions")+st2(counterSum("bible",mStart,t),26,"Bible chapters")+
   '</div></div>';
  h += codexStatsCard(); if(0) h += '<div class="card"><div class="eyebrow">Semester goals</div><div class="grid2" style="margin-top:8px">'+st2(counterSum("hub",START,"2099-01-01"),null,"HubSpot modules (finish by mid-Dec)")+st2(Math.min(8,sumDays("ss",START,SS_DEADLINE)),8,"S.S. sections by "+SS_LABEL())+'</div></div>';
- h += '<div class="card"><details><summary>How XP works</summary><p class="note">Checked blocks earn the XP shown beside them. Extras: chapter +20, page +1, S.S. or ITMD section +40, poem +25, finished artwork +50, extra call +20, HubSpot module +15, finished book +150. Deliverables you add yourself are sized by the app from their wording (or a time like \"45 min\"): Quick +10, Solid +25, Heavy +50. Clearing every block at your chosen gear adds +50. A day counts toward your streak at 25 XP, which is exactly the red-day floor (3 tasks, about 15 minutes). Weekly quests pay out when completed.</p></details></div>';
+ h += '<div class="card"><details><summary>How XP works</summary><p class="note">Checked blocks earn the XP shown beside them. Extras: chapter +20, page +1, S.S. or ITMD section +40, poem +25, finished artwork +50, extra call +20, tutor lesson +20, HubSpot module +15, finished book +150. Deliverables you add yourself are sized by the app from their wording (or a time like \"45 min\"): Quick +10, Solid +25, Heavy +50. Clearing every block at your chosen gear adds +50. A day counts toward your streak at 25 XP, which is exactly the red-day floor (3 tasks, about 15 minutes). Weekly quests pay out when completed.</p></details></div>';
  document.getElementById("p-stats").innerHTML = h;
 }
 const st2 = (n,g,label) => '<div class="stat"><b class="num">'+n+(g?'/'+g:'')+'</b><span>'+label+'</span></div>';
@@ -2290,7 +2295,7 @@ function bump(d,k,delta){
  const D = day(d); const before = levelOf(totalXP());
  D[k] = Math.max(0,(D[k]||0)+delta); touchDay(d);
  if(delta>0){ spiritAct("hop"); cheer(); fx.q = k; }
- if(delta>0) gain(XPV[{ch:"chapter",ss:"ss",poem:"poem",art:"art",call:"call",hub:"hub"}[k]]||0, {ch:"chapter banked",ss:"section done",poem:"poem written",art:"artwork finished",call:"call made",hub:"module done",shadow:"reward read"}[k]);
+ if(delta>0) gain(XPV[{ch:"chapter",ss:"ss",poem:"poem",art:"art",call:"call",hub:"hub",lesson:"lesson"}[k]]||0, {ch:"chapter banked",lesson:"lesson done",ss:"section done",poem:"poem written",art:"artwork finished",call:"call made",hub:"module done",shadow:"reward read"}[k]);
  render();
 }
 let holdT=null, held=false;
