@@ -1270,8 +1270,11 @@ function nextTale(){ const dues = taleDues(); for(let i=0;i<S.tales.length;i++) 
 // stories
 function stageOfStory(s){ return Math.min(4, (s.base||0) + logsOf("stage",s.id).length); }
 function secDone(s){ return (s.secBase||0) + logsOf("sec",s.id).length; }
-const storyName = (s,i) => s.t || ("Untitled Tale "+["I","II","III","IV","V","VI"][i]);
+const storyName = (s,i) => s.t || ("Untitled Tale "+(["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"][i]||(i+1)));
 function activeStory(){ return S.stories.find(s => stageOfStory(s) < 4); }
+// a new story joins the queue a week after the last one's revision deadline (never in the past)
+function nextStoryStart(){ const last = S.stories[S.stories.length-1]; let d = last && last.due ? add(last.due[3],7) : add(today(),7); if(d < today()) d = add(today(),7); return d; }
+const canDropStory = s => S.stories.length>1 && !s.base && !logsOf("stage",s.id).length && !logsOf("sec",s.id).length;
 
 // drawing path
 function drawState(){
@@ -2100,11 +2103,12 @@ function renderTales(){
  // writing
  h += '<div class="folio"><div class="rubric">Stories in the forge</div><p class="muted">Each story moves Seed → Outline → Bare draft → Revision → Done. Advancing a stage binds a folio.</p>';
  S.stories.forEach((s,i)=>{ const sg = stageOfStory(s), nm = storyName(s,i), cur = s===activeStory(), due = s.due[Math.min(sg,3)];
-  h += '<hr class="rule"><div class="row between wrapgap"><div><div class="h3">'+esc(nm)+(cur?' <span class="chip soon" style="vertical-align:3px">active</span>':'')+'</div><div class="muted">'+(sg<4?STAGES[sg]+' · due '+fmtW(due):'Bound '+fmt((logsOf("stage",s.id).slice(-1)[0]||{d:t}).d))+'</div></div><button class="btn ghost sm" data-rename="'+s.id+'">'+(s.t?"Rename":"Name it")+'</button></div>'+
+  h += '<hr class="rule"><div class="row between wrapgap"><div><div class="h3">'+esc(nm)+(cur?' <span class="chip soon" style="vertical-align:3px">active</span>':'')+'</div><div class="muted">'+(sg<4?STAGES[sg]+' · due '+fmtW(due):'Bound '+fmt((logsOf("stage",s.id).slice(-1)[0]||{d:t}).d))+'</div></div><div class="row"><button class="btn ghost sm" data-rename="'+s.id+'">'+(s.t?"Rename":"Name it")+'</button>'+(canDropStory(s)?'<button class="btn ghost sm" data-rmstory="'+s.id+'" aria-label="Remove '+esc(nm)+' from the forge">Remove</button>':'')+'</div></div>'+
    '<div class="pipeline">'+STAGES.map((g,k)=>'<div class="'+(k<sg?"done":k===sg?"cur":"")+'">'+g+'</div>').join("")+'</div>';
   if(s.sections && sg===2){ const n = secDone(s); h += '<div class="dots" aria-label="'+n+' of '+s.sections+' character sections">'+Array.from({length:s.sections},(_,k)=>'<i class="'+(k<n?"on":"")+'">'+(k+1)+'</i>').join("")+'</div><p class="muted">One character per section, about 700 words a sitting.</p>'; }
   if(sg<4) h += '<p class="small">'+esc(STAGE_HOW[sg])+'</p><div class="row wrapgap">'+(s.sections&&sg===2?'<button class="btn sm" data-sec="'+s.id+'"'+(secDone(s)>=s.sections?" disabled":"")+'>+1 section</button>':'<button class="btn sm" data-sess="'+s.id+'">+1 session</button>')+'<button class="btn ghost sm" data-stage="'+s.id+'">Finish '+STAGES[sg]+' →</button>'+(logsOf("stage",s.id).length?'<button class="btn ghost sm" data-unstage="'+s.id+'">Step back</button>':'')+'</div>';
  });
+ h += '<hr class="rule"><div class="rubric" style="color:var(--ink-2)">Add a story to the forge</div><p class="muted">It joins the queue after your last story, with deadlines spaced like the others: Seed on the start date, Outline a week later, Bare draft three weeks after that, Revision two weeks on.</p><div class="stack" style="margin-top:6px"><input class="inp" id="stT" placeholder="Working title (optional)"><div class="row"><label class="f" style="flex:1">Seed due<input class="inp" id="stD" type="date" value="'+nextStoryStart()+'"></label><label class="f" style="flex:1">Character sections<input class="inp" id="stS" type="number" inputmode="numeric" min="0" placeholder="optional"></label></div><button class="btn sm" id="stAdd" style="align-self:flex-start">⚒ Add to the forge</button></div>';
  h += '</div>';
  document.getElementById("p-tales").innerHTML = h;
 }
@@ -2217,6 +2221,10 @@ document.addEventListener("click", e => {
  const se = T.closest("[data-sess]"); if(se){ log("sec",{ref:se.dataset.sess}); return; }
  const sg = T.closest("[data-stage]"); if(sg){ const s = S.stories.find(x=>x.id===sg.dataset.stage), cur = stageOfStory(s); log("stage",{ref:s.id}); toast(storyName(s,S.stories.indexOf(s))+": "+STAGES[cur]+" complete","big"); return; }
  const us = T.closest("[data-unstage]"); if(us){ const l = logsOf("stage",us.dataset.unstage).slice(-1)[0]; if(l) unlog(l.id); return; }
+ if(T.closest("#stAdd")){ const ti = document.getElementById("stT").value.trim(), sd = document.getElementById("stD").value || nextStoryStart(), n = Math.max(0, parseInt(document.getElementById("stS").value,10)||0);
+  const s = {id:uid(), t:ti, base:0, due:[sd, add(sd,7), add(sd,28), add(sd,42)]}; if(n) s.sections = n;
+  S.stories.push(s); touch(); render(); toast((ti||storyName(s,S.stories.length-1))+" enters the forge","big"); celebrate(); return; }
+ const rms = T.closest("[data-rmstory]"); if(rms){ S.stories = S.stories.filter(x=>x.id!==rms.dataset.rmstory); touch(); render(); toast("Taken out of the forge"); return; }
  // novels
  const m = T.closest("[data-ms]"); if(m){ const l = logsOf("ms",m.dataset.ms)[0]; if(l) unlog(l.id); else log("ms",{ref:m.dataset.ms}); return; }
  const rp = T.closest("[data-rp]"); if(rp){ const l = logsOf("rp",rp.dataset.rp)[0]; if(l) unlog(l.id); else log("rp",{ref:rp.dataset.rp}); return; }
