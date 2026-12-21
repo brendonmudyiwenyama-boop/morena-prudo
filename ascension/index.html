@@ -1246,6 +1246,10 @@ const STAGES = ["Early","Middle","Late"];
 // Weekly schedule. kind: task (checkable) | fixed (anchor, not scored). keep: still shown on a red day.
 // only: "mr" = Men's Rea is today, "nomr" = it isn't. counter: auto-increments a monthly counter.
 const SCHED = (window.__PRIV && window.__PRIV.SCHED) || {};
+// Later schedules take over from their date (e.g. winter break), so past days keep scoring against the schedule they had.
+const SCHEDS = ((window.__PRIV && window.__PRIV.SCHEDS) || []).slice().sort((a,b)=>a.from<b.from?-1:1);
+function schedFor(d){ let s = SCHED; for(const x of SCHEDS) if(d >= x.from) s = x.sched; return s; }
+const FALL_END = "2026-12-20";   // last Sunday of the fall semester; school-reading quest stops after it
 // One-off changes for a single date: drop = task ids to hide that day; add = extra tasks; move = new times for a task.
 const OVERRIDES = (window.__PRIV && window.__PRIV.OVERRIDES) || {};
 function applyOverrides(d,list){ const o=OVERRIDES[d]; if(!o) return list; let out=list.filter(t=>!(o.drop||[]).includes(t.id)).map(t=>o.move&&o.move[t.id]?Object.assign({},t,{s:o.move[t.id][0],e:o.move[t.id][1]}):t); if(o.add) out=out.concat(o.add); return out.sort((a,b)=>tmin(a)-tmin(b)); }
@@ -1333,7 +1337,7 @@ function fill(task,d){
 const LESSONS_FREE_FROM = "2026-12-16";
 const LESSON_RX = /^(?:(?:hangeul|korean|mandarin|chinese|spanish)\s+with\s+[A-Z]\.?|lesson:.*|review mandarin before class)$/i;
 function visible(d){
- const D = day(d); let base = applyOverrides(d, SCHED[dow(d)]||[]).filter(t => !t.only || (t.only==="mr") === !!D.mr);
+ const D = day(d); let base = applyOverrides(d, schedFor(d)[dow(d)]||[]).filter(t => !t.only || (t.only==="mr") === !!D.mr);
  let list;
  if(d >= LESSONS_FREE_FROM) base = base.filter(t => !LESSON_RX.test(t.t));
  if(D.gear==="red") list = base.filter(t => t.kind==="fixed" || t.keep).concat(FLOOR);
@@ -1360,7 +1364,7 @@ function counterSum(key, from, to){
   for(const id in (D.checks||{})){ const t = findTask(d,id); if(t && t.counter===key) n++; }
  } return n;
 }
-function findTask(d,id){ return (SCHED[dow(d)]||[]).concat(FLOOR,STRETCH,(OVERRIDES[d]&&OVERRIDES[d].add)||[]).find(t=>t.id===id); }
+function findTask(d,id){ return (schedFor(d)[dow(d)]||[]).concat(FLOOR,STRETCH,(OVERRIDES[d]&&OVERRIDES[d].add)||[]).find(t=>t.id===id); }
 function sumDays(key, from, to){ let n=0; for(const d in days){ if(d>=from && d<=to) n += days[d][key]||0; } return n; }
 
 function quests(ws){
@@ -1369,7 +1373,8 @@ function quests(ws){
   {t:"Write 10 BINAUI chapters", n:sumDays("ch",ws,we), goal:10, xp:100},
   {t:"Read "+(ws<="2026-11-25"?150:80)+" pages", n:sumDays("pg",ws,we), goal:(ws<="2026-11-25"?150:80), xp:60},
   {t:"Call family", n:counterSum("call",ws,we), goal:1, xp:30},
-  {t:"Do all 3 school readings", n:counterSum("school",ws,we), goal:3, xp:40},
+  ws < FALL_END ? {t:"Do all 3 school readings", n:counterSum("school",ws,we), goal:3, xp:40}
+               : {t:"3 HubSpot or career sessions", n:counterSum("hub",ws,we), goal:3, xp:40},
   {t:"6 language sessions", n:counterSum("lang",ws,we), goal:6, xp:40},
   {t:"Read 6 Bible chapters", n:counterSum("bible",ws,we), goal:6, xp:30}
  ];
@@ -1949,7 +1954,7 @@ function greetLines(){
  const pool=[tod+" Let's feed the dragon.","Back for more XP?","Floor beats zero. Let's go.","One block at a time, cultivator.","The dragon's been waiting. Impatiently.","Main character energy. Go.","Quest log's open. Pick one.",
   "Skullius would've started already.","Ten chapters a week. We move.","The Breaking Chasm can wait. BINAUI can't.","Tick one box. Feel the power.","Hydrate, then cultivate.","You vs. the version of you that scrolled Reels.","Another day, another realm.",
   "The egg believes in you. Probably.","Small XP is still XP.","Let's make future-you jealous.","No cap, the buffer needs feeding.","Today's quest: be slightly legendary.","Read a page. Write a line. Win.",
-  dn==="Sunday"?"Sunday check-in day. Reconcile that buffer.":dn==="Tuesday"?"Survival Tuesday. Classes, then glory.":dn==="Friday"?"Friday batch day. Three chapters. Let's cook.":dn==="Thursday"?"Lead novel day. S.S. or ITMD, we write.":dn==="Saturday"?"Library run. Two chapters, then freedom.":"Train draft first. Coffee optional.",
+  dn==="Sunday"?"Sunday check-in day. Reconcile that buffer.":dn==="Tuesday"?(today()<FALL_END?"Survival Tuesday. Classes, then glory.":"Tuesday. Work, then the words."):dn==="Friday"?"Friday batch day. Three chapters. Let's cook.":dn==="Thursday"?"Lead novel day. S.S. or ITMD, we write.":dn==="Saturday"?"Library run. Two chapters, then freedom.":"Train draft first. Coffee optional.",
   h>=22?"Late-night grind? Respect. Then sleep.":"Plenty of day left. Use it.",
   "Mandarin tones don't drill themselves.","Annyeong! Hangeul hours later.","加油! Let's go.","Stellars shine. So do you. Kinda.","Main quest: today. Side quest: snacks."];
  if(pauseOf(today())) { return pauseOf(today())[4]; }
@@ -2123,7 +2128,7 @@ function renderToday(){
  const ch = checkable(d), done = ch.filter(x=>D.checks[x.id]).length;
  const st = streak();
  let nowId=null; if(isToday){ const live = list.filter(x=>/^\d/.test(x.s)); for(const x of live){ let s=mins(x.s), e=x.e&&/^\d/.test(x.e)?mins(x.e):s+30; if(e<=s) e+=1440; if(nowM>=s && nowM<e && (x.kind==="fixed"?!nowId:true)){ nowId=x.id; if(x.kind!=="fixed") break; } } }
- const showMR = dow(d)===2 || dow(d)===5;
+ const showMR = (schedFor(d)[dow(d)]||[]).some(t => t.only==="mr");
  let h = "";
  if(isLocked()) h += '<div class="alert"><b>'+esc(lockMsg())+'.</b> '+(pauseOf(today())?'Your streak is frozen and nothing counts as missed today. '+esc(pauseOf(today())[3]):'Look around and plan, but nothing can be checked or logged until then. Your first gear check is Sunday at 10:30.')+'</div>';
  if(isToday && st.warn) h += '<div class="alert bad"><b>Streak reset.</b> Yesterday wasn\'t logged, so the counter starts over. Today\'s floor (about 15 minutes) starts a new one.</div>';
