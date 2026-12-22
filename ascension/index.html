@@ -2148,6 +2148,7 @@ function renderToday(){
    '<div class="tm">'+fmtT(x.s)+'</div>'+iconSvg(x)+'<div class="tt"><b>'+esc(x.t)+(x.id===nowId?'<span class="nowtag">Now</span>':"")+(isCodex(x)?'<span class="cxtag">Codex</span>':"")+'</b>'+((x.d||x.p)?'<span>'+esc([x.d,x.p].filter(Boolean).join(" · "))+'</span>':"")+'</div>'+
    (fixed?'<div></div>':'<div class="right">'+dialBtn(x,dn,isToday)+'<span class="xp">+'+x.xp+'</span>'+(jd?'<span class="xpfloat">+'+x.xp+' XP</span>'+burstHTML(10):'')+'</div>')+'</div>';
  }).join("")+'</div>';
+ if(isToday) h += remCard();
  h += dlvCard(d, isToday);
  h += '<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">Quick log</div><div class="quick">'+
   qb("ch","+1 chapter",D.ch,"BINAUI written",true)+
@@ -2157,6 +2158,21 @@ function renderToday(){
  h += '<div class="sync" id="sync"></div>' + (window.ARJUUN_CFG ? '' : '<button class="mv-btn" id="mvBtn">Move my data to the app</button>');
  const P = document.getElementById("p-today"); P.innerHTML = h; syncEl = document.getElementById("sync"); setSync(db ? "Synced to your account" : "Saving on this device");
 }
+// ---------- one-off reminders (kv "nudge/reminders"): pinned on Today and pushed by the nudge function ----------
+let REM = [], remLoaded = false;
+async function remLoad(){ const c = window.__azClient; if(!c) return; try{ const r = await c.from("kv").select("v").eq("k","nudge/reminders").maybeSingle(); REM = Array.isArray(r.data && r.data.v) ? r.data.v : []; remLoaded = true; render(); }catch(e){} }
+function remActive(){ const t = today(); return REM.filter(r => r && !r.done && (!r.from || t >= r.from) && (!r.until || t <= r.until)); }
+function remCard(){
+ if(!remLoaded){ setTimeout(remLoad, 800); return ""; }
+ return remActive().map(r => '<div class="card" style="display:flex;flex-direction:column;gap:8px;border:1px solid var(--warn)"><div class="row between"><div class="eyebrow">Reminder</div><span class="note">'+esc((r.times||[]).join(" · "))+'</span></div><div class="h">'+esc(r.title||"Reminder")+'</div>'+(r.body?'<div class="note">'+esc(r.body)+'</div>':'')+
+  ((r.items||[]).length?'<ul style="margin:0;padding-left:18px;line-height:1.5">'+r.items.map(i=>'<li>'+esc(i)+'</li>').join("")+'</ul>':'')+
+  (r.link?'<a class="btn ghost sm" style="align-self:flex-start" href="'+esc(r.link)+'" target="_blank" rel="noopener">Open full checklist</a>':'')+
+  '<button class="btn sm" data-remdone="'+esc(r.id)+'" style="align-self:flex-start">Done, stop reminding me</button></div>').join("");
+}
+document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-remdone]"); if(!b) return; const id = b.getAttribute("data-remdone");
+ REM = REM.map(r => r.id===id ? Object.assign({}, r, {done:true}) : r); render();
+ try{ const c = window.__azClient; const r = await c.from("kv").upsert({k:"nudge/reminders", v:REM, updated_at:new Date().toISOString()}); if(r.error) throw r.error; toast("Reminder cleared"); }catch(err){ toast("Couldn't save. Try again when online."); } });
+
 // ---------- custom deliverables: one-off things to handle today, each worth fixed XP ----------
 const DLV_SIZES = [["s","Quick",10],["m","Solid",25],["l","Heavy",50]];
 // The app sizes each deliverable from its wording, so the XP is never self-assigned.

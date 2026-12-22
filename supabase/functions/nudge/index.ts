@@ -143,10 +143,10 @@ async function claim(uid: string, day: string, slot: string) {
   return !error && !!data && data.length > 0;
 }
 async function state(uid: string) {
-  const { data, error } = await db.from("kv").select("k,v").eq(OWNER, uid).in("k", ["nudge/settings", "al/pulse", "cx/pulse"]);
+  const { data, error } = await db.from("kv").select("k,v").eq(OWNER, uid).in("k", ["nudge/settings", "al/pulse", "cx/pulse", "nudge/reminders"]);
   if (error) throw new Error("Reading kv failed (is KV_OWNER_COLUMN right?): " + error.message);
   const m: Any = Object.fromEntries((data || []).map((r: Any) => [r.k, r.v]));
-  return { st: merge(DEF, m["nudge/settings"]), al: (m["al/pulse"] || null) as Any | null, cx: (m["cx/pulse"] || null) as Any | null };
+  return { st: merge(DEF, m["nudge/settings"]), al: (m["al/pulse"] || null) as Any | null, cx: (m["cx/pulse"] || null) as Any | null, rem: (Array.isArray(m["nudge/reminders"]) ? m["nudge/reminders"] : []) as Any[] };
 }
 async function emailOf(uid: string) { const { data } = await db.auth.admin.getUserById(uid); return data?.user?.email || ""; }
 
@@ -246,6 +246,16 @@ async function runUser(uid: string, now: Date) {
   const { st, al, cx } = ctx;
   const L = local(st.tz, now), T = st.times, tone = st.tone, out: Any[] = [];
   const due = (t: string) => L.min >= hm(t) && L.min < hm(t) + WINDOW;
+  // One-off reminders you set yourself ("nudge/reminders"): each fires at its times every day from `from`
+  // to `until` until it is marked done. They ignore pauses and the nudges-off switch on purpose.
+  for (const r of ctx.rem || []) {
+    if (!r || r.done || !r.id || (r.from && L.date < r.from) || (r.until && L.date > r.until)) continue;
+    for (const t of r.times || []) {
+      if (due(t) && await claim(uid, L.date, `rem:${r.id}:${t}`)) {
+        out.push({ slot: "rem:" + r.id, sent: await push(uid, "al", { title: r.title || "Reminder", tag: "rem-" + r.id, body: r.body || "" }) });
+      }
+    }
+  }
   if (pausedOn(al, L.date)) return out;
 
   // Stakes run even when nudges are paused
