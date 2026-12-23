@@ -64,5 +64,5 @@ main .btn:not(.ghost):not(.sg-bind):not(.mead-drink):not(.pillbtn),#sheet .btn:n
 main .btn.ghost:not(.pillbtn){border:1px solid color-mix(in srgb,var(--ink) 38%,transparent);border-radius:5px;background:color-mix(in srgb,var(--page) 45%,transparent);min-height:40px}
 main .chip{font:600 12px var(--f-body);letter-spacing:0;text-transform:none;border-radius:4px;border-color:color-mix(in srgb,currentColor 45%,transparent)}
 main .chip::first-letter{text-transform:uppercase}
-.as-brimg{width:106.24%!important;max-width:none;margin-left:-6.24%}
+
 @media (prefers-reduced-motion:no-preference){.inkb:active .orb{transform:scale(.94)}}

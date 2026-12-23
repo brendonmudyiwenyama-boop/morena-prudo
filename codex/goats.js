@@ -225,7 +225,7 @@ function ensure(p){
  style();
  if(!p.querySelector(".gt")){
   const base = p.querySelector(":scope>img");
-  if(base){ const b = document.createElement("img"); b.className = "gt-branch"; b.src = "art/bough.webp"; b.alt = ""; b.draggable = false; b.setAttribute("style", base.getAttribute("style")||""); base.after(b); }
+  if(base){ const b = document.createElement("img"); b.className = "gt-branch"; b.src = "goats/branch.webp"; b.alt = ""; b.draggable = false; b.setAttribute("style", base.getAttribute("style")||""); base.after(b); }
   const big = p.id === "pCx" || p.id === "pHero";
   p.insertAdjacentHTML("beforeend", goatHTML("tg") + goatHTML("tn") + (big ? '<div class="gsay tg"></div><div class="gsay tn"></div>' : ''));
  }

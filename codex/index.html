@@ -14,13 +14,13 @@
 <script src="nudge.js?v=202611301300"></script>
 <link rel="stylesheet" href="ascent.css?v=202612011415">
 <script src="realmlight.js?v=202612011400"></script>
-<link rel="stylesheet" href="saga.css?v=202612234">
-<link rel="stylesheet" href="oath.css?v=202612234">
-<script src="oath.js?v=202612234"></script>
-<link rel="stylesheet" href="craft.css?v=202612234">
-<script src="craft.js?v=202612234"></script>
-<script src="saga.js?v=202612234"></script>
-<script src="ascent.js?v=202612234"></script>
+<link rel="stylesheet" href="saga.css?v=202612235">
+<link rel="stylesheet" href="oath.css?v=202612235">
+<script src="oath.js?v=202612235"></script>
+<link rel="stylesheet" href="craft.css?v=202612235">
+<script src="craft.js?v=202612235"></script>
+<script src="saga.js?v=202612235"></script>
+<script src="ascent.js?v=202612235"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1373,7 +1373,7 @@ function dueItems(){
 }
 
 // ================= art =================
-const RAV = { base:"left:-5.538%;top:25.830%;width:94.308%;height:74.170%", h_body:"left:0.000%;top:11.080%;width:46.360%;height:78.540%", m_body:"left:47.310%;top:15.450%;width:47.310%;height:74.530%", h_wing:"left:8.150%;top:28.540%;width:31.570%;height:60.730%", m_wing:"left:58.230%;top:30.310%;width:35.440%;height:58.490%", h_head:"left:27.850%;top:11.080%;width:18.430%;height:12.260%", m_head:"left:47.630%;top:15.450%;width:18.990%;height:11.790%" };
+const RAV = { base:"left:0.000%;top:25.830%;width:88.770%;height:74.170%", h_body:"left:0.000%;top:11.080%;width:46.360%;height:78.540%", m_body:"left:47.310%;top:15.450%;width:47.310%;height:74.530%", h_wing:"left:8.150%;top:28.540%;width:31.570%;height:60.730%", m_wing:"left:58.230%;top:30.310%;width:35.440%;height:58.490%", h_head:"left:27.850%;top:11.080%;width:18.430%;height:12.260%", m_head:"left:47.630%;top:15.450%;width:18.990%;height:11.790%" };
 const RIG = {
  h:{head:"--px:35.6%;--py:104.3%", wing:"--px:87%;--py:4%", jaw:"left:55.36%;top:43.27%;width:43.35%;height:26.92%;--jx:2%;--jy:60.7%", eye:"left:44.6%;top:33.7%;width:6.44%", feet:"30% 76%"},
  m:{head:"--px:58.5%;--py:106%", wing:"--px:9.8%;--py:4.1%", jaw:"left:0.42%;top:50%;width:43.75%;height:26%;--jx:94.3%;--jy:53.8%", eye:"left:52.6%;top:37%;width:6.25%", feet:"66% 78%"}
@@ -1390,7 +1390,7 @@ function raven(k){
    '<span class="eye" style="'+r.eye+'"><b class="halo"></b><b class="glow"></b><b class="iris"></b><b class="flare"></b><b class="glint"></b><b class="lid"></b></span></div></div>'+
   '<span class="caw">'+(k==="h"?"Kraa!":"Krrok.")+'</span><i class="motes"><b></b><b></b><b></b><b></b><b></b><b></b></i></div>';
 }
-function perchHTML(id){ return '<div class="perch" id="'+id+'" aria-hidden="true"><img src="art/bough.webp" alt="" draggable="false" style="position:absolute;'+RAV.base+'">'+raven("h")+raven("m")+
+function perchHTML(id){ return '<div class="perch" id="'+id+'" aria-hidden="true"><img src="art/rv3/base.webp" alt="" draggable="false" style="position:absolute;'+RAV.base+'">'+raven("h")+raven("m")+
  (id==="pHero"?'<div class="say h" data-say="h"></div><div class="say m" data-say="m"></div>':'')+'</div>'; }
 function ravenPath(){ return ""; }
 let shownStage = null;
@@ -2425,7 +2425,7 @@ function whenLoaded(srcs, maxMs){
  try{ if(localStorage.getItem("codex-sp")===line) line = SPLASH[(SPLASH.indexOf(line)+1)%SPLASH.length]; localStorage.setItem("codex-sp",line); }catch(e){}
  p.textContent = line;
  const sp = document.getElementById("splash");
- whenLoaded(["art/gate_frame.webp","art/gate_left.webp","art/gate_right.webp","art/gate_edge_l.webp","art/gate_edge_r.webp","art/parch2.webp","art/bough.webp","art/rv3/h_body.webp","art/rv3/m_body.webp","art/rv3/h_head.webp","art/rv3/m_head.webp","art/rv3/h_wing.webp","art/rv3/m_wing.webp","art/moon.webp"], 3500).then(()=>{
+ whenLoaded(["art/gate_frame.webp","art/gate_left.webp","art/gate_right.webp","art/gate_edge_l.webp","art/gate_edge_r.webp","art/parch2.webp","art/rv3/base.webp","art/rv3/h_body.webp","art/rv3/m_body.webp","art/rv3/h_head.webp","art/rv3/m_head.webp","art/rv3/h_wing.webp","art/rv3/m_wing.webp","art/moon.webp"], 3500).then(()=>{
   if(gateStage) return; gateStage = 1;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    sp.classList.add("ready");
