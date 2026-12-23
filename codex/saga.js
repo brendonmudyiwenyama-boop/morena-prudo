@@ -13,7 +13,10 @@ const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
 const plural = (n,w) => n+" "+w+(n===1?"":"s");
 
 const CRAFTS = [["verse","Verse","#a5402a","#e08a63"],["tales","Tales","#74405f","#c48aa8"],["novels","Novels","#34528c","#85a5da"],["studio","Brush","#3d7355","#8fc29c"],["guild","Guild","#a87420","#efc765"]];
-const LEAF_ART = {niflheim:[.5,.42], helheim:[.36,.62], svartalfheim:[.48,.5]};   // focal point: painting starts here
+const LEAF_ART = {   // focal point where the painting starts, then the plate's credit. All public-domain book plates and paintings
+ niflheim:[.46,.3,"Theodor Kittelsen, Nøkken, 1904"], helheim:[.7,.25,"Emil Doepler, Loki's Brood, 1905"], svartalfheim:[.53,.6,"Elmer Boyd Smith, The Third Gift, 1902 (tinted)"],
+ midgard:[.45,.55,"Emil Doepler, After Ragnarök, 1905"], jotunheim:[.61,.47,"Theodor Kittelsen, Forest Troll, 1906"], vanaheim:[.45,.3,"Emil Doepler, Freyja, 1905"],
+ muspelheim:[.45,.2,"Emil Doepler, Ragnarök, 1905"], alfheim:[.4,.65,"August Malmström, Dancing Fairies, 1866"], asgard:[.3,.5,"Emil Doepler, Walhall, 1905"], hlidskjalf:[.45,.4,"Emil Doepler, Wodan and Frea at Heaven's Window, 1905"]};
 const ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X"];
 
 // ================= the 24 runes: each a feat with a visible count =================
@@ -180,7 +183,7 @@ function leafHTML(s, opt){
  return '<div class="sg-leaf" data-realm="'+s.R.k+'" data-i="'+s.i+'"><canvas class="sg-plait" aria-hidden="true"></canvas><div class="sg-in">'+
   '<div class="sg-head"><span>Leaf '+ROMAN[s.i]+'</span><b>'+esc(s.R.n)+'</b><span>'+Math.floor(s.f*100)+'%</span></div>'+
   '<div class="sg-pic" role="img" aria-label="'+esc(s.R.n)+', '+Math.floor(s.f*100)+' percent painted">'+(art?'<img class="sg-ink" src="art/leaf/'+s.R.k+'_ink.webp" alt="">':'<div class="sg-blank">This leaf has no drawing yet</div>')+'<canvas class="sg-paint" width="'+MW*2+'" height="'+MH*2+'"></canvas></div>'+
-  '<p class="sg-text"><span class="sg-cap" aria-hidden="true">'+first+'</span>'+text+'</p></div></div>';
+  '<p class="sg-text"><span class="sg-cap" aria-hidden="true">'+first+'</span>'+text+'</p>'+(art?'<div class="sg-cred">'+esc(art[2])+'</div>':'')+'</div></div>';
 }
 function strandsNow(s){ return s.strands; }
 async function mountLeaf(el, s, f, fr){

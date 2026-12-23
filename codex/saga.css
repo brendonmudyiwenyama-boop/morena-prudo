@@ -82,3 +82,10 @@ main #asScene .as-name b{color:#f1e4c6}
 main .sg-leaf .sg-head b{color:var(--v-ink)}
 /* six tabs fit a phone, so the Ascent is never off the edge */
 @media (max-width:460px){.mast .ribbons{gap:3px}.mast .ribbons button{flex:1 1 0;min-width:0;padding-inline:2px;font-size:11px;letter-spacing:.02em}}
+.sg-cred{clear:both;font-size:12.5px;line-height:1.2;color:#7b5c34;text-align:center;margin-top:8px}
+.sg-text::after{content:"";display:block;clear:both}
+/* Fenrir stands on the ravens' branch, on the page itself: no painted backdrop behind him */
+.as-scene:not(.as-rag){background:var(--page) var(--parch) center/600px;border:1px solid var(--edge);box-shadow:inset 0 0 40px rgba(120,74,22,.25)}
+.as-scene:not(.as-rag) .as-fog,.as-scene:not(.as-rag) .as-bg{display:none}
+main #asScene:not(.as-rag) .as-name,main #asScene:not(.as-rag) .as-name b{color:var(--ink);text-shadow:none}
+@media (prefers-color-scheme:dark){.as-scene:not(.as-rag){background-image:linear-gradient(color-mix(in srgb,var(--page) 88%,transparent),color-mix(in srgb,var(--page) 88%,transparent)),var(--parch)}}

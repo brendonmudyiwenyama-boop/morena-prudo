@@ -9,10 +9,10 @@ const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":
 
 // ---------------- the ten realms ----------------
 const REALMS = [
- {k:"niflheim", n:"Niflheim", d:"the mist and the first frost", at:0, art:"niflheim"},
- {k:"helheim", n:"Helheim", d:"Hel's hall, the river Gjöll and its gold-roofed bridge", at:700, art:"helheim",
+ {k:"niflheim", n:"Niflheim", d:"the mist and the first frost", at:0},
+ {k:"helheim", n:"Helheim", d:"Hel's hall, the river Gjöll and its gold-roofed bridge", at:700,
   trial:{t:"Earn a moonstone", ok:a => a.moonstones() >= 1}},
- {k:"svartalfheim", n:"Svartalfheim", d:"the dwarves' forge under the mountain", at:1800, art:"svartalfheim",
+ {k:"svartalfheim", n:"Svartalfheim", d:"the dwarves' forge under the mountain", at:1800,
   trial:{t:"Forge 3 runes and finish a drawing", ok:a => runesForged() >= 3 && a.logsOf("drawDone").length >= 1}},
  {k:"midgard", n:"Midgard", d:"the world of people, under the bridge's foot", at:3500,
   trial:{t:"Take a story from Seed to Done", ok:a => a.S().stories.some(s => a.stageOfStory(s) >= 4)}},
@@ -29,8 +29,6 @@ const REALMS = [
  {k:"hlidskjalf", n:"Hliðskjálf", d:"Odin's high seat, where all nine realms are seen", at:23000,
   trial:{t:"Forge all 24 runes", ok:() => runesForged() >= 24}}
 ];
-const ART = {niflheim:"art/realms/niflheim.webp", helheim:"art/realms/helheim.webp", svartalfheim:"art/realms/svartalfheim.webp"};
-const FALLBACK = "art/sky.webp";
 function runesForged(){ return window.Saga ? window.Saga.runeCount() : 0; }   // the Rune Forge lives in saga.js
 
 // ---------------- the season: Fenrir and Gleipnir ----------------
@@ -145,7 +143,7 @@ function nextGate(o){
 function ensure(){ const a = A(), S = a.S(); if(!S.ascent){ S.ascent = {crossed:[], pledges:{}}; } if(!S.ascent.pledges) S.ascent.pledges = {}; if(!S.ascent.crossed) S.ascent.crossed = []; return S.ascent; }
 
 // ---------------- scene ----------------
-function artOf(R){ return (R.art && ART[R.art]) || FALLBACK; }
+function artOf(R){ return "art/leaf/"+R.k+".webp"; }
 const lit = {};
 function sceneHTML(R, sea){
  const f = sea ? FORMS[sea.form] : FORMS[0], fa = formArt(f.k);
@@ -181,7 +179,7 @@ function sceneMove(root){
  sc.addEventListener("pointerleave", () => mv(0,0));
  const wolf = sc.querySelector(".as-wolf"); if(!wolf) return; let fr = 0;
  wolf.addEventListener("click", () => { const fa = formArt(wolf.className.match(/as-(\w+)/)[1]); fr = (fr+1) % fa.src.length; const img = wolf.querySelector("img");
-  img.setAttribute("data-lk", fa.k+fr); img.src = fa.src[fr]; relightImg(img, sc.dataset.realm);
+  img.setAttribute("data-lk", fa.k+fr); img.src = fa.src[fr];
   wolf.classList.remove("bump"); void wolf.offsetWidth; wolf.classList.add("bump"); });
 }
 
@@ -203,7 +201,7 @@ function render(el){
    .map(p => '<span>'+esc(p[0])+'</span><b>'+fmtN(p[1])+'</b>').join("")+'</div></details></div>';
  h += '<div class="folio"><details><summary>How the Ascent works</summary><p class="muted">Every deed you ink does three things at once: it paints a patch of the open leaf, it grows that craft\'s strand in the border, and it writes one line of your saga. When the leaf is fully painted and its trial is met, you bind it and turn the page to the next of Yggdrasil\'s ten realms. The 24 runes are struck by feats across all five crafts. Each 13-week season, Fenrir grows; bind him by forging Gleipnir\'s six strands, one for each weekly seal.</p></details></div>';
  el.innerHTML = h;
- relight(el); sceneMove(el); window.Saga.mountPage(el);
+ sceneMove(el); window.Saga.mountPage(el);
  const cb = el.querySelector("#asCross"); if(cb) cb.addEventListener("click", () => cross(g));
  const pb = el.querySelector("#asPledgeSave"); if(pb) pb.addEventListener("click", () => {
   const v = (el.querySelector("#asPledge").value || "").trim().slice(0, 140), id = pb.dataset.id;
