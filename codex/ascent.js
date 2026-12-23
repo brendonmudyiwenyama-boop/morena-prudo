@@ -130,7 +130,7 @@ function ordstirr(){
  S.logs.forEach(l => { const ws = a.weekStart(l.d), w = byWeek[ws] || (byWeek[ws] = {ink:0, disc:{}}); w.ink += a.inkOf(l); const d = a.KDISC[l.k]; if(d) w.disc[d] = 1; });
  let ink = 0, weave = 0;
  Object.values(byWeek).forEach(w => { const woven = W_DISC.every(d => w.disc[d]); ink += w.ink; if(woven) weave += Math.round(w.ink*.25); });
- const parts = {ink, weave, folios:a.folios().length*25, moons:a.moonstones()*150, mead:a.meadDrunk()*500, seasons:bonusFromSeasons()};
+ const parts = {ink, weave, folios:a.folios().length*25, moons:a.moonstones()*150, mead:a.meadDrunk()*500, seasons:bonusFromSeasons()}; if(window.Oath) Object.assign(parts, window.Oath.bonus());
  return {total:Object.values(parts).reduce((x,y) => x+y, 0), parts};
 }
 function crossed(){ const S = A().S(); return (S.ascent && S.ascent.crossed) || []; }
@@ -138,7 +138,8 @@ function realmIx(){ return crossed().length; }
 function nextGate(o){
  const i = realmIx(), R = REALMS[i+1]; if(!R) return null;
  const a = A(), score = (o || ordstirr()).total, trialOk = !R.trial || R.trial.ok(a);
- return {i:i+1, R, score, enough:score >= R.at, trialOk, open:score >= R.at && trialOk};
+ const torn = window.Oath ? window.Oath.bites() : 0;
+ return {i:i+1, R, score, enough:score >= R.at, trialOk, torn, open:score >= R.at && trialOk && !torn};
 }
 function ensure(){ const a = A(), S = a.S(); if(!S.ascent){ S.ascent = {crossed:[], pledges:{}}; } if(!S.ascent.pledges) S.ascent.pledges = {}; if(!S.ascent.crossed) S.ascent.crossed = []; return S.ascent; }
 
@@ -191,15 +192,15 @@ function render(el){
  let h = window.Saga.pageHTML();   // the living leaf, its gate and the runes
  // last season's ending stays on show for the first two weeks of the next
  const prev = lastSeason(); if(prev) h += endingHTML(prev);
- h += sceneHTML(R, sea);
+ h += window.Oath.wolfHTML() + sceneHTML(R, sea);
  // the season
  if(sea) h += seasonHTML(sea);
  else h += '<div class="folio"><div class="eyebrow">Fenrir and Gleipnir</div><div class="h3">Season 1 begins Sunday, December 6</div><p class="muted">Thirteen weeks to bind the wolf. Each of your six weekly seals becomes one strand of Gleipnir; forge a strand by meeting its seal in 9 of the 13 weeks.</p>'+pledgeHTML({se:seasonOf(A().add(SEASON0,0)), pledge:(ensure().pledges.s1||""), wk:0})+'</div>';
  h += window.Saga.bookHTML();
  h += '<div class="folio"><details class="as-parts"><summary>Where your renown comes from</summary><div class="as-grid">'+
-  [["Ink",o.parts.ink],["The Weave (all five crafts in a week, +25%)",o.parts.weave],["Folios bound, 25 each",o.parts.folios],["Moonstones, 150 each",o.parts.moons],["Mead drunk, 500 each",o.parts.mead],["Seasons won",o.parts.seasons]]
+  [["Ink",o.parts.ink],["The Weave (all five crafts in a week, +25%)",o.parts.weave],["Folios bound, 25 each",o.parts.folios],["Moonstones, 150 each",o.parts.moons],["Mead drunk, 500 each",o.parts.mead],["Seasons won",o.parts.seasons],["Oaths kept",o.parts.oaths],["Errands run for both ravens",o.parts.home],["The goats risen, double ink",o.parts.goats],["Runes cast on a deed",o.parts.twice]]
    .map(p => '<span>'+esc(p[0])+'</span><b>'+fmtN(p[1])+'</b>').join("")+'</div></details></div>';
- h += '<div class="folio"><details><summary>How the Ascent works</summary><p class="muted">Every deed you ink does three things at once: it paints a patch of the open leaf, it grows that craft\'s strand in the border, and it writes one line of your saga. When the leaf is fully painted and its trial is met, you bind it and turn the page to the next of Yggdrasil\'s ten realms. The 24 runes are struck by feats across all five crafts. Each 13-week season, Fenrir grows; bind him by forging Gleipnir\'s six strands, one for each weekly seal.</p></details></div>';
+ h += '<div class="folio"><details><summary>How the Ascent works</summary><p class="muted"><b>Oaths</b> are your real goals. Everything else decides whether you keep them.</p><p class="muted"><b>Huginn and Muninn</b> bring two errands a day: one for your nearest oath, one for the craft you have neglected.</p><p class="muted"><b>Every deed</b> paints the open leaf, grows its craft\'s strand in the border and writes a line of your saga.</p><p class="muted"><b>The moon</b> judges each week. Six seals make the leaf whole, five mend one bite, three or four cost one, fewer cost two. An eclipse week is rest and costs nothing.</p><p class="muted"><b>Fenrir</b> eats the leaf when you fall short or break an oath. A torn leaf can\'t be bound.</p><p class="muted"><b>The goats</b> rise again: after four silent days, your first deed counts double.</p><p class="muted"><b>Runes</b> are struck by feats and each can be cast once. Freyr\'s double a deed, Hagal\'s ward off the wolf, Týr\'s mend the leaf.</p><p class="muted"><b>The mead</b> lets you hold one more oath each time you drink it.</p><p class="muted"><b>The ten realms</b> are the ten leaves of the book. Bind them all and the saga is finished.</p></details></div>';
  el.innerHTML = h;
  sceneMove(el); window.Saga.mountPage(el);
  const cb = el.querySelector("#asCross"); if(cb) cb.addEventListener("click", () => cross(g));
@@ -213,11 +214,11 @@ function seasonHTML(s){
  let h = '<div class="folio as-season"><div class="row between"><div><div class="eyebrow">Season '+s.se.num+' · '+a.fmt(s.se.start)+' – '+a.fmt(s.se.end)+'</div><div class="h3">'+esc(head)+'</div></div>'+
   '<div class="as-form"><img src="'+fa.src[0]+'" alt=""><span>'+esc(f.n)+'<br>'+f.size+'% of the perch</span></div></div>';
  if(s.outcome === "ragnarok") h += '<p class="as-warn">The wolf is loose. Until '+a.fmt(s.rag.end)+', every seal needs double. Meet them all and Víðarr pins him.</p>';
- h += '<div class="as-strands">'+s.strands.map(x => '<div class="as-str'+(x.forged?" forged":"")+'"><b>'+esc(x.n)+'</b><span>'+({verse:"Verse",tale:"Tale",quill:"Quill",saga:"Saga",brush:"Brush",guild:"Guild"})[x.k]+' seal · '+x.met+' of '+x.need+' weeks</span><i style="--f:'+Math.min(1, x.met/x.need).toFixed(3)+'"></i></div>').join("")+'</div>';
+ h += '<p class="muted">Thirteen weeks to bind him. '+s.forged+' of 6 strands of Gleipnir forged.</p><details class="as-more"><summary>The six strands, the two chains and Týr\'s pledge</summary><div class="as-strands">'+s.strands.map(x => '<div class="as-str'+(x.forged?" forged":"")+'"><b>'+esc(x.n)+'</b><span>'+({verse:"Verse",tale:"Tale",quill:"Quill",saga:"Saga",brush:"Brush",guild:"Guild"})[x.k]+' seal · '+x.met+' of '+x.need+' weeks</span><i style="--f:'+Math.min(1, x.met/x.need).toFixed(3)+'"></i></div>').join("")+'</div>';
  h += '<div class="as-checks">'+s.checks.map(c => '<div class="as-ck '+(c.held===null?"":c.held?"held":"snapped")+'"><b>'+esc(c.n)+'</b><span>'+(c.held===null ? "tested "+a.fmt(c.end)+" · "+c.onPace+" of 6 strands on pace (4 hold it)" : c.held ? "held · he stays his size" : "snapped · he grew early")+'</span></div>').join("")+
   '<div class="as-ck"><b>Hati</b><span>'+(s.hati >= 6 ? "far behind the moon" : s.hati === 0 ? "has caught the moon" : s.hati+(s.hati===1?" length":" lengths")+" behind the moon")+'</span></div></div>';
  h += '<div class="as-chase" aria-hidden="true"><i class="as-moon"></i><img class="as-hati" src="'+BIG.hati+'" alt="" style="--d:'+(s.hati/6).toFixed(3)+'"></div>';
- h += pledgeHTML(s) + '</div>';
+ h += pledgeHTML(s) + '</details></div>';
  return h;
 }
 function pledgeHTML(s){

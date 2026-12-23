@@ -105,7 +105,8 @@ function line(l){                // one deed, as the saga tells it
   rp:() => "Shade went digging for old truths, and came back with one.",
   ms:() => "Shade raised a milestone on the long road.",
   hub:() => pick("Shade learned the merchants' craft, one module more.", "The guild taught, and Shade took notes."),
-  cert:() => "The guild put its seal on Shade's name."
+  cert:() => "The guild put its seal on Shade's name.",
+  vow:() => "Shade kept faith with an oath: to "+(window.Oath?window.Oath.nameOf(l.ref):"keep going")+"."
  }[l.k];
  return say ? say() : "Shade did a deed worth ink.";
 }
@@ -153,7 +154,7 @@ function frontier(k, f0, f1){    // where the quill should be while painting f0 
  const T = arrival(k); let sx = 0, sy = 0, n = 0; for(let p=0;p<T.length;p+=7) if(T[p]>=f0 && T[p]<f1){ sx += p%MW; sy += p/MW|0; n++; } return n ? [sx/n/MW, sy/n/MH] : [.5,.5]; }
 
 // ---- the border: a five-strand plait, one strand per craft, that grows clockwise from the top ----
-function plait(cv, w, h, fr, glow){
+function plait(cv, w, h, fr,  glow){
  const dpr = Math.min(2, devicePixelRatio||1); if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){ cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); cv.style.width = w+"px"; cv.style.height = h+"px"; }
  const x = cv.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,w,h);
  const amp = 7.6, in_ = 14, r = 20, W = w-2*in_, H = h-2*in_, sx = W-2*r, sy = H-2*r, q = Math.PI*r/2, P = 2*(sx+sy)+4*q;
@@ -188,8 +189,8 @@ function leafHTML(s, opt){
 function strandsNow(s){ return s.strands; }
 async function mountLeaf(el, s, f, fr){
  if(!el) return; const cv = el.querySelector(".sg-paint"), pl = el.querySelector(".sg-plait");
- const dp = () => { if(el.offsetWidth) plait(pl, el.offsetWidth, el.offsetHeight, fr||strandsNow(s)); }; dp();
- if(window.ResizeObserver && !el._ro){ el._ro = new ResizeObserver(() => { if(!el._busy) dp(); }); el._ro.observe(el); }
+ const dp = () => { if(el.offsetWidth) plait(pl, el.offsetWidth, el.offsetHeight, fr||strandsNow(s)); }; dp(); if(window.Oath && s.cur){ el._torn = Oath.bites(); Oath.tear(el, el._torn); }
+ if(window.ResizeObserver && !el._ro){ el._ro = new ResizeObserver(() => { if(!el._busy) dp(); if(el._torn) Oath.tear(el, el._torn); }); el._ro.observe(el); }
  if(LEAF_ART[s.R.k] && await pigments(s.R.k)) paint(cv, s.R.k, f==null?s.f:f, 1, 0);
 }
 
@@ -208,10 +209,10 @@ function mountDesk(){ const c = document.querySelector(".sg-desk .sg-paint"); if
 function pageHTML(){
  const s = state(), g = s.gate, rs = runes(), n = rs.filter(r => r.ok).length;
  let h = leafHTML(s);
- h += '<div class="sg-legend">'+CRAFTS.map((c,i) => '<div style="--c:'+c[2]+';--f:'+s.strands[i].toFixed(3)+'"><b>'+c[1]+'</b><i></i><span>'+(s.strands[i]>=1 ? "closed" : N(s.craft[c[0]])+' / '+N(s.need))+'</span></div>').join("")+'</div>';
+ h += '<div class="sg-legend">'+CRAFTS.map((c,i) => '<div style="--c:'+c[2]+';--f:'+s.strands[i].toFixed(3)+'"><b>'+c[1]+'</b><i></i><span>'+(s.strands[i]>=1 ? "closed" : N(s.craft[c[0]])+' / '+N(s.need))+'</span></div>').join("")+'</div><details class="as-more" style="margin-top:-6px"><summary>Your rank in each craft</summary>'+A().masteriesHTML()+'</details>';
  if(g){
-  h += '<div class="folio"><div class="eyebrow">To bind this leaf</div><div class="h3">'+(g.open ? "It is finished. Turn the page." : g.enough ? "Painted. One trial holds it open." : N(g.R.at-s.renown)+" renown left to paint")+'</div>'+
-   [[g.enough,"Paint the whole leaf",N(Math.min(s.renown,g.R.at))+" of "+N(g.R.at)+" renown"],[g.trialOk,g.R.trial.t,g.trialOk?"Done":"The trial of "+g.R.n]].map(x => '<div class="as-trial'+(x[0]?" ok":"")+'"><span class="as-chk">'+(x[0]?"✓":"")+'</span><div><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div></div>').join("")+
+  h += '<div class="folio"><div class="eyebrow">To bind this leaf</div><div class="h3">'+(g.open ? "It is finished. Turn the page." : g.enough ? "Painted, but not ready to bind." : N(g.R.at-s.renown)+" renown left to paint")+'</div>'+
+   [[g.enough,"Paint the whole leaf",N(Math.min(s.renown,g.R.at))+" of "+N(g.R.at)+" renown"],[g.trialOk,g.R.trial.t,g.trialOk?"Done":"The trial of "+g.R.n],[!g.torn,"Keep the wolf off it",g.torn?g.torn+(g.torn===1?" bite":" bites")+" to mend":"The leaf is whole"]].map(x => '<div class="as-trial'+(x[0]?" ok":"")+'"><span class="as-chk">'+(x[0]?"✓":"")+'</span><div><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div></div>').join("")+
    (!g.open && s.over ? '<p class="muted">'+N(s.over)+' renown is already waiting for '+esc(g.R.n)+'. Nothing you do now is lost.</p>' : '')+
    (g.open ? '<button class="btn sg-bind" id="asCross">Bind the leaf, enter '+esc(g.R.n)+'</button>' : '')+
    '<button class="btn ghost sm sg-read" data-leaf="'+s.i+'">Read the whole leaf</button></div>';
@@ -219,7 +220,7 @@ function pageHTML(){
  const nr = nextRunes(rs,3);
  h += '<div class="folio"><div class="row between"><div><div class="eyebrow">The Rune Forge</div><div class="h3">'+n+' of 24 struck</div></div></div>'+
   (nr.length?'<div class="sg-near">'+nr.map(r => '<div class="sg-nr"><span class="sg-gl">'+r.g+'</span><div><b>'+esc(r.t)+'</b><i style="--f:'+(r.have/r.need).toFixed(3)+'"></i></div><em>'+N(r.have)+'/'+N(r.need)+'</em></div>').join("")+'</div>':'')+
-  AETT.map((t,k) => '<div class="sg-aett"><span>'+t+'</span><div>'+rs.slice(k*8,k*8+8).map(r => '<button class="sg-rune'+(r.ok?" ok":"")+'" data-rune="'+r.i+'" aria-label="'+esc(r.n+(r.ok?", struck":", not yet struck"))+'">'+r.g+'</button>').join("")+'</div></div>').join("")+'<div class="sg-tell" id="sgTell" aria-live="polite">Tap a rune to see its meaning and its feat.</div></div>';
+  AETT.map((t,k) => '<div class="sg-aett"><span>'+t+'</span><div>'+rs.slice(k*8,k*8+8).map(r => '<button class="sg-rune'+(r.ok?" ok":"")+(window.Oath&&Oath.castOf(r.i)?" cast":"")+'" data-rune="'+r.i+'" aria-label="'+esc(r.n+(r.ok?", struck":", not yet struck"))+'">'+r.g+'</button>').join("")+'</div></div>').join("")+'<div class="sg-tell" id="sgTell" aria-live="polite">Tap a rune to see its feat, or to cast it once it is struck.</div></div>';
  return h;
 }
 function bookHTML(){
@@ -241,13 +242,16 @@ function readLeaf(i){
 function snap(){ const s = state(); return {i:s.i, f:s.f, strands:s.strands.slice(), runes:runes().map(r => ({ok:r.ok, have:r.have})), gate:!!(s.gate && s.gate.open)}; }
 let live = null;
 async function play(b, l){
- const s = state(); if(s.i!==b.i) return; if(live) live.end(true);
+ const ex = window.Oath ? Oath.after(l) : {}, s = state(); if(s.i!==b.i) return; if(live) live.end(true);
  const a = A(), k = s.R.k, rs = runes(), struck = rs.filter((r,i) => r.ok && !b.runes[i].ok), moved = rs.filter((r,i) => !r.ok && r.have > b.runes[i].have).sort((x,y) => y.have/y.need-x.have/x.need)[0];
- const ci = CRAFTS.findIndex(c => c[0]===a.KDISC[l.k]), opened = s.gate && s.gate.open && !b.gate;
+ const ci = CRAFTS.findIndex(c => c[0]===a.KDISC[l.k]), cc = CRAFTS[ci], opened = s.gate && s.gate.open && !b.gate;
  const ov = document.createElement("div"); ov.className = "sg-ov"; ov.setAttribute("role","status");
- ov.innerHTML = '<div class="sg-stage">'+leafHTML(s,{lines:2})+'<img class="sg-quill" src="art/feather5.webp" alt=""><div class="sg-tally"><div class="sg-gain" style="--c:'+CRAFTS[ci][3]+'"><b>+'+a.inkOf(l)+' ink</b><span>'+CRAFTS[ci][1]+' strand '+(s.strands[ci]>=1?"closed":Math.floor(s.strands[ci]*100)+"% around")+'</span></div>'+
-  (moved && !struck.length ? '<div class="sg-nr"><span class="sg-gl">'+moved.g+'</span><div><b>'+esc(moved.t)+'</b><i style="--f:'+(b.runes[moved.i].have/moved.need).toFixed(3)+'"></i></div><em>'+N(moved.have)+'/'+N(moved.need)+'</em></div>' : '')+'</div>'+
+ ov.innerHTML = '<div class="sg-stage">'+leafHTML(s,{lines:2})+'<img class="sg-quill" src="art/feather5.webp" alt=""><div class="sg-tally"><div class="sg-gain" style="--c:'+(cc?cc[3]:"#efc765")+'"><b>+'+a.inkOf(l)*(1+(ex.goats?1:0)+(ex.twice?1:0))+' ink</b><span>'+(cc?cc[1]+' strand '+(s.strands[ci]>=1?"closed":Math.floor(s.strands[ci]*100)+"% around"):"An oath, one step nearer")+'</span></div>'+
+  (ex.goats?'<div class="oa-also">The goats have risen. Counted twice.</div>':'')+(ex.twice?'<div class="oa-also">Your rune doubled this deed.</div>':'')+(ex.home?'<div class="oa-also">Both ravens are home. +15 renown.</div>':'')+
+  (ex.oath?'<div class="sg-nr" style="--c:#efc765"><span>'+Oath.sealHTML(ex.oath.o,1)+'</span><div><b>'+esc(ex.oath.o.t[0].toUpperCase()+ex.oath.o.t.slice(1))+'</b><i style="--f:'+ex.oath.p.f.toFixed(3)+'"></i></div><em>'+ex.oath.p.have+'/'+ex.oath.p.need+'</em></div>':'')+
+  (moved && !struck.length && !ex.oath ? '<div class="sg-nr"><span class="sg-gl">'+moved.g+'</span><div><b>'+esc(moved.t)+'</b><i style="--f:'+(b.runes[moved.i].have/moved.need).toFixed(3)+'"></i></div><em>'+N(moved.have)+'/'+N(moved.need)+'</em></div>' : '')+'</div>'+
   struck.map(r => '<div class="sg-strike"><span>'+r.g+'</span><b>'+esc(r.n)+' is struck</b><em>'+esc(r.t)+'</em></div>').join("")+
+  (ex.kept ? '<div class="sg-strike oath">'+Oath.sealHTML(ex.kept)+'<b>The oath is kept</b><em>Shade swore to '+esc(ex.kept.t)+', and did.</em></div>' : '')+
   (opened ? '<div class="sg-strike gate"><span>'+ROMAN[s.i]+'</span><b>The leaf is finished</b><em>'+esc(s.nx.n)+' waits in the Ascent tab</em></div>' : '')+'</div>';
  document.body.appendChild(ov);
  const el = ov.querySelector(".sg-leaf"), cv = el.querySelector(".sg-paint"), pl = el.querySelector(".sg-plait"), qu = ov.querySelector(".sg-quill"), pic = el.querySelector(".sg-pic"), lns = el.querySelectorAll(".sg-ln"), ln = lns[lns.length-1], pct = el.querySelector(".sg-head span:last-child"), bar = ov.querySelector(".sg-tally .sg-nr i");
@@ -257,20 +261,21 @@ async function play(b, l){
  // wrap the new line in letters so the quill can write it
  const node = [...ln.childNodes].pop(), chars = [...node.textContent], w = document.createElement("span"); w.innerHTML = chars.map(c => '<u>'+esc(c)+'</u>').join(""); node.replaceWith(w); const us = [...w.children];
  await pigments(k); if(over) return;
+ if(window.Oath) Oath.tear(el, Oath.bites());
  plait(pl, el.offsetWidth, el.offsetHeight, b.strands); paint(cv, k, b.f, 1, 0); pct.textContent = Math.floor(b.f*100)+"%";
  requestAnimationFrame(() => ov.classList.add("on"));
  const base = ov.querySelector(".sg-stage").getBoundingClientRect.bind(ov.querySelector(".sg-stage"));
  const quillTo = (x,y,rot) => { qu.style.transform = "translate("+x+"px,"+y+"px) translate(-44%,-97%) rotate("+rot+"deg)"; };
  const strike = t => ov.querySelectorAll(".sg-strike").forEach((e,i) => later(() => { ov.querySelectorAll(".sg-strike.on").forEach(o => o.classList.remove("on")); e.classList.add("on"); }, t+i*2300));
- const nS = struck.length + (opened?1:0);
- if(RM()){ plait(pl, el.offsetWidth, el.offsetHeight, s.strands); paint(cv,k,s.f,1,0); us.forEach(u => u.className = "w"); qu.remove(); if(bar) bar.style.setProperty("--f",(moved.have/moved.need).toFixed(3)); strike(900); later(end, 3200+nS*2300); return; }
+ const nS = struck.length + (opened?1:0) + (ex.kept?1:0);
+ if(RM()){ plait(pl, el.offsetWidth, el.offsetHeight, s.strands); paint(cv,k,s.f,1,0); us.forEach(u => u.className = "w"); qu.remove(); if(bar && moved && !ex.oath) bar.style.setProperty("--f",(moved.have/moved.need).toFixed(3)); strike(900); later(end, 3200+nS*2300); return; }
  const P = LEAF_ART[k] ? frontier(k, b.f, Math.max(s.f, b.f+.004)) : [.5,.5], t0 = performance.now()+420, T1 = 1250, T2 = Math.min(1500, 26*us.length+300); let written = 0, rings = false;
  const ease = u => u<.5 ? 2*u*u : 1-Math.pow(-2*u+2,2)/2;
  const tick = now => { if(over) return; const t = now-t0, R = base(), pr = pic.getBoundingClientRect();
   if(t < T1){ const u = ease(clamp(t/T1,0,1)), f = b.f+(s.f-b.f)*u; if(t>0 && s.f>b.f) paint(cv,k,f,b.f,1); 
    if(t>0){ const g = b.strands.map((v,i) => v+(s.strands[i]-v)*u); plait(pl, el.offsetWidth, el.offsetHeight, g, b.strands.map((v,i) => s.strands[i]>v ? Math.max(v,.0001) : 0)); pct.textContent = Math.floor(f*100)+"%"; }
    const sw = Math.max(0,1-Math.abs(u*2-1)); quillTo(pr.left-R.left+pr.width*P[0]+Math.sin(t*.018)*26*sw, pr.top-R.top+pr.height*P[1]+Math.cos(t*.013)*18*sw, 14+Math.sin(t*.018)*9); }
-  else { const t2 = t-T1, wet = clamp(1-t2/900,0,1); if(t2 < 1000 && s.f>b.f) paint(cv,k,s.f,b.f,wet); if(!rings && t2>500){ rings = true; plait(pl, el.offsetWidth, el.offsetHeight, s.strands); if(bar) bar.style.setProperty("--f",(moved.have/moved.need).toFixed(3)); ov.classList.add("told"); }
+  else { const t2 = t-T1, wet = clamp(1-t2/900,0,1); if(t2 < 1000 && s.f>b.f) paint(cv,k,s.f,b.f,wet); if(!rings && t2>500){ rings = true; plait(pl, el.offsetWidth, el.offsetHeight, s.strands); if(bar && moved && !ex.oath) bar.style.setProperty("--f",(moved.have/moved.need).toFixed(3)); ov.classList.add("told"); }
    const n = Math.min(us.length, Math.floor((t2-160)/T2*us.length)); while(written < n) us[written++].className = "w";
    const u = us[clamp(written,0,us.length-1)].getBoundingClientRect(); if(t2 < T2+200) quillTo(u.left-R.left, u.bottom-R.top-3, 24+Math.sin(now*.03)*4); else qu.classList.add("gone");
    if(t2 > Math.max(T2+260,1100)){ return; } }
@@ -280,7 +285,7 @@ async function play(b, l){
 
 document.addEventListener("click", e => {
  const r = e.target.closest("[data-rune]"); if(r){ const x = runes()[+r.dataset.rune], t = document.getElementById("sgTell"); document.querySelectorAll(".sg-rune.sel").forEach(o => o.classList.remove("sel")); r.classList.add("sel");
-  t.innerHTML = '<b>'+esc(x.n)+'</b> · '+esc(x.m)+'<br>'+esc(x.t)+(x.ok ? ". Struck." : ' · '+N(x.have)+' of '+N(x.need)); return; }
+  t.innerHTML = '<b>'+esc(x.n)+'</b> · '+esc(x.m)+'<br>'+esc(x.t)+(x.ok ? ". Struck." : ' · '+N(x.have)+' of '+N(x.need))+(window.Oath?Oath.runeActs(x):""); return; }
  const lf = e.target.closest("[data-leaf]"); if(lf && !lf.disabled) readLeaf(+lf.dataset.leaf);
 });
 window.Saga = {deskCard, mountDesk, pageHTML, bookHTML, mountPage, snap, play, runeCount, runes, state, line, readLeaf, LEAF_ART};

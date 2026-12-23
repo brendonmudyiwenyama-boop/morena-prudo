@@ -14,9 +14,11 @@
 <script src="nudge.js?v=202611301300"></script>
 <link rel="stylesheet" href="ascent.css?v=202612011415">
 <script src="realmlight.js?v=202612011400"></script>
-<link rel="stylesheet" href="saga.css?v=202612232">
-<script src="saga.js?v=202612232"></script>
-<script src="ascent.js?v=202612232"></script>
+<link rel="stylesheet" href="saga.css?v=202612233">
+<link rel="stylesheet" href="oath.css?v=202612233">
+<script src="oath.js?v=202612233"></script>
+<script src="saga.js?v=202612233"></script>
+<script src="ascent.js?v=202612233"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1051,7 +1053,7 @@ const START = "2026-11-15";              // first Codex week (Sunday)
 const POEM_BASE = "2026-11-15";          // first poem due a cadence after this
 const WPM = 230;
 
-const INK = {poem:30, formSeal:20, draw:10, drawDone:40, tale:25, sec:15, stage:60, novel:20, lore:10, rp:10, ms:60, hub:15, cert:150};
+const INK = {poem:30, formSeal:20, draw:10, drawDone:40, tale:25, sec:15, stage:60, novel:20, lore:10, rp:10, ms:60, hub:15, cert:150, vow:15};
 const DISC = {
  verse:{n:"Verse", c:"var(--verm)", ranks:["Scribbler","Versifier","Rhymer","Bard","Skald","Laureate","Sovereign of Song"]},
  tales:{n:"Tales", c:"var(--plum)", ranks:["Listener","Reader","Teller","Fabulist","Lorekeeper","Mythmaker","Grand Fabulist"]},
@@ -1697,7 +1699,7 @@ function fenHop(tx, ty){
  }, 260);
 }
 window.__cx={drop:(w,n)=>dropFeather(w,n),act:n=>fenAct(n),tick:()=>fenTick()};
-window.__cx.api = {S:()=>S, seals, moonstones, meadDrunk, discInk, folios, inkOf, logsOf, stageOfStory, weekStart, add, today, diff, fmt, KDISC, FORMS, touch, render:()=>render(), toast};
+window.__cx.api = {S:()=>S, seals, moonstones, meadDrunk, discInk, folios, inkOf, logsOf, stageOfStory, weekStart, add, today, diff, fmt, KDISC, FORMS, FORM_ORDER, NOVELS, dueItems, drawState, hubDone, secDone, activeStory, storyName, log:(k,x)=>log(k,x), masteriesHTML, touch, render:()=>render(), toast};
 // ================= the Mead of Poetry =================
 // Every deed's ink is poured as mead. Each full moon adds a moon-brew. Fill Boðn, then Són, then Óðrerir; drink when all three brim.
 // Everything is derived from the logs + moonstones; only the number of times you've drunk is stored (S.mead.drunk).
@@ -1920,10 +1922,10 @@ function log(k, extra){
  if(k==="poem" && l.f && !formsTried()[l.f]) l.seal = 1;
  S.logs.push(l); touch();
  const ink = inkOf(l), d = KDISC[k];
- if(!sg) toast("+"+ink+" ink · "+DISC[d].n+(l.seal?" · new form sealed!":""));
+ if(!sg) toast("+"+ink+" ink"+(d?" · "+DISC[d].n:"")+(l.seal?" · new form sealed!":""));
  celebrate();
  const after = discInk();
- if(rankOf(after[d])>rankOf(before.r[d])) setTimeout(()=>toast(DISC[d].n+" rank: "+DISC[d].ranks[rankOf(after[d])],"big"),sg?6200:400);
+ if(d && rankOf(after[d])>rankOf(before.r[d])) setTimeout(()=>toast(DISC[d].n+" rank: "+DISC[d].ranks[rankOf(after[d])],"big"),sg?6200:400);
  const st = codexStage(folios().length); if(st>before.st) setTimeout(()=>{ toast("The Codex grows: "+codexTitle(folios().length)[1],"big"); },sg?6800:900);
  if(FOLIO_K.includes(k)) ui.newSpine = true;
  try{ const gr = !sg && window.Ascent && window.Ascent.gateReady(); if(gr) setTimeout(()=>toast("The gate to "+gr+" stands open","big"),1300); }catch(e){}
@@ -1935,7 +1937,7 @@ function unlog(id){ S.logs = S.logs.filter(l=>l.id!==id); touch(); render(); }
 function undoLast(){ const l = S.logs[S.logs.length-1]; if(!l) return; unlog(l.id); toast("Struck from the Codex: "+labelOf(l)); }
 function labelOf(l){
  return {poem:"poem"+(l.t?" \""+l.t+"\"":"")+(l.f?" ("+FORMS[l.f].n+")":""), draw:"drawing session", drawDone:"finished drawing", tale:"read "+(S.tales.find(x=>x.id===l.ref)||{t:"a tale"}).t,
-  sec:"story section", stage:"story stage", novel:(l.ref||"")+" session", lore:(l.ref||"")+" lore note", rp:"research prompt", ms:"milestone", hub:"HubSpot module", cert:"HubSpot certificate"}[l.k]||l.k;
+  sec:"story section", stage:"story stage", novel:(l.ref||"")+" session", lore:(l.ref||"")+" lore note", rp:"research prompt", ms:"milestone", hub:"HubSpot module", cert:"HubSpot certificate", vow:"a step of an oath"}[l.k]||l.k;
 }
 
 // ================= render: header =================
@@ -1975,17 +1977,13 @@ function renderDesk(){
   '<div class="d-hello"><div><div class="eyebrow">'+esc(pd(t).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}))+'</div><h2>'+greet+', <em>Shade</em></h2></div>'+
   '<div class="d-stats"><span class="pill" style="--c:var(--gold)">'+gl("moon","var(--gold)")+ms+'</span><span class="pill" style="--c:var(--verm)">'+gl("saga","var(--verm)")+n+'</span></div></div>'+
   perchHTML("pHero")+
-  '<div class="d-msg"><div class="ic">'+gl("scroll","#fff")+'</div><div><b>'+esc(msg)+'</b><span>'+esc(sub)+'</span></div></div>'+
-  '<div class="d-send"><a class="btn sm pillbtn" href="'+esc(ravenOut())+'" target="_blank" rel="noopener" id="sendRaven">Send a raven ↗</a></div></div>';
- h += window.Saga ? window.Saga.deskCard() : ascentChip();
- // spotlight + deck
- const dueLbl = x => x.days>=90 ? ["∞","ongoing"] : x.days<0 ? [String(-x.days),"days late"] : x.days===0 ? ["!","today"] : [String(x.days), x.days===1?"day":"days"];
- const chipOf = x => x.days<0 ? '<span class="chip late">'+(-x.days)+'d late</span>' : x.days<=2 ? '<span class="chip soon">'+relDays(x.days)+'</span>' : x.days>=90 ? '<span class="chip dim">ongoing</span>' : '<span class="chip ok">'+x.days+' days</span>';
- if(items.length){ const x = items[0], dl = dueLbl(x);
-  h += '<div class="spot" style="--c:'+x.c+'" data-go="'+x.tab+'" role="button" tabindex="0"><div class="spot-ic">'+gl(x.k,"#fff")+'</div><div><div class="eyebrow">Next up</div><b>'+esc(x.t)+'</b><span class="sub">'+esc(x.s)+'</span></div><div class="spot-due"><b>'+dl[0]+'</b><span>'+dl[1]+'</span></div></div>'; }
- if(items.length>1){
-  h += '<div class="sec-h"><h3>On the desk</h3><span>swipe →</span></div><div class="deck">'+items.slice(1).map(x=>'<div class="dcard" style="--c:'+x.c+'" data-go="'+x.tab+'" role="button" tabindex="0"><div class="ic">'+gl(x.k,x.c)+'</div><b>'+esc(x.t)+'</b>'+chipOf(x)+'</div>').join("")+'</div>';
- }
+(window.Oath ? window.Oath.errandsHTML() : '')+
+  '<div class="d-send"><a class="btn sm pillbtn" href="'+esc(ravenOut())+'" target="_blank" rel="noopener" id="sendRaven" title="'+esc(msg+". "+sub)+'">Send a raven to the Ascension Log ↗</a></div></div>';
+ h += window.Saga ? window.Saga.deskCard() + window.Oath.oathsHTML() : ascentChip();
+ // ink a deed
+ const qi = [["poem","Poem","var(--verm)","poem"],["tale","Tale read","var(--plum)","tale"],["sec","Story","var(--gold)","quill"],["novel","Novel","var(--lapis)","saga"],["lore","Lore note","#3f6fb0","lore"],["draw","Sketch","var(--verd)","brush"],["drawDone","Finished art","#2f8f6e","frame"],["hub","HubSpot","var(--umber)","guild"]];
+ h += '<div class="folio"><div class="row between"><div><div class="eyebrow">Log what you did</div><div class="h3">Ink a deed</div></div><button class="btn ghost sm pillbtn" id="undo"'+(S.logs.length?"":" disabled")+'>'+gl("undo","currentColor")+' Undo</button></div>'+
+  '<div class="inkgrid">'+qi.map(q=>'<button class="inkb" data-ink="'+q[0]+'" style="--c:'+q[2]+'"><span class="orb">'+gl(q[3],"#fff")+'</span><span>'+q[1]+'</span></button>').join("")+'</div></div>';
  // night sky: moon + seals
  const met = ss.filter(x=>x.met).length, ecl = !!S.eclipse[ws];
  const stars = [[8,12],[22,30],[40,8],[63,18],[78,9],[90,26],[55,40],[30,55],[85,48],[14,70],[70,62],[95,76],[47,22],[5,40],
@@ -1997,17 +1995,20 @@ function renderDesk(){
  }).join("")+'<i class="shoot" style="left:-8%;top:6%;--dl:-3s"></i><i class="shoot" style="left:30%;top:-6%;--dl:-12.5s"></i></div>';
  h += '<div class="night">'+sky+
   '<div class="night-top"><svg viewBox="0 0 46 46" aria-hidden="true">'+(ecl?'<circle cx="23" cy="23" r="19" fill="#0b0a12" stroke="#e5644f" stroke-width="2"/>':moonSVG(met/6))+'</svg>'+
-  '<div><div class="eyebrow">This week\'s moon · '+fmt(ws)+' – '+fmt(add(ws,6))+'</div><h3>'+(ecl?"Eclipse: a rest week":met===6?"Full moon. A moonstone is yours.":met>=3?"Waxing · "+met+" of 6 seals":"New moon · "+met+" of 6 seals")+'</h3><p>Break all six seals by Saturday for a full moon. A missed week is a dim moon, never a reset.</p></div></div>'+
-  '<div class="seals">'+ss.map(x=>'<div class="seal'+(x.met?" met":"")+'">'+sealSVG(x)+'<b>'+x.n+'</b></div>').join("")+'</div>'+
+  '<div><div class="eyebrow">This week\'s moon · '+fmt(ws)+' – '+fmt(add(ws,6))+'</div><h3>'+(ecl?"Eclipse: a rest week":met===6?"Full moon. A moonstone is yours.":met>=3?"Waxing · "+met+" of 6 seals":"New moon · "+met+" of 6 seals")+'</h3><p>Break all six seals by Saturday for a full moon. </p></div></div>'+
+  '<div class="seals">'+ss.map(x=>'<div class="seal'+(x.met?" met":"")+'">'+sealSVG(x)+'<b>'+x.n+'</b></div>').join("")+'</div>'+(window.Oath && window.Oath.forecastText() ? '<p class="oa-fore">'+esc(window.Oath.forecastText())+'</p>' : '')+
   '<div class="row" style="margin-top:12px;position:relative"><button class="btn ghost sm pillbtn" id="eclipse">'+(ecl?"End the eclipse":"Declare an eclipse")+'</button></div></div>';
  h += meadHTML();
- // ink a deed
- const qi = [["poem","Poem","var(--verm)","poem"],["tale","Tale read","var(--plum)","tale"],["sec","Story","var(--gold)","quill"],["novel","Novel","var(--lapis)","saga"],["lore","Lore note","#3f6fb0","lore"],["draw","Sketch","var(--verd)","brush"],["drawDone","Finished art","#2f8f6e","frame"],["hub","HubSpot","var(--umber)","guild"]];
- h += '<div class="folio"><div class="row between"><div><div class="eyebrow">Log what you did</div><div class="h3">Ink a deed</div></div><button class="btn ghost sm pillbtn" id="undo"'+(S.logs.length?"":" disabled")+'>'+gl("undo","currentColor")+' Undo</button></div>'+
-  '<div class="inkgrid">'+qi.map(q=>'<button class="inkb" data-ink="'+q[0]+'" style="--c:'+q[2]+'"><span class="orb">'+gl(q[3],"#fff")+'</span><span>'+q[1]+'</span></button>').join("")+'</div></div>';
- // masteries
- h += '<div class="sec-h"><h3>Masteries</h3><span>'+Object.values(di).reduce((a,b)=>a+b,0)+' ink total</span></div><div class="mdeck">'+Object.keys(DISC).map(k=>{ const D=DISC[k], x=di[k], r=rankOf(x), lo=RANK_AT[r], hi=RANK_AT[r+1], f = hi?Math.min(1,(x-lo)/(hi-lo)):1, C=163.4;
-  return '<div class="mcard"><div class="ring"><svg class="rg" viewBox="0 0 66 66"><circle cx="33" cy="33" r="26" fill="none" stroke="var(--page-2)" stroke-width="6"/><circle cx="33" cy="33" r="26" fill="none" stroke="'+D.c+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(C*f).toFixed(1)+' '+C+'"/></svg>'+gl({verse:"poem",tales:"tale",novels:"saga",studio:"brush",guild:"guild"}[k],D.c)+'</div><b>'+D.ranks[r]+'</b><em>'+D.n+' · '+x+' ink'+(hi?'<br>'+(hi-x)+' to '+D.ranks[r+1]:'')+'</em></div>'; }).join("")+'</div>';
+ // spotlight + deck
+ let due = "";
+ const dueLbl = x => x.days>=90 ? ["∞","ongoing"] : x.days<0 ? [String(-x.days),"days late"] : x.days===0 ? ["!","today"] : [String(x.days), x.days===1?"day":"days"];
+ const chipOf = x => x.days<0 ? '<span class="chip late">'+(-x.days)+'d late</span>' : x.days<=2 ? '<span class="chip soon">'+relDays(x.days)+'</span>' : x.days>=90 ? '<span class="chip dim">ongoing</span>' : '<span class="chip ok">'+x.days+' days</span>';
+ if(items.length){ const x = items[0], dl = dueLbl(x);
+  due += '<div class="spot" style="--c:'+x.c+'" data-go="'+x.tab+'" role="button" tabindex="0"><div class="spot-ic">'+gl(x.k,"#fff")+'</div><div><div class="eyebrow">Next up</div><b>'+esc(x.t)+'</b><span class="sub">'+esc(x.s)+'</span></div><div class="spot-due"><b>'+dl[0]+'</b><span>'+dl[1]+'</span></div></div>'; }
+ if(items.length>1){
+  due += '<div class="sec-h"><h3>On the desk</h3><span>swipe →</span></div><div class="deck">'+items.slice(1).map(x=>'<div class="dcard" style="--c:'+x.c+'" data-go="'+x.tab+'" role="button" tabindex="0"><div class="ic">'+gl(x.k,x.c)+'</div><b>'+esc(x.t)+'</b>'+chipOf(x)+'</div>').join("")+'</div>';
+ }
+ h += '<details class="folio as-more"><summary>Everything with a deadline ('+items.length+')</summary><div style="display:grid;gap:12px;margin-top:12px">'+due+'</div></details>';
  // shelf
  const fl = folios(), col = {poem:"var(--verm)",drawDone:"var(--verd)",tale:"var(--plum)",stage:"var(--gold)",ms:"var(--lapis)",cert:"var(--umber)"};
  h += '<div class="folio"><div class="row between"><div><div class="eyebrow">Finished works</div><div class="h3">The shelf</div></div><span class="pill" style="--c:var(--umber)">'+fl.length+' bound</span></div><div class="shelf" aria-label="'+fl.length+' finished works">'+(fl.length? fl.slice(-48).map((l,i,a)=>'<i class="spine'+(ui.newSpine&&i===a.length-1?" new":"")+'" style="--c:'+col[l.k]+';height:'+(46+((l.id.charCodeAt(l.id.length-1)*7)%28))+'px" title="'+esc(labelOf(l))+'"></i>').join("") : '<span class="empty">Poems, tales read, drawings, stories and milestones stand here.</span>')+'</div>'+
@@ -2019,6 +2020,11 @@ function renderDesk(){
  meadMount(); meadSipLater();
  ui.newSpine = false;
 }
+
+function masteriesHTML(){ const di = discInk(); let h = '';
+ h += '<div class="sec-h"><h3>Masteries</h3><span>'+Object.values(di).reduce((a,b)=>a+b,0)+' ink total</span></div><div class="mdeck">'+Object.keys(DISC).map(k=>{ const D=DISC[k], x=di[k], r=rankOf(x), lo=RANK_AT[r], hi=RANK_AT[r+1], f = hi?Math.min(1,(x-lo)/(hi-lo)):1, C=163.4;
+  return '<div class="mcard"><div class="ring"><svg class="rg" viewBox="0 0 66 66"><circle cx="33" cy="33" r="26" fill="none" stroke="var(--page-2)" stroke-width="6"/><circle cx="33" cy="33" r="26" fill="none" stroke="'+D.c+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(C*f).toFixed(1)+' '+C+'"/></svg>'+gl({verse:"poem",tales:"tale",novels:"saga",studio:"brush",guild:"guild"}[k],D.c)+'</div><b>'+D.ranks[r]+'</b><em>'+D.n+' · '+x+' ink'+(hi?'<br>'+(hi-x)+' to '+D.ranks[r+1]:'')+'</em></div>'; }).join("")+'</div>';
+ return h; }
 
 // ================= render: verse =================
 function renderVerse(){
