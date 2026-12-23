@@ -1,0 +1,84 @@
+/* The Living Leaf. The leaf is a physical sheet of vellum, so it keeps its own ink and paper colours in both themes */
+@font-face{font-family:"Almendra";src:url(fonts/almendra-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Almendra";src:url(fonts/almendra-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Almendra Ext";src:url(fonts/almendra-latin-ext-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Runic";src:url(fonts/runic.woff2) format("woff2");font-display:swap}
+.sg-leaf{width:100%;max-width:460px;margin-inline:auto;--v-ink:#33200f;--v-red:#9a2f1c;position:relative;padding:30px;background:#ecdcb4 var(--parch) center/600px;color:var(--v-ink);border-radius:5px 7px 4px 8px/8px 4px 7px 5px;
+ box-shadow:inset 0 0 50px rgba(120,74,22,.32),0 1px 0 #fff4d8 inset,0 2px 0 #cdb27a,0 4px 0 #b89a62,0 20px 34px -18px rgba(30,16,4,.75);font-family:"Almendra","Almendra Ext",Georgia,serif}
+.sg-plait{position:absolute;left:0;top:0;pointer-events:none}
+.sg-in{position:relative}
+.sg-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;font-size:14px;margin:0 2px 8px;color:var(--v-red)}
+main .sg-head b,.sg-head b{font:700 25px/1 "Almendra","Almendra Ext",serif;color:var(--v-ink)}
+.sg-head span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.sg-pic{position:relative;aspect-ratio:332/395;overflow:hidden;border-radius:2px;box-shadow:0 0 0 1px #4a2d12,0 0 0 4px #c89a3c,0 0 0 5px #4a2d12,0 0 0 6px #f3dc9c55;margin:5px}
+.sg-pic img,.sg-pic canvas,.sg-mini img,.sg-mini canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sg-blank{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;color:#7a5a30}
+.sg-text{margin:15px 4px 2px;font-size:18.5px;line-height:1.32;min-height:74px}
+.sg-text p{margin:0 0 8px}
+.sg-rub{font-style:normal;color:var(--v-red)}
+.sg-cap{float:left;width:52px;height:52px;margin:3px 10px 2px 0;display:grid;place-items:center;font:700 42px/1 "Almendra",serif;color:#f6dc92;text-shadow:0 1px 0 #3b220a,0 0 1px #3b220a;border:1px solid #3b220a;outline:2.5px solid #c89a3c;outline-offset:-4px;
+ background:linear-gradient(#7d221455,#4a110a66),url(art/banner.webp) 50% 40%/190px auto}
+.sg-leaf[data-realm=helheim] .sg-cap{filter:hue-rotate(120deg) saturate(.75)}
+@media (prefers-color-scheme:dark){main .sg-leaf{filter:brightness(.86)}}
+.sg-legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;font-size:12px;color:var(--ink-2)}
+.sg-legend b{display:block;font:800 12.5px var(--f-head)}
+.sg-legend i,.sg-nr i{display:block;height:5px;border-radius:9px;margin:4px 0;background:color-mix(in srgb,var(--ink) 16%,transparent);overflow:hidden}
+.sg-legend i::after,.sg-nr i::after{content:"";display:block;height:100%;width:calc(var(--f)*100%);background:var(--c,#a8431f);border-radius:9px;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.sg-legend span{white-space:nowrap;font-size:11.5px;font-variant-numeric:tabular-nums}
+.sg-read{margin-top:12px}
+.btn.sg-bind{display:flex;width:100%;justify-content:center;min-height:50px;margin-top:12px;font-size:15px;color:#ffe9b4;border:1px solid #3b160c;border-radius:6px;background:linear-gradient(#6b1d1166,#2c0a0599),url(art/banner.webp) 50% 6%/140% auto;box-shadow:inset 0 0 0 2px #c89a3c,0 8px 18px -8px #3b160c;text-shadow:0 1px 3px #000}
+/* runes: rubricated like painted runestones */
+.sg-gl,.sg-rune,.sg-strike span{font-family:"Runic","Noto Sans Runic",sans-serif}
+.sg-nr{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;font-size:13px;margin-top:10px}
+.sg-nr b{font-size:13px;line-height:1.25;display:block}.sg-nr em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:12.5px}
+.sg-gl{font-size:27px;line-height:1;text-align:center;color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.sg-aett{margin-top:14px}.sg-aett>span{font-size:12px;color:var(--ink-2)}
+.sg-aett>div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:2px}
+.sg-rune{border:0;background:none;padding:6px 0;min-height:44px;font-size:29px;line-height:1.1;color:color-mix(in srgb,var(--ink) 26%,transparent);text-shadow:0 1px 0 color-mix(in srgb,#fff 45%,transparent);border-radius:6px}
+.sg-rune.ok{color:#a8341a;text-shadow:0 -1px 0 #4e1206,0 1px 0 #ffd98c,0 0 9px #e4782c66}
+.sg-rune.sel{background:color-mix(in srgb,var(--gold) 20%,transparent)}
+@media (prefers-color-scheme:dark){.sg-rune{text-shadow:0 1px 0 #000}.sg-rune.ok{color:#ee7a4a;text-shadow:0 -1px 0 #2a0a03,0 0 12px #ee7a4a88}}
+.sg-tell{font-size:13.5px;min-height:42px;margin-top:8px;color:var(--ink-2)}
+/* the book */
+.sg-book{display:flex;gap:12px;overflow-x:auto;margin:12px -16px 0;padding:4px 16px 8px;scrollbar-width:none}
+.sg-th{flex:0 0 92px;border:0;background:none;padding:0;text-align:left;font-size:12px}
+.sg-th:disabled{cursor:default}
+.sg-tp{display:block;position:relative;height:110px;background:#e6d3a5 var(--parch) center/300px;border-radius:3px 5px 4px 3px;overflow:hidden;box-shadow:inset 0 0 14px #7a4a1866,0 0 0 1px #8a663055,0 6px 10px -6px #0008}
+.sg-tp img{width:100%;height:100%;object-fit:cover;padding:7px;display:block}.sg-tp img.far{opacity:.3}
+.sg-tp i{position:absolute;inset:0;display:grid;place-items:center;font:700 26px "Almendra",serif;color:#7a5a3088}
+.sg-th.here .sg-tp{box-shadow:0 0 0 2px var(--gold),0 6px 12px -6px #0008}
+.sg-th b{display:block;margin-top:7px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis}.sg-th em{font-style:normal;color:var(--ink-2)}
+/* desk card */
+.sg-desk{display:grid;grid-template-columns:104px minmax(0,1fr);gap:15px;cursor:pointer;align-items:center}
+.sg-mini{position:relative;aspect-ratio:332/395;background:#ecdcb4 var(--parch) center/300px;overflow:hidden;box-shadow:0 0 0 1px #4a2d12,0 0 0 3px #c89a3c,0 0 0 4px #4a2d12,0 8px 14px -6px #0009;margin:4px}
+.sg-last{font:400 16.5px/1.25 "Almendra","Almendra Ext",serif;margin:5px 0 0}
+.sg-desk .sg-nr{grid-template-columns:22px 1fr auto;gap:8px}.sg-desk .sg-gl{font-size:22px}
+.sg-cta{display:inline-block;margin-top:9px;font-weight:800;font-size:13.5px;color:var(--verm)}
+/* the inking */
+.sg-ov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 40%,rgba(38,20,8,.8),rgba(8,4,2,.95));opacity:0;transition:opacity .35s;cursor:pointer}
+.sg-ov.on{opacity:1}
+.sg-stage{position:relative;width:min(400px,100%,calc((100dvh - 330px)*.98));min-width:290px;transform:translateY(18px) scale(.97);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.sg-ov.on .sg-stage{transform:none}
+.sg-stage u{text-decoration:none;opacity:0;transition:opacity .16s}.sg-stage u.w{opacity:1}
+.sg-stage .sg-text{min-height:122px}
+.sg-quill{position:absolute;left:0;top:0;width:44px;z-index:3;pointer-events:none;transform-origin:44% 97%;filter:drop-shadow(8px 12px 7px rgba(20,8,0,.5));transition:opacity .4s;will-change:transform}
+.sg-quill.gone{opacity:0}
+.sg-tally{color:#f1e2bf;padding:14px 6px 0;min-height:104px;opacity:0;transition:opacity .5s}.told .sg-tally{opacity:1}
+.sg-gain{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}.sg-gain b{font:700 24px "Almendra",serif;color:var(--c)}
+.sg-tally .sg-nr{color:#f1e2bf;--ink:#f1e2bf;--ink-2:#cdb98f;--c:#e2774a}.sg-tally .sg-gl{color:#e8cf97}
+.sg-strike{position:absolute;inset:0;z-index:4;display:grid;align-content:center;justify-items:center;text-align:center;gap:4px;color:#ffe9b8;opacity:0;visibility:hidden;background:rgba(24,9,3,.88);border-radius:6px;margin:-2px;transition:opacity .3s,visibility .3s}
+.sg-strike.on{opacity:1;visibility:visible}
+.sg-strike span{font-size:190px;line-height:1.05;color:#c8411d;text-shadow:0 -2px 0 #4a0f04,0 2px 0 #ffcf7e,0 0 34px #ff7a2a99}
+.sg-strike.gate span{font-family:"Almendra",serif;font-size:130px;color:#e6b850}
+.sg-strike.on span{animation:sgHit .55s cubic-bezier(.2,1.5,.4,1)}
+@keyframes sgHit{0%{transform:scale(2.1);opacity:0;filter:blur(8px) brightness(3)}60%{filter:brightness(2.2)}100%{transform:none;opacity:1;filter:none}}
+.sg-strike b{font:700 29px "Almendra","Almendra Ext",serif}.sg-strike em{font-style:normal;font-size:15px;color:#d9c393}
+.sg-ov.read{overflow:auto;place-items:start center;cursor:default}.sg-scroll{width:min(480px,100%);padding:20px 0 40px;display:grid;gap:16px}
+.sg-text.all{font-size:18.5px}
+.sg-x{justify-self:center;background:#f1e2bf;color:#33200f;border-color:#f1e2bf}
+@media (prefers-reduced-motion:reduce){.sg-stage,.sg-strike.on span{transition:none;animation:none}}
+/* main b{} in the page sets ink colour on every <b>; these sit on dark art and need their own */
+main #asScene .as-name b{color:#f1e4c6}
+main .sg-leaf .sg-head b{color:var(--v-ink)}
+/* six tabs fit a phone, so the Ascent is never off the edge */
+@media (max-width:460px){.mast .ribbons{gap:3px}.mast .ribbons button{flex:1 1 0;min-width:0;padding-inline:2px;font-size:11px;letter-spacing:.02em}}

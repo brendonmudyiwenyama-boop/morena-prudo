@@ -14,7 +14,9 @@
 <script src="nudge.js?v=202611301300"></script>
 <link rel="stylesheet" href="ascent.css?v=202612011415">
 <script src="realmlight.js?v=202612011400"></script>
-<script src="ascent.js?v=202612011415"></script>
+<link rel="stylesheet" href="saga.css?v=202612231">
+<script src="saga.js?v=202612231"></script>
+<script src="ascent.js?v=202612231"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1695,7 +1697,7 @@ function fenHop(tx, ty){
  }, 260);
 }
 window.__cx={drop:(w,n)=>dropFeather(w,n),act:n=>fenAct(n),tick:()=>fenTick()};
-window.__cx.api = {S:()=>S, seals, moonstones, meadDrunk, discInk, folios, inkOf, logsOf, stageOfStory, weekStart, add, today, diff, fmt, KDISC, touch, render:()=>render(), toast};
+window.__cx.api = {S:()=>S, seals, moonstones, meadDrunk, discInk, folios, inkOf, logsOf, stageOfStory, weekStart, add, today, diff, fmt, KDISC, FORMS, touch, render:()=>render(), toast};
 // ================= the Mead of Poetry =================
 // Every deed's ink is poured as mead. Each full moon adds a moon-brew. Fill Boðn, then Són, then Óðrerir; drink when all three brim.
 // Everything is derived from the logs + moonstones; only the number of times you've drunk is stored (S.mead.drunk).
@@ -1913,20 +1915,20 @@ function caw(w){ w = w || (Math.random()<.5?"h":"m"); act(w,"cawing",950); }
 function celebrate(){ const w = Math.random()<.5?"h":"m", o = w==="h"?"m":"h"; act(w,"cawing",950); act(o,"flap",1600); dropFeather(o,3); }
 
 function log(k, extra){
- const before = {f:folios().length, r:discInk(), st:codexStage(folios().length)};
+ const before = {f:folios().length, r:discInk(), st:codexStage(folios().length)}; let sg = null; try{ sg = window.Saga && window.Saga.snap(); }catch(e){}
  const l = Object.assign({id:uid(), d:today(), k}, extra||{});
  if(k==="poem" && l.f && !formsTried()[l.f]) l.seal = 1;
  S.logs.push(l); touch();
  const ink = inkOf(l), d = KDISC[k];
- toast("+"+ink+" ink · "+DISC[d].n+(l.seal?" · new form sealed!":""));
+ if(!sg) toast("+"+ink+" ink · "+DISC[d].n+(l.seal?" · new form sealed!":""));
  celebrate();
  const after = discInk();
- if(rankOf(after[d])>rankOf(before.r[d])) setTimeout(()=>toast(DISC[d].n+" rank: "+DISC[d].ranks[rankOf(after[d])],"big"),400);
- const st = codexStage(folios().length); if(st>before.st) setTimeout(()=>{ toast("The Codex grows: "+codexTitle(folios().length)[1],"big"); },900);
+ if(rankOf(after[d])>rankOf(before.r[d])) setTimeout(()=>toast(DISC[d].n+" rank: "+DISC[d].ranks[rankOf(after[d])],"big"),sg?6200:400);
+ const st = codexStage(folios().length); if(st>before.st) setTimeout(()=>{ toast("The Codex grows: "+codexTitle(folios().length)[1],"big"); },sg?6800:900);
  if(FOLIO_K.includes(k)) ui.newSpine = true;
- try{ const gr = window.Ascent && window.Ascent.gateReady(); if(gr) setTimeout(()=>toast("The gate to "+gr+" stands open","big"),1300); }catch(e){}
+ try{ const gr = !sg && window.Ascent && window.Ascent.gateReady(); if(gr) setTimeout(()=>toast("The gate to "+gr+" stands open","big"),1300); }catch(e){}
  const ws = weekStart(today()), ss = seals(ws); if(ss.every(x=>x.met) && !S.eclipse[ws] && !before.full) {}
- render();
+ render(); if(sg) window.Saga.play(sg, l);   // the inking: every deed paints the leaf
  return l;
 }
 function unlog(id){ S.logs = S.logs.filter(l=>l.id!==id); touch(); render(); }
@@ -1975,7 +1977,7 @@ function renderDesk(){
   perchHTML("pHero")+
   '<div class="d-msg"><div class="ic">'+gl("scroll","#fff")+'</div><div><b>'+esc(msg)+'</b><span>'+esc(sub)+'</span></div></div>'+
   '<div class="d-send"><a class="btn sm pillbtn" href="'+esc(ravenOut())+'" target="_blank" rel="noopener" id="sendRaven">Send a raven ↗</a></div></div>';
- h += ascentChip();
+ h += window.Saga ? window.Saga.deskCard() : ascentChip();
  // spotlight + deck
  const dueLbl = x => x.days>=90 ? ["∞","ongoing"] : x.days<0 ? [String(-x.days),"days late"] : x.days===0 ? ["!","today"] : [String(x.days), x.days===1?"day":"days"];
  const chipOf = x => x.days<0 ? '<span class="chip late">'+(-x.days)+'d late</span>' : x.days<=2 ? '<span class="chip soon">'+relDays(x.days)+'</span>' : x.days>=90 ? '<span class="chip dim">ongoing</span>' : '<span class="chip ok">'+x.days+' days</span>';
@@ -2013,6 +2015,7 @@ function renderDesk(){
  h += '<div class="folio"><details><summary>How the Codex works</summary><p class="muted">Every deed earns <b>ink</b> in one of five Masteries, each with its own ranks. Finished works become <b>folios</b> that bind your Codex, which changes title as it fills and makes the ravens\' eyes burn brighter. Six weekly <b>seals</b> fill the moon; a full moon earns a <b>moonstone</b>. All your ink is also poured as <b>mead</b> into three vessels, Boðn, Són and Óðrerir, and each full moon adds a moon-brew of 100. When all three brim, drink the mead of poetry to earn a skald title, then the vessels start again. Ink values: poem 30 (+20 the first time you try a form), tale read 25, story session 15, story stage 60, novel session 20, lore note or research prompt 10, milestone 60, drawing session 10, finished drawing 40, HubSpot module 15, certificate 150.</p><p class="muted">The Ascension Log is your daily register and BINAUI engine. The Codex is the long game: craft, reading and the novels after BINAUI. The ravens carry news between them.</p></details></div>';
  document.getElementById("p-desk").innerHTML = h;
  drawRavens(codexStage(folios().length));
+ if(window.Saga) window.Saga.mountDesk();
  meadMount(); meadSipLater();
  ui.newSpine = false;
 }

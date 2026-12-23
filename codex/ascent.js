@@ -13,7 +13,7 @@ const REALMS = [
  {k:"helheim", n:"Helheim", d:"Hel's hall, the river Gjöll and its gold-roofed bridge", at:700, art:"helheim",
   trial:{t:"Earn a moonstone", ok:a => a.moonstones() >= 1}},
  {k:"svartalfheim", n:"Svartalfheim", d:"the dwarves' forge under the mountain", at:1800, art:"svartalfheim",
-  trial:{t:"Forge 3 runes and finish a drawing", ok:a => runesForged() >= 3 && a.logsOf("drawDone").length >= 1, wait:"The Rune Forge opens Dec 19"}},
+  trial:{t:"Forge 3 runes and finish a drawing", ok:a => runesForged() >= 3 && a.logsOf("drawDone").length >= 1}},
  {k:"midgard", n:"Midgard", d:"the world of people, under the bridge's foot", at:3500,
   trial:{t:"Take a story from Seed to Done", ok:a => a.S().stories.some(s => a.stageOfStory(s) >= 4)}},
  {k:"jotunheim", n:"Jötunheim", d:"the giants' mountains, where Suttungr hid the mead", at:5500,
@@ -31,7 +31,7 @@ const REALMS = [
 ];
 const ART = {niflheim:"art/realms/niflheim.webp", helheim:"art/realms/helheim.webp", svartalfheim:"art/realms/svartalfheim.webp"};
 const FALLBACK = "art/sky.webp";
-function runesForged(){ return 0; }   // the Rune Forge arrives in drop 2
+function runesForged(){ return window.Saga ? window.Saga.runeCount() : 0; }   // the Rune Forge lives in saga.js
 
 // ---------------- the season: Fenrir and Gleipnir ----------------
 const SEASON0 = "2026-12-06", SEASON_DAYS = 91;   // 13 weeks, Sunday to Saturday
@@ -156,7 +156,7 @@ function sceneHTML(R, sea){
   (dread ? '<div class="as-dread"><img src="'+BIG.dread+'" alt="Fenrir, the Dread-Wolf, looming behind the tree" data-lk="dread" draggable="false"></div>' : '')+
   '<div class="as-br"><img src="art/rv3/base.webp" alt="" class="as-brimg" data-lk="branch" draggable="false">'+
   (dread ? '' : '<div class="as-wolf as-'+fa.k+'" role="button" tabindex="0" aria-label="Fenrir, '+esc(f.n)+'"><img src="'+fa.src[0]+'" alt="" data-lk="'+fa.k+'0" draggable="false"></div>')+'</div>'+
-  '<div class="as-fog"></div><div class="as-name"><span>Realm '+(REALMS.indexOf(R)+1)+' of 10</span><b>'+esc(R.n)+'</b></div></div>';
+  '<div class="as-fog"></div><div class="as-name"><span>Fenrir, this season</span><b>'+esc(f.n)+'</b></div></div>';
 }
 // re-light the branch and the wolf for the realm (see realmlight.js)
 function relightImg(img, realm){
@@ -190,35 +190,20 @@ function fmtN(n){ return n.toLocaleString("en-US"); }
 function render(el){
  const a = A(); if(!a) return; ensure();
  const o = ordstirr(), i = realmIx(), R = REALMS[i], g = nextGate(o), sea = current();
- let h = "";
- h += sceneHTML(R, sea);
- // renown and the next gate
- const lo = R.at, hi = g ? g.R.at : lo, f = g ? Math.max(0, Math.min(1, (o.total-lo)/(hi-lo))) : 1;
- h += '<div class="folio as-renown"><div class="row between"><div><div class="eyebrow">Orðstírr · renown that never dies</div><div class="as-big">'+fmtN(o.total)+'</div></div>'+
-  (g ? '<div class="as-next"><span>Next realm</span><b>'+esc(g.R.n)+'</b><span>opens at '+fmtN(g.R.at)+'</span></div>' : '<div class="as-next"><b>The summit</b></div>')+'</div>'+
-  '<div class="as-bar"><i style="width:'+(f*100).toFixed(1)+'%"></i></div>';
- if(g){
-  const tr = g.R.trial, wait = tr && !g.trialOk && tr.wait;
-  h += '<div class="as-trial'+(g.trialOk?" ok":"")+'"><span class="as-chk">'+(g.trialOk?"✓":"")+'</span><div><b>Gate Trial: '+esc(tr ? tr.t : "none")+'</b>'+(wait?'<span>'+esc(tr.wait)+'</span>':'')+'</div></div>'+
-   '<div class="as-trial'+(g.enough?" ok":"")+'"><span class="as-chk">'+(g.enough?"✓":"")+'</span><div><b>Renown: '+fmtN(Math.min(o.total, g.R.at))+' of '+fmtN(g.R.at)+'</b>'+(g.enough?'':'<span>'+fmtN(g.R.at-o.total)+' to go</span>')+'</div></div>'+
-   (g.open ? '<button class="btn as-cross" id="asCross">Cross into '+esc(g.R.n)+'</button>' : '');
- }
- h += '<details class="as-parts"><summary>Where your renown comes from</summary><div class="as-grid">'+
-  [["Ink",o.parts.ink],["The Weave (all five crafts in a week, +25%)",o.parts.weave],["Folios bound, 25 each",o.parts.folios],["Moonstones, 150 each",o.parts.moons],["Mead drunk, 500 each",o.parts.mead],["Seasons won",o.parts.seasons]]
-   .map(p => '<span>'+esc(p[0])+'</span><b>'+fmtN(p[1])+'</b>').join("")+'</div></details></div>';
+ let h = window.Saga.pageHTML();   // the living leaf, its gate and the runes
  // last season's ending stays on show for the first two weeks of the next
  const prev = lastSeason(); if(prev) h += endingHTML(prev);
+ h += sceneHTML(R, sea);
  // the season
  if(sea) h += seasonHTML(sea);
  else h += '<div class="folio"><div class="eyebrow">Fenrir and Gleipnir</div><div class="h3">Season 1 begins Sunday, December 6</div><p class="muted">Thirteen weeks to bind the wolf. Each of your six weekly seals becomes one strand of Gleipnir; forge a strand by meeting its seal in 9 of the 13 weeks.</p>'+pledgeHTML({se:seasonOf(A().add(SEASON0,0)), pledge:(ensure().pledges.s1||""), wk:0})+'</div>';
- // the tree
- h += '<div class="folio"><div class="eyebrow">Yggdrasil</div><div class="h3">The ten realms</div><ol class="as-tree">'+REALMS.map((r, j) => {
-  const st = j < i ? "done" : j === i ? "here" : "ahead";
-  return '<li class="'+st+'"><i></i><div><b>'+esc(r.n)+'</b><span>'+esc(r.d)+'</span>'+(j>0?'<em>'+fmtN(r.at)+' · '+esc(r.trial.t)+'</em>':'')+'</div></li>';
- }).reverse().join("")+'</ol></div>';
- h += '<div class="folio"><details><summary>How the Ascent works</summary><p class="muted">Everything you do in the Codex adds to one number, Orðstírr. Each realm of Yggdrasil opens at a renown threshold, but its gate also asks for a Trial that needs more than one craft. Each 13-week season, Fenrir grows from a pup into something too big for the page; bind him by forging Gleipnir\'s six strands, one for each weekly seal. The rune forge and the Bifröst bridge arrive in the next update.</p></details></div>';
+ h += window.Saga.bookHTML();
+ h += '<div class="folio"><details class="as-parts"><summary>Where your renown comes from</summary><div class="as-grid">'+
+  [["Ink",o.parts.ink],["The Weave (all five crafts in a week, +25%)",o.parts.weave],["Folios bound, 25 each",o.parts.folios],["Moonstones, 150 each",o.parts.moons],["Mead drunk, 500 each",o.parts.mead],["Seasons won",o.parts.seasons]]
+   .map(p => '<span>'+esc(p[0])+'</span><b>'+fmtN(p[1])+'</b>').join("")+'</div></details></div>';
+ h += '<div class="folio"><details><summary>How the Ascent works</summary><p class="muted">Every deed you ink does three things at once: it paints a patch of the open leaf, it grows that craft\'s strand in the border, and it writes one line of your saga. When the leaf is fully painted and its trial is met, you bind it and turn the page to the next of Yggdrasil\'s ten realms. The 24 runes are struck by feats across all five crafts. Each 13-week season, Fenrir grows; bind him by forging Gleipnir\'s six strands, one for each weekly seal.</p></details></div>';
  el.innerHTML = h;
- relight(el); sceneMove(el);
+ relight(el); sceneMove(el); window.Saga.mountPage(el);
  const cb = el.querySelector("#asCross"); if(cb) cb.addEventListener("click", () => cross(g));
  const pb = el.querySelector("#asPledgeSave"); if(pb) pb.addEventListener("click", () => {
   const v = (el.querySelector("#asPledge").value || "").trim().slice(0, 140), id = pb.dataset.id;
@@ -250,7 +235,8 @@ function cross(g){
  const ov = document.createElement("div"); ov.className = "as-warp"; ov.innerHTML = '<div class="as-wbg" style="background-image:url('+artOf(g.R)+')"></div><div class="as-beam"></div><div class="as-wtxt"><span>You cross into</span><b>'+esc(g.R.n)+'</b><em>'+esc(g.R.d)+'</em></div>';
  document.body.appendChild(ov);
  requestAnimationFrame(() => ov.classList.add("on"));
- ensure().crossed.push({k:g.R.k, d:a.today()}); a.touch();
+ ensure().crossed.push({k:g.R.k, d:a.today(), n:a.S().logs.length});   // n: deeds before this belong to the old leaf
+ a.touch();
  setTimeout(() => { ov.classList.add("out"); setTimeout(() => ov.remove(), 900); a.render(); }, 4200);
  ov.addEventListener("click", () => { ov.classList.add("out"); setTimeout(() => ov.remove(), 600); a.render(); }, {once:true});
 }
@@ -267,5 +253,5 @@ function pulseData(){
   season: s ? {num:s.se.num, week:s.wk, form:FORMS[s.form].n, forged:s.forged, strands:s.strands.map(x => ({k:x.k, met:x.met, need:x.need, forged:x.forged})),
    checks:s.checks.map(c => ({n:c.n, held:c.held})), hati:s.hati, outcome:s.outcome, pledge:s.pledge, daysLeft:s.daysLeft} : null};
 }
-window.Ascent = {render, fenForm, headerLine, gateReady, pulseData, ordstirr, current, REALMS, FORMS};
+window.Ascent = {render, fenForm, headerLine, gateReady, pulseData, ordstirr, current, nextGate, seasonsBound, REALMS, FORMS};
 })();
