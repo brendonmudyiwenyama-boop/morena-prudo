@@ -112,19 +112,20 @@ function errandsHTML(){
 }
 
 // ================= oaths on the Desk =================
-function sealHTML(o, sm){ const k = TYPES[o.y].k; return '<span class="oa-wax'+(sm?" sm":"")+'" style="--c:'+SEALC[k]+'" aria-hidden="true">'+({quill:"ᚦ",saga:"ᛟ",verse:"ᚨ",brush:"ᚲ",tale:"ᛚ",guild:"ᛏ",vow:"ᚹ"})[k]+'</span>'; }
+function sealHTML(o, sm){ return '<span class="oa-wax'+(sm?" sm":"")+'" style="--w:url(art/cast/w_'+TYPES[o.y].k+'.webp)" aria-hidden="true"></span>'; }
+function rowHTML(o){ const a = A(), p = prog(o), d = a.diff(T(),o.due); return '<button class="oa-row" data-oath="'+o.id+'" style="--c:'+SEALC[TYPES[o.y].k]+';--f:'+p.f.toFixed(3)+'">'+sealHTML(o)+'<div><b>'+esc(cap(o.t))+'</b><i></i><span>'+p.have+' of '+p.need+(p.since!=null?' milestones'+(p.since?', '+p.since+(p.since===1?' session':' sessions')+' toward the next':''):'')+'</span></div><em class="'+(d<0?"late":"")+'">'+(d<0?"broken":d===0?"today":d+(d===1?" day":" days"))+'</em></button>'; }
 function oathsHTML(){
  const a = A(), act = active(), kept = box().oaths.filter(o => o.kept).length, free = slots()-act.length, yule = /-(12-(1[5-9]|2\d|3[01])|01-0[0-6])$/.test(T());
  if(!act.length && !kept) return '<div class="folio oa-first"><div class="sg-leaf oa-paper"><div class="sg-in"><p>'+(yule?"It is Yule, when oaths are sworn for the year to come.":"Nothing is sworn yet.")+' Lay a hand on the page, name what you mean to finish, and the Codex will hold you to it.</p></div></div><button class="btn sg-bind" data-swear>Swear your first oath</button></div>';
  return '<div class="folio oa-card"><div class="row between"><div><div class="eyebrow">What you have sworn</div><div class="h3">'+(act.length?act.length+(act.length===1?" oath":" oaths")+" open":"All oaths kept")+(kept?", "+kept+" kept":"")+'</div></div>'+(free>0?'<button class="btn ghost sm pillbtn" data-swear>Swear another</button>':'')+'</div>'+
-  act.map(o => { const p = prog(o), d = a.diff(T(),o.due); return '<button class="oa-row" data-oath="'+o.id+'" style="--c:'+SEALC[TYPES[o.y].k]+';--f:'+p.f.toFixed(3)+'">'+sealHTML(o)+'<div><b>'+esc(cap(o.t))+'</b><i></i><span>'+p.have+' of '+p.need+(p.since!=null?' milestones'+(p.since?', '+p.since+(p.since===1?' session':' sessions')+' toward the next':''):'')+'</span></div><em class="'+(d<0?"late":"")+'">'+(d<0?"broken":d===0?"today":d+(d===1?" day":" days"))+'</em></button>'; }).join("")+
+  act.map(rowHTML).join("")+
   (kept?'<div class="oa-kept">'+box().oaths.filter(o => o.kept).map(o => '<button data-oath="'+o.id+'" aria-label="Kept: '+esc(o.t)+'">'+sealHTML(o,1)+'</button>').join("")+'<span>kept</span></div>':'')+
   (free<=0?'<p class="muted oa-full">You can hold '+slots()+' oaths at once. Drink the mead to hold one more.</p>':'')+'</div>';
 }
 // ---- the swearing: choose, set the day, then hold a hand to the page ----
 function sheet(html){ const ov = document.createElement("div"); ov.className = "sg-ov read oa-ov"; ov.innerHTML = '<div class="sg-scroll">'+html+'</div>'; document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add("on")); const close = () => { ov.classList.remove("on"); setTimeout(() => ov.remove(),350); }; ov.addEventListener("click", e => { if(e.target===ov||e.target.closest(".sg-x")||e.target.classList.contains("sg-scroll")) close(); }); return {ov, close}; }
-function swear(){
- const a = A(), t = T(), op = options(); let sel = op[0] ? 0 : -1;
+function swear(want){
+ const a = A(), t = T(), op = options(); let sel = op[0] ? 0 : -1; if(want){ const i = op.findIndex(o => want.split(" ").includes(o.y)); sel = i; }
  const {ov, close} = sheet('<div class="sg-leaf oa-paper"><div class="sg-in"><div class="oa-h">Swear an oath</div><div class="oa-ops">'+op.map((o,i) => '<button class="oa-op" data-i="'+i+'">'+sealHTML(o,1)+'<span>'+esc(cap(o.t))+'</span></button>').join("")+'<button class="oa-op" data-i="-1">'+sealHTML({y:"vow"},1)+'<span>Something of my own</span></button></div>'+
   '<div class="oa-own"><label>I swear to<input id="oaT" maxlength="70" placeholder="write three chapters of BINAUI"></label><label>Counted in how many steps?<input id="oaN" type="number" inputmode="numeric" min="1" max="60" value="3"></label></div><label class="oa-by">By<input id="oaD" type="date" min="'+a.add(t,1)+'"></label>'+
   '<p class="oa-say" id="oaSay"></p><button class="oa-hold" id="oaHold"><i></i><span>Hold to swear</span></button><p class="oa-fine">Keep it by the day and it is worth '+R.kept+' renown. Break it, or let it go, and Fenrir takes a bite of your page.</p></div></div><button class="btn sg-x">Not today</button>');
@@ -169,8 +170,8 @@ function after(l){
  out.kept = settle(); out.oath = out.kept ? null : p; return out;
 }
 document.addEventListener("click", e => {
- const t = e.target; if(t.closest("[data-swear]")) return swear(); const o = t.closest("[data-oath]"); if(o) return openOath(o.dataset.oath);
+ const t = e.target; const sw = t.closest("[data-swear]"); if(sw) return swear(sw.dataset.swear); const o = t.closest("[data-oath]"); if(o) return openOath(o.dataset.oath);
  const c = t.closest("[data-cast]"); if(c) return cast(+c.dataset.cast); const v = t.closest("[data-vow]"); if(v) A().log("vow",{ref:v.dataset.vow});
 });
-window.Oath = {errandsHTML, oathsHTML, bites, tear, bonus, after, runeActs, castOf, wolfHTML, forecastText, sealHTML, active, prog, nameOf:id => { const o = box().oaths.find(x => x.id===id); return o ? o.t : "an oath"; }};
+window.Oath = {rowHTML, errandsHTML, oathsHTML, bites, tear, bonus, after, runeActs, castOf, wolfHTML, forecastText, sealHTML, active, prog, nameOf:id => { const o = box().oaths.find(x => x.id===id); return o ? o.t : "an oath"; }};
 })();

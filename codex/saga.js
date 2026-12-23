@@ -176,6 +176,14 @@ function plait(cv, w, h, fr,  glow){
    else if(on){ x.strokeStyle = glow && glow[k] && pos>=glow[k] ? "#fff3cf" : CRAFTS[k][3]; x.lineWidth = 1.1; x.stroke(); } }); }); });
 }
 
+// one craft's strand, drawn as a straight length of the same plait (used at the head of each section)
+function ribbon(cv, k, f){
+ const w = cv.offsetWidth, h = 26, dpr = Math.min(2,devicePixelRatio||1); if(!w) return; cv.width = w*dpr; cv.height = h*dpr; const x = cv.getContext("2d"); x.scale(dpr,dpr);
+ const n = Math.max(5,Math.round(w/62)), seg = w/n/10, U = [], O = []; for(let s=0;s<5;s++) for(let j=-10;j<n*10+10;j++){ const m = ((j%10)+10)%10, z = m===0||m===5?0:(m<5?m%2===1:m%2===0)?1:-1; (z>0?O:U).push([s,j]); }
+ const path = (s,j,e) => { x.beginPath(); for(let i=0;i<=6;i++){ const u = j-.5-e+(1+2*e)*i/6, X = (u-s*2)*seg, Y = h/2+Math.cos(u*Math.PI/5)*8.4; i?x.lineTo(X,Y):x.moveTo(X,Y); } };
+ x.lineCap = "butt"; [U,O].forEach(L => [0,1,2].forEach(p => L.forEach(([s,j]) => { const on = s===k && (j-s*2)/(n*10) < f, me = s===k; path(s,j,p?.04:0); if(p===0){ x.strokeStyle = on?"#2a170b":me?"rgba(84,54,26,.75)":"rgba(84,54,26,.3)"; x.lineWidth = 5.4; x.stroke(); } else if(p===1){ x.strokeStyle = on?CRAFTS[k][2]:"#e9d8b0"; x.lineWidth = 3.8; x.stroke(); } else if(on){ x.strokeStyle = CRAFTS[k][3]; x.lineWidth = 1.2; x.stroke(); } })));
+}
+
 // ================= building a leaf =================
 function leafHTML(s, opt){
  opt = opt||{}; const last = s.logs.slice(-(opt.lines||3)), art = LEAF_ART[s.R.k], first = s.R.n[0];
@@ -288,5 +296,5 @@ document.addEventListener("click", e => {
   t.innerHTML = '<b>'+esc(x.n)+'</b> · '+esc(x.m)+'<br>'+esc(x.t)+(x.ok ? ". Struck." : ' · '+N(x.have)+' of '+N(x.need))+(window.Oath?Oath.runeActs(x):""); return; }
  const lf = e.target.closest("[data-leaf]"); if(lf && !lf.disabled) readLeaf(+lf.dataset.leaf);
 });
-window.Saga = {deskCard, mountDesk, pageHTML, bookHTML, mountPage, snap, play, runeCount, runes, state, line, readLeaf, LEAF_ART};
+window.Saga = {ribbon, deskCard, mountDesk, pageHTML, bookHTML, mountPage, snap, play, runeCount, runes, state, line, readLeaf, LEAF_ART};
 })();

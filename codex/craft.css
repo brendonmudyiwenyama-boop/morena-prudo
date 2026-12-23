@@ -1,0 +1,68 @@
+/* ===== cast metal, enamel and wax: one set of real materials for every band, icon and seal ===== */
+html:root{--torc:url("art/cast/torc.webp")}
+.folio.gilt{border:15px solid transparent;border-image:url(art/cast/frame.webp) 54/15px round;border-radius:3px;background-clip:padding-box;padding:14px 12px;box-shadow:0 10px 22px -12px rgba(30,16,4,.75)}
+.oa-er{border:8px solid transparent!important;border-image:url(art/cast/frame.webp) 54/8px round!important;border-radius:2px!important;background-clip:padding-box!important;padding:7px 8px!important;box-shadow:0 5px 10px -7px #000a}
+.ring::after{inset:-10px}html .moonbox::after{width:56px;height:56px;top:-8px}
+.inkb .orb{background:var(--m) center/100% no-repeat!important;box-shadow:0 5px 8px -4px #0009!important;border:0!important}
+.inkb .orb::after{display:none}.inkb .orb>*{display:none}.inkb .orb::before{inset:-9px!important}
+img.gly{object-fit:contain;filter:drop-shadow(0 1px 1px #0007)}
+.ribbons .gly{width:27px!important;height:27px!important}
+.ribbons button:not([aria-selected="true"]) .gly{filter:saturate(.3) brightness(.72) drop-shadow(0 1px 0 #fff6)}
+@media (prefers-color-scheme:dark){.ribbons button:not([aria-selected="true"]) .gly{filter:saturate(.35) brightness(.8)}}
+.ribbons button{font-family:"Almendra",Georgia,serif!important;font-size:15px!important;letter-spacing:0!important;font-weight:700!important;padding-top:5px!important}
+.oa-wax{background:var(--w) center/contain no-repeat!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 2px 2px #0006)}
+.night .seal .sealw{position:relative;display:grid;place-items:center;width:46px;height:46px;margin:0 auto 4px;background:var(--w) center/100% no-repeat;filter:drop-shadow(0 2px 3px #000)}
+.night .seal:not(.met) .sealw{filter:grayscale(.55) brightness(.5) drop-shadow(0 2px 3px #000)}
+.night .seal::after{display:none}.night .seal em{display:block;font-style:normal;font-size:12px;color:#cfc3a6;font-variant-numeric:tabular-nums}
+
+/* ===== the sections, set as pages of the same book ===== */
+#p-verse,#p-tales,#p-novels,#p-studio{--f-ms:"Almendra","Almendra Ext",Georgia,serif}
+.ch-top{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;align-items:center}
+.ch-medal{width:78px;filter:drop-shadow(0 5px 6px #0007)}
+main .ch h2{font:700 38px/1 "Almendra",serif;color:var(--ink)}
+.ch-top p{margin:5px 0 0;font:400 17px/1.22 "Almendra","Almendra Ext",serif;color:var(--ink-2)}
+.ch-braid{display:block;width:100%;height:26px;margin:12px 0 4px}
+.ch-row,.ch .oa-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0 0;width:100%;text-align:left;border:0;background:none}
+.ch-row b{display:block;font-size:14.5px;line-height:1.28}.ch-row span{display:block;font-size:12.5px;color:var(--ink-2);line-height:1.35}
+.ch-row i{font-style:normal;font-weight:700;font-size:13.5px;color:var(--verm);white-space:nowrap}
+.ch-wax{width:46px;margin:-1px;filter:drop-shadow(0 2px 2px #0005)}.ch-wax.off{filter:grayscale(.75) opacity(.5)}
+.ch-row .ch-rune{font:400 31px/1 "Runic",serif;text-align:center;color:color-mix(in srgb,var(--ink) 50%,transparent)}
+:is(#p-verse,#p-tales,#p-novels,#p-studio) .folio:not(.ch) .rubric{font:700 24px/1.1 var(--f-ms);letter-spacing:0;text-transform:none;color:var(--verm)!important}
+:is(#p-verse,#p-tales,#p-novels,#p-studio) :is(.h2,.h3){font:700 23px/1.15 var(--f-ms)}
+#p-novels .h2{font-size:31px}
+:is(#p-verse,#p-tales,#p-novels,#p-studio) :is(.tale b,.ms b,.step b,.fcard b){font:700 18.5px/1.2 var(--f-ms)}
+#p-verse .cad .big{font:700 31px/1.05 var(--f-ms);letter-spacing:0}
+#p-tales .tale .why{font:400 17px/1.25 var(--f-ms)}
+#p-novels .drop{font:400 18px/1.35 var(--f-ms)}#p-novels .drop::first-letter{font:700 50px/.8 var(--f-ms)}
+#p-verse .pad{font:400 19px/1.55 var(--f-ms);background:repeating-linear-gradient(transparent 0 28.5px,color-mix(in srgb,var(--verm) 26%,transparent) 28.5px 29.45px) 0 11px,color-mix(in srgb,var(--page) 60%,transparent)}
+hr.rule{border:0;height:9px;margin:18px 0 14px;background:url(art/cast/wire.webp) 0 50%/auto 9px repeat-x;opacity:.85}
+/* a finished thing gets wax; an unfinished one waits with a bare ring */
+#p-tales .tale.read .tick,#p-novels :is(.ms,.rp).done .box,#p-studio .step.done .nd{background:var(--w) center/100% no-repeat;border-color:transparent;color:transparent;width:40px;height:40px;margin:-4px -6px 0;box-shadow:none;filter:drop-shadow(0 2px 2px #0005)}
+#p-tales .tale.read .tick::after,#p-studio .step.done .nd::after{display:none}#p-tales .tale.read .tick svg,#p-novels .done .box svg{opacity:0}
+#p-tales{--w:url(art/cast/w_tale.webp)}#p-novels{--w:url(art/cast/w_saga.webp)}#p-studio{--w:url(art/cast/w_brush.webp)}
+#p-tales .tale.read b,#p-novels .ms.done b{text-decoration:none;color:var(--ink-2)}
+#p-novels :is(.ms,.rp) .box{border-radius:50%;width:28px;height:28px;border:2px dotted color-mix(in srgb,var(--c) 70%,var(--edge));background:transparent}
+#p-studio .step{padding:9px 0}#p-studio .step::before{width:5px;left:11px;background:url(art/cast/wire.webp) 50% 0/5px auto;background:repeating-linear-gradient(150deg,#d9a748 0 3px,#6d4210 3px 5px);border-radius:3px;opacity:.75}
+.fcard{border:0!important;border-radius:5px 7px 4px 6px!important;box-shadow:inset 0 0 18px rgba(120,74,22,.22),0 0 0 1px color-mix(in srgb,var(--edge) 80%,transparent),0 4px 8px -6px #0009;min-height:104px;padding-bottom:14px!important}.fcard:has(.fwax)>span{padding-right:44px}
+.fcard .fwax{position:absolute;right:4px;bottom:4px;width:46px;filter:drop-shadow(0 2px 2px #0005)}.fcard .fn{position:absolute;right:52px;bottom:8px;font-size:11px;font-weight:700;color:var(--ink-2)}
+.fcard[aria-pressed="true"]{box-shadow:inset 0 0 18px rgba(120,74,22,.3),0 0 0 2px var(--gold)!important}
+/* stages: beads threaded on a wire */
+#p-tales .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:12px;background:url(art/cast/wire.webp) 0 7px/auto 7px repeat-x}
+#p-tales .pipeline div{background:none!important;color:var(--ink-2)!important;padding:25px 0 0!important;position:relative;text-align:center;font:400 14.5px/1.1 "Almendra",serif!important;letter-spacing:0!important;text-transform:none!important}
+#p-tales .pipeline div::before{content:"";position:absolute;left:50%;top:0;width:21px;height:21px;margin-left:-10.5px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#f3e6c6,#b59a6c 60%,#6f5530);box-shadow:0 2px 3px #0007}
+#p-tales .pipeline div.done::before{background:radial-gradient(circle at 34% 28%,#d99bc3,#74405f 55%,#351a2b)}
+#p-tales .pipeline div.cur{color:var(--ink)!important;font-weight:700!important}#p-tales .pipeline div.cur::before{background:radial-gradient(circle at 34% 28%,#ffe9a8,#c8902c 55%,#6a4410);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 35%,transparent),0 2px 3px #0007}
+#p-tales .dots i{border:0;color:var(--ink-2);background:radial-gradient(circle at 34% 28%,#fff8e4,#d6c193 70%,#a18857);box-shadow:0 1px 2px #0006}#p-tales .dots i.on{background:radial-gradient(circle at 34% 28%,#d99bc3,#74405f 55%,#351a2b);color:#fff}
+.phase div{border-radius:4px 6px 3px 5px!important;font:700 15px/1.2 "Almendra",serif!important;letter-spacing:0!important;text-transform:none!important;background-image:linear-gradient(#0000,#00000014),var(--parch)!important;background-size:auto,300px!important;background-blend-mode:multiply;box-shadow:inset 0 0 10px #7a4a1833,0 1px 2px #0004}
+.phase div.on{background-image:linear-gradient(#ffffff1c,#0000003d)!important;box-shadow:inset 0 0 0 1px #ffffff2e,inset 0 0 12px #0006,0 2px 4px #0005}
+.phase div span{font:500 11.5px var(--f-body)!important}
+:is(#p-novels,#p-studio) .track{height:11px;background:url(art/cast/wire.webp) 0 50%/auto 9px repeat-x;filter:none;border-radius:0;overflow:visible;position:relative;opacity:1}
+:is(#p-novels,#p-studio) .track::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--page) 72%,transparent)}
+:is(#p-novels,#p-studio) .track i{position:relative;display:block;height:11px;background:url(art/cast/wire.webp) 0 50%/auto 9px repeat-x!important;border-radius:0}
+/* buttons: tooled leather for doing, bare vellum for the rest */
+main .btn:not(.ghost):not(.sg-bind):not(.mead-drink):not(.pillbtn),#sheet .btn:not(.ghost){background:linear-gradient(#5a1c1233,#1c070499),url(art/banner.webp) 22% 8%/300px auto;color:#ffe7b6;border:1px solid #2a0f07;border-radius:5px;box-shadow:inset 0 0 0 1.5px #c89a3caa,0 3px 6px -3px #000a;text-shadow:0 1px 2px #000;min-height:40px}
+main .btn.ghost:not(.pillbtn){border:1px solid color-mix(in srgb,var(--ink) 38%,transparent);border-radius:5px;background:color-mix(in srgb,var(--page) 45%,transparent);min-height:40px}
+main .chip{font:600 12px var(--f-body);letter-spacing:0;text-transform:none;border-radius:4px;border-color:color-mix(in srgb,currentColor 45%,transparent)}
+main .chip::first-letter{text-transform:uppercase}
+.as-brimg{width:106.24%!important;max-width:none;margin-left:-6.24%}
+@media (prefers-reduced-motion:no-preference){.inkb:active .orb{transform:scale(.94)}}

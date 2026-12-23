@@ -14,11 +14,13 @@
 <script src="nudge.js?v=202611301300"></script>
 <link rel="stylesheet" href="ascent.css?v=202612011415">
 <script src="realmlight.js?v=202612011400"></script>
-<link rel="stylesheet" href="saga.css?v=202612233">
-<link rel="stylesheet" href="oath.css?v=202612233">
-<script src="oath.js?v=202612233"></script>
-<script src="saga.js?v=202612233"></script>
-<script src="ascent.js?v=202612233"></script>
+<link rel="stylesheet" href="saga.css?v=202612234">
+<link rel="stylesheet" href="oath.css?v=202612234">
+<script src="oath.js?v=202612234"></script>
+<link rel="stylesheet" href="craft.css?v=202612234">
+<script src="craft.js?v=202612234"></script>
+<script src="saga.js?v=202612234"></script>
+<script src="ascent.js?v=202612234"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1371,7 +1373,7 @@ function dueItems(){
 }
 
 // ================= art =================
-const RAV = { base:"left:0.000%;top:25.830%;width:88.770%;height:74.170%", h_body:"left:0.000%;top:11.080%;width:46.360%;height:78.540%", m_body:"left:47.310%;top:15.450%;width:47.310%;height:74.530%", h_wing:"left:8.150%;top:28.540%;width:31.570%;height:60.730%", m_wing:"left:58.230%;top:30.310%;width:35.440%;height:58.490%", h_head:"left:27.850%;top:11.080%;width:18.430%;height:12.260%", m_head:"left:47.630%;top:15.450%;width:18.990%;height:11.790%" };
+const RAV = { base:"left:-5.538%;top:25.830%;width:94.308%;height:74.170%", h_body:"left:0.000%;top:11.080%;width:46.360%;height:78.540%", m_body:"left:47.310%;top:15.450%;width:47.310%;height:74.530%", h_wing:"left:8.150%;top:28.540%;width:31.570%;height:60.730%", m_wing:"left:58.230%;top:30.310%;width:35.440%;height:58.490%", h_head:"left:27.850%;top:11.080%;width:18.430%;height:12.260%", m_head:"left:47.630%;top:15.450%;width:18.990%;height:11.790%" };
 const RIG = {
  h:{head:"--px:35.6%;--py:104.3%", wing:"--px:87%;--py:4%", jaw:"left:55.36%;top:43.27%;width:43.35%;height:26.92%;--jx:2%;--jy:60.7%", eye:"left:44.6%;top:33.7%;width:6.44%", feet:"30% 76%"},
  m:{head:"--px:58.5%;--py:106%", wing:"--px:9.8%;--py:4.1%", jaw:"left:0.42%;top:50%;width:43.75%;height:26%;--jx:94.3%;--jy:53.8%", eye:"left:52.6%;top:37%;width:6.25%", feet:"66% 78%"}
@@ -1388,7 +1390,7 @@ function raven(k){
    '<span class="eye" style="'+r.eye+'"><b class="halo"></b><b class="glow"></b><b class="iris"></b><b class="flare"></b><b class="glint"></b><b class="lid"></b></span></div></div>'+
   '<span class="caw">'+(k==="h"?"Kraa!":"Krrok.")+'</span><i class="motes"><b></b><b></b><b></b><b></b><b></b><b></b></i></div>';
 }
-function perchHTML(id){ return '<div class="perch" id="'+id+'" aria-hidden="true"><img src="art/rv3/base.webp" alt="" draggable="false" style="position:absolute;'+RAV.base+'">'+raven("h")+raven("m")+
+function perchHTML(id){ return '<div class="perch" id="'+id+'" aria-hidden="true"><img src="art/bough.webp" alt="" draggable="false" style="position:absolute;'+RAV.base+'">'+raven("h")+raven("m")+
  (id==="pHero"?'<div class="say h" data-say="h"></div><div class="say m" data-say="m"></div>':'')+'</div>'; }
 function ravenPath(){ return ""; }
 let shownStage = null;
@@ -1602,7 +1604,8 @@ const GLYPH = {
  undo:'<g class="a-rock" style="transform-origin:12px 12px"><path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5L4 9l4 4"/></g>',
  palette:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 4 0 5-2a9 9 0 0 0-7-11z"/><g class="a-spin" style="transform-origin:12px 11px"><circle cx="8" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="7" r="1.3" fill="currentColor"/><circle cx="16" cy="10" r="1.3" fill="currentColor"/></g>'
 };
-const gl = (k,c,cls) => '<svg class="gly '+(cls||"")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:'+c+'">'+GLYPH[k]+'</svg>';
+const CAST = {candle:1,poem:1,tale:1,quill:1,saga:1,lore:1,brush:1,palette:1,frame:1,guild:1,tree:1,scroll:1,cert:1};
+const gl = (k,c,cls) => CAST[k] ? '<img class="gly '+(cls||"")+'" src="art/cast/t_'+k+'.webp" alt="" draggable="false">' : '<svg class="gly '+(cls||"")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:'+c+'">'+GLYPH[k]+'</svg>';
 
 
 // ================= Fenrir =================
@@ -1975,7 +1978,7 @@ function renderDesk(){
  // hero
  h += '<div class="folio d-hero">'+
   '<div class="d-hello"><div><div class="eyebrow">'+esc(pd(t).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}))+'</div><h2>'+greet+', <em>Shade</em></h2></div>'+
-  '<div class="d-stats"><span class="pill" style="--c:var(--gold)">'+gl("moon","var(--gold)")+ms+'</span><span class="pill" style="--c:var(--verm)">'+gl("saga","var(--verm)")+n+'</span></div></div>'+
+  '<div class="d-stats"><span class="pill" style="--c:var(--gold)">'+gl("moon","var(--gold)")+ms+'</span><span class="pill" style="--c:var(--verm)">'+gl("tale","var(--verm)")+n+'</span></div></div>'+
   perchHTML("pHero")+
 (window.Oath ? window.Oath.errandsHTML() : '')+
   '<div class="d-send"><a class="btn sm pillbtn" href="'+esc(ravenOut())+'" target="_blank" rel="noopener" id="sendRaven" title="'+esc(msg+". "+sub)+'">Send a raven to the Ascension Log ↗</a></div></div>';
@@ -1983,7 +1986,7 @@ function renderDesk(){
  // ink a deed
  const qi = [["poem","Poem","var(--verm)","poem"],["tale","Tale read","var(--plum)","tale"],["sec","Story","var(--gold)","quill"],["novel","Novel","var(--lapis)","saga"],["lore","Lore note","#3f6fb0","lore"],["draw","Sketch","var(--verd)","brush"],["drawDone","Finished art","#2f8f6e","frame"],["hub","HubSpot","var(--umber)","guild"]];
  h += '<div class="folio"><div class="row between"><div><div class="eyebrow">Log what you did</div><div class="h3">Ink a deed</div></div><button class="btn ghost sm pillbtn" id="undo"'+(S.logs.length?"":" disabled")+'>'+gl("undo","currentColor")+' Undo</button></div>'+
-  '<div class="inkgrid">'+qi.map(q=>'<button class="inkb" data-ink="'+q[0]+'" style="--c:'+q[2]+'"><span class="orb">'+gl(q[3],"#fff")+'</span><span>'+q[1]+'</span></button>').join("")+'</div></div>';
+  '<div class="inkgrid">'+qi.map(q=>'<button class="inkb" data-ink="'+q[0]+'" style="--c:'+q[2]+';--m:url(art/cast/m_'+q[3]+'.webp)"><span class="orb">'+gl(q[3],"#fff")+'</span><span>'+q[1]+'</span></button>').join("")+'</div></div>';
  // night sky: moon + seals
  const met = ss.filter(x=>x.met).length, ecl = !!S.eclipse[ws];
  const stars = [[8,12],[22,30],[40,8],[63,18],[78,9],[90,26],[55,40],[30,55],[85,48],[14,70],[70,62],[95,76],[47,22],[5,40],
@@ -1996,7 +1999,7 @@ function renderDesk(){
  h += '<div class="night">'+sky+
   '<div class="night-top"><svg viewBox="0 0 46 46" aria-hidden="true">'+(ecl?'<circle cx="23" cy="23" r="19" fill="#0b0a12" stroke="#e5644f" stroke-width="2"/>':moonSVG(met/6))+'</svg>'+
   '<div><div class="eyebrow">This week\'s moon · '+fmt(ws)+' – '+fmt(add(ws,6))+'</div><h3>'+(ecl?"Eclipse: a rest week":met===6?"Full moon. A moonstone is yours.":met>=3?"Waxing · "+met+" of 6 seals":"New moon · "+met+" of 6 seals")+'</h3><p>Break all six seals by Saturday for a full moon. </p></div></div>'+
-  '<div class="seals">'+ss.map(x=>'<div class="seal'+(x.met?" met":"")+'">'+sealSVG(x)+'<b>'+x.n+'</b></div>').join("")+'</div>'+(window.Oath && window.Oath.forecastText() ? '<p class="oa-fore">'+esc(window.Oath.forecastText())+'</p>' : '')+
+  '<div class="seals">'+ss.map(x=>'<div class="seal'+(x.met?" met":"")+'"><span class="sealw" style="--w:url(art/cast/w_'+x.k+'.webp)"></span><b>'+x.n+'</b><em>'+(x.met?"broken":x.have+"/"+x.need)+'</em></div>').join("")+'</div>'+(window.Oath && window.Oath.forecastText() ? '<p class="oa-fore">'+esc(window.Oath.forecastText())+'</p>' : '')+
   '<div class="row" style="margin-top:12px;position:relative"><button class="btn ghost sm pillbtn" id="eclipse">'+(ecl?"End the eclipse":"Declare an eclipse")+'</button></div></div>';
  h += meadHTML();
  // spotlight + deck
@@ -2031,13 +2034,13 @@ function renderVerse(){
  const t = today(), due = poemDue(), left = diff(t,due), last = lastPoem(), every = S.poemEvery, tried = formsTried(), nf = nextForm();
  const frac = Math.max(0,Math.min(1,(every - Math.max(0,left))/every));
  const col = left<0?"var(--late)":left<=1?"var(--soon)":"var(--ok)";
- let h = '<div class="folio gilt"><div class="rubric">The poem clock</div><div class="cad" style="margin-top:8px"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="none" stroke="var(--page-2)" stroke-width="8"/><circle cx="48" cy="48" r="40" fill="none" stroke="'+col+'" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(251.3*frac).toFixed(1)+' 251.3" transform="rotate(-90 48 48)"/>'+
+ let h = (window.Craft?window.Craft.html('verse'):'')+'<div class="folio"><div class="rubric">The poem clock</div><div class="cad" style="margin-top:8px"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="none" stroke="var(--page-2)" stroke-width="8"/><circle cx="48" cy="48" r="40" fill="none" stroke="'+col+'" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(251.3*frac).toFixed(1)+' 251.3" transform="rotate(-90 48 48)"/>'+
   '<path d="M38 30h20M38 66h20M40 30c0 10 16 10 16 18s-16 8-16 18M56 30c0 10-16 10-16 18s16 8 16 18" fill="none" stroke="var(--ink-2)" stroke-width="1.6"/><path d="M44 62h8l-4-5z" fill="'+col+'"/><path class="a-sand" d="M48 48v13" stroke="'+col+'" stroke-width="1.6"/></svg>'+
   '<div><div class="big" style="color:'+col+'">'+(left<0?(-left)+" day"+(-left===1?"":"s")+" overdue":left===0?"Due today":left+" day"+(left===1?"":"s")+" left")+'</div><div class="muted">Next poem by '+fmtW(due)+(last?' · last one '+relDays(diff(t,last)).replace("today","today"):' · none sealed yet')+'</div>'+
   '<div class="ints" role="group" aria-label="One poem every">'+[3,5,7,10,14].map(n=>'<button data-every="'+n+'" aria-pressed="'+(every===n)+'">every '+n+'d</button>').join("")+'</div></div></div>'+
   '<div class="row wrapgap" style="margin-top:12px"><button class="btn verm" id="sealPoem">❦ Seal a poem</button><span class="muted">Suggested next: <b>'+FORMS[nf].n+'</b>'+(tried[nf]?"":" (untried)")+'</span></div></div>';
  // atlas
- h += '<div class="folio"><div class="rubric">Atlas of forms</div><p class="muted">Tap a form for its rules. A red wax seal means you\'ve written one. Seal all eight for the Verse trial.</p><div class="forms" style="margin-top:8px">'+FORM_ORDER.map(k=>{ const F=FORMS[k]; return '<button class="fcard" data-form="'+k+'" aria-pressed="'+(ui.atlas===k)+'"><i class="fsym" aria-hidden="true">'+FSYM[k]+'</i><b>'+F.n+'</b><span>'+F.s+'</span>'+(tried[k]?'<svg class="wax" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="var(--verm)"/><text x="10" y="14" text-anchor="middle" style="font:700 10px var(--f-body);fill:#fff">'+tried[k]+'</text></svg>':'')+'</button>'; }).join("")+'</div>';
+ h += '<div class="folio"><div class="rubric">Atlas of forms</div><p class="muted">Tap a form for its rules. A red wax seal means you\'ve written one. Seal all eight for the Verse trial.</p><div class="forms" style="margin-top:8px">'+FORM_ORDER.map(k=>{ const F=FORMS[k]; return '<button class="fcard" data-form="'+k+'" aria-pressed="'+(ui.atlas===k)+'"><i class="fsym" aria-hidden="true">'+FSYM[k]+'</i><b>'+F.n+'</b><span>'+F.s+'</span>'+(tried[k]?'<img class="fwax" src="art/cast/w_verse.webp" alt="Written">'+(tried[k]>1?'<em class="fn">×'+tried[k]+'</em>':''):'')+'</button>'; }).join("")+'</div>';
  if(ui.atlas){ const F = FORMS[ui.atlas];
   h += '<hr class="rule"><div class="h2"><span class="fsym" style="display:inline;margin-right:6px">'+FSYM[ui.atlas]+'</span>'+F.n+'</div><div class="muted">'+F.s+'</div>'+loomHTML(ui.atlas)+'<ul class="rules">'+F.rules.map(r=>'<li>'+esc(r)+'</li>').join("")+'</ul>'+
    (F.ex?'<div class="scroll" style="border-radius:4px;margin:8px 0"><div class="muted small">A tiny example</div>'+F.ex.map(l=>'<div style="font-style:italic">'+esc(l)+'</div>').join("")+'</div>':'')+
@@ -2054,6 +2057,7 @@ function renderVerse(){
  const ps = logsOf("poem").slice().reverse();
  h += '<div class="folio"><div class="rubric">Sealed poems</div>'+(ps.length? '<div class="stack" style="margin-top:6px">'+ps.slice(0,12).map(l=>'<div class="row between"><div><b>'+esc(l.t||"Untitled")+'</b> <span class="muted">'+(l.f?esc(FORMS[l.f].n):"Free form")+'</span></div><span class="muted num">'+fmt(l.d)+'</span></div>').join("")+'</div>' : '<p class="muted">None yet. The clock is ticking, gently.</p>')+'</div>';
  document.getElementById("p-verse").innerHTML = h;
+ window.Craft && window.Craft.mount(document.getElementById("p-verse"));
  analyse();
 }
 function loomHTML(k){
@@ -2103,7 +2107,7 @@ function normScheme(arr){ const m={}; let n=0; return arr.map(c=>{ if(!m[c]) m[c
 // ================= render: tales =================
 function renderTales(){
  const t = today(), dues = taleDues(), nt = nextTale();
- let h = '<div class="folio gilt"><div class="rubric">Tale of the week</div>'+(nt? '<div class="h2" style="margin-top:4px">'+esc(nt.t.t)+'</div><div class="muted">'+esc(nt.t.a)+' · ≈'+nt.t.w.toLocaleString()+' words · about '+Math.round(nt.t.w/WPM)+' minutes'+(weeksFor(nt.t.w)>1?' (two sittings)':'')+'</div><p class="small" style="font-style:italic">'+esc(nt.t.why)+'</p><div class="row wrapgap"><span class="chip '+(diff(t,nt.due)<0?"late":diff(t,nt.due)<=2?"soon":"ok")+'">finish by '+fmtW(nt.due)+'</span><button class="btn sm" data-read="'+nt.t.id+'">I read it</button></div>' : '<p>Every tale on the list is read. Add more below.</p>')+
+ let h = '<div class="folio"><div class="rubric">Tale of the week</div>'+(nt? '<div class="h2" style="margin-top:4px">'+esc(nt.t.t)+'</div><div class="muted">'+esc(nt.t.a)+' · ≈'+nt.t.w.toLocaleString()+' words · about '+Math.round(nt.t.w/WPM)+' minutes'+(weeksFor(nt.t.w)>1?' (two sittings)':'')+'</div><p class="small" style="font-style:italic">'+esc(nt.t.why)+'</p><div class="row wrapgap"><span class="chip '+(diff(t,nt.due)<0?"late":diff(t,nt.due)<=2?"soon":"ok")+'">finish by '+fmtW(nt.due)+'</span><button class="btn sm" data-read="'+nt.t.id+'">I read it</button></div>' : '<p>Every tale on the list is read. Add more below.</p>')+
   '<p class="muted" style="margin-top:10px">The slot: Sunday evening before your novel, about 30 minutes. Read straight through with a pencil, then write one line in the Craft notebook: what it does, and how you\'d steal it.</p></div>';
  h += '<div class="folio"><div class="row between"><div class="rubric">The reading list</div><span class="muted">'+S.tales.filter(x=>taleRead(x.id)).length+'/'+S.tales.length+' read</span></div><p class="muted">Due dates come from length: up to 8,000 words gets one Sunday, longer tales get two. Word counts are approximate. <span class="chip lapis">your pick</span> <span class="chip plum">recommended</span></p><div style="margin-top:4px">'+
   S.tales.map((x,i)=>{ const r = taleRead(x.id), late = !r && diff(t,dues[i])<0;
@@ -2119,14 +2123,13 @@ function renderTales(){
  });
  h += '<hr class="rule"><div class="rubric" style="color:var(--ink-2)">Add a story to the forge</div><p class="muted">It joins the queue after your last story, with deadlines spaced like the others: Seed on the start date, Outline a week later, Bare draft three weeks after that, Revision two weeks on.</p><div class="stack" style="margin-top:6px"><input class="inp" id="stT" placeholder="Working title (optional)"><div class="row"><label class="f" style="flex:1">Seed due<input class="inp" id="stD" type="date" value="'+nextStoryStart()+'"></label><label class="f" style="flex:1">Character sections<input class="inp" id="stS" type="number" inputmode="numeric" min="0" placeholder="optional"></label></div><button class="btn sm" id="stAdd" style="align-self:flex-start">⚒ Add to the forge</button></div>';
  h += '</div>';
- document.getElementById("p-tales").innerHTML = h;
+ document.getElementById("p-tales").innerHTML = (window.Craft?window.Craft.html('tales'):'')+h; window.Craft && window.Craft.mount(document.getElementById("p-tales"));
 }
 
 // ================= render: novels =================
 function renderNovels(){
  const t = today();
- let h = '<div class="folio"><div class="rubric">After BINAUI</div><p class="drop">BINAUI keeps its daily engine in the Ascension Log. Here, the next two novels move through three phases: <b>research</b>, then <b>plan</b>, then <b>bare, bare drafts</b>. A bare draft is a skeleton: dialogue, action and the beat that matters, 500 to 800 words, with [TK] in brackets for anything you\'d have to stop and look up. Speed now, beauty later.</p>'+
-  '<p class="muted">Timeline follows the Ascension Log: The Intern leads until Nov 29, ITMD takes the Thursday and Saturday novel blocks from Nov 30 with a first pass by Jan 31, and TODO grows from worldbuilding into a 15-chapter bank for a February launch on Royal Road.</p></div>';
+ let h = (window.Craft?window.Craft.html('novels'):'');
  for(const key in NOVELS){ const N = NOVELS[key];
   const done = N.ms.filter(m=>has("ms",m.id)).length, ph = N.phases.findIndex(p=>t<=p[2]), phi = ph<0?3:ph;
   const sess = logsOf("novel",key).length, lore = logsOf("lore",key).length + N.rp.filter(r=>has("rp",r.id)).length;
@@ -2139,25 +2142,26 @@ function renderNovels(){
    '<details style="margin-top:8px"><summary>Research prompts</summary><div style="margin-top:6px">'+N.rp.map(r=>'<div class="rp'+(has("rp",r.id)?" done":"")+'" style="--c:'+N.c+'"><button class="box" data-rp="'+r.id+'" aria-pressed="'+has("rp",r.id)+'" aria-label="Research: '+esc(r.t)+'">'+CHECK+'</button><span>'+esc(r.t)+'</span></div>').join("")+'</div></details>'+
    '<div class="row wrapgap" style="margin-top:10px"><button class="btn sm" data-novel="'+key+'">+1 '+N.n+' session</button><button class="btn ghost sm" data-lore="'+key+'">+1 lore note</button></div></div>';
  }
- h += '<div class="folio"><div class="rubric">Where the hours come from</div><ul class="rules"><li><b>Thu 3:15 and Sat 1:45 (Ascension Log):</b> The Intern until Nov 29, then ITMD.</li><li><b>Sun 5:20 (new slot):</b> a 25-minute TODO lore note. In January it becomes bare-draft time.</li><li><b>Library Thursdays in December:</b> ITMD history research, logged as lore notes.</li></ul></div>';
- document.getElementById("p-novels").innerHTML = h;
+ h += '<details class="folio as-more"><summary>How the novels work, and where the hours come from</summary><p class="drop">BINAUI keeps its daily engine in the Ascension Log. Here, the next two novels move through three phases: <b>research</b>, then <b>plan</b>, then <b>bare, bare drafts</b>. A bare draft is a skeleton: dialogue, action and the beat that matters, 500 to 800 words, with [TK] in brackets for anything you\'d have to stop and look up. Speed now, beauty later.</p>'+
+  '<p class="muted">Timeline follows the Ascension Log: The Intern leads until Nov 29, ITMD takes the Thursday and Saturday novel blocks from Nov 30 with a first pass by Jan 31, and TODO grows from worldbuilding into a 15-chapter bank for a February launch on Royal Road.</p>'+'<ul class="rules"><li><b>Thu 3:15 and Sat 1:45 (Ascension Log):</b> The Intern until Nov 29, then ITMD.</li><li><b>Sun 5:20 (new slot):</b> a 25-minute TODO lore note. In January it becomes bare-draft time.</li><li><b>Library Thursdays in December:</b> ITMD history research, logged as lore notes.</li></ul></details>';
+ document.getElementById("p-novels").innerHTML = h; window.Craft && window.Craft.mount(document.getElementById("p-novels"));
 }
 
 // ================= render: studio =================
 function renderStudio(){
  const t = today(), dsx = drawState(), fin = (S.drawBase.f||0)+logsOf("drawDone").length, sess = logsOf("draw").length+logsOf("drawDone").length;
- let h = '<div class="folio gilt" style="--c:var(--verd)"><div class="rubric" style="color:var(--verd)">The Portrait Path</div><p class="muted">Ten stations from first lines to a portrait of your own character. Each station asks for a few practice sessions and, from station 2 on, one finished study. The next station opens itself when you meet them.</p><div class="path">'+
+ let h = (window.Craft?window.Craft.html('studio'):'')+'<div class="folio" style="--c:var(--verd)"><div class="rubric" style="color:var(--verd)">The Portrait Path</div><p class="muted">Ten stations from first lines to a portrait of your own character. Each station asks for a few practice sessions and, from station 2 on, one finished study. The next station opens itself when you meet them.</p><div class="path">'+
   dsx.mods.map(x=>'<div class="step '+x.state+'"><div class="nd">'+(x.state==="done"?"✓":x.i+1)+'</div><div><b>'+esc(x.m.t)+'</b><div class="muted">'+esc(x.m.ex)+'</div></div><span class="muted num">'+(x.state==="lock"?"":x.s+"/"+x.m.s+(x.m.f?" · "+x.f+"/"+x.m.f+" ✦":""))+'</span></div>').join("")+'</div>'+
   '<div class="row wrapgap" style="margin-top:12px"><button class="btn sm" data-ink="draw">+1 practice session</button><button class="btn ghost sm" data-ink="drawDone">+1 finished study</button></div>'+
   '<p class="muted" style="margin-top:8px">'+sess+' sessions · '+fin+' finished. Slots: Thursday 9:00 pm (15 min gesture, 30 min the station\'s feature) and Saturday 3:00 pm (a full study). Two finished pieces a month is the target.</p></div>';
  const hd = hubDone(), tot = S.hub.total, dl = diff(t,S.hub.due);
- h += '<div class="folio" style="--c:var(--umber)"><div class="rubric" style="color:var(--umber)">The Guild · HubSpot Academy</div>'+
+ h += (window.Craft?window.Craft.html('guild'):'')+'<div class="folio" style="--c:var(--umber)"><div class="rubric" style="color:var(--umber)">HubSpot Academy</div>'+
   '<div class="h3" style="margin-top:4px">'+esc(S.hub.course||"Course not named yet")+'</div>'+
   (tot? '<div class="row between" style="margin-top:6px"><span class="num">'+hd+' of '+tot+' modules</span><span class="chip '+(dl<0&&hd<tot?"late":dl<=7&&hd<tot?"soon":"ok")+'">'+(hd>=tot?"complete":"due "+fmt(S.hub.due))+'</span></div><div class="track" style="margin-top:6px"><i style="--c:var(--umber);width:'+Math.min(100,hd/tot*100)+'%"></i></div>'+(hd<tot&&dl>0?'<p class="muted">Pace: '+Math.ceil((tot-hd)/Math.max(1,dl/7))+' modules a week. Your slots are Wednesday lunch and Friday 3:00 pm.</p>':'') : '<p class="muted">Tell the Guild which course you\'re taking and how many modules it has, and it will set your pace to finish by mid-December.</p>')+
   '<div class="stack" style="margin-top:8px"><div class="row"><input class="inp" id="hubC" placeholder="Course name" value="'+esc(S.hub.course)+'"><input class="inp n" id="hubT" type="number" inputmode="numeric" placeholder="Modules" value="'+(tot||"")+'"></div><div class="row"><label class="f" style="flex:1">Done before today<input class="inp" id="hubB" type="number" inputmode="numeric" value="'+(S.hub.base||0)+'"></label><label class="f" style="flex:1">Finish by<input class="inp" id="hubD" type="date" value="'+S.hub.due+'"></label></div><button class="btn ghost sm" id="hubSave" style="align-self:flex-start">Save course</button></div>'+
   '<div class="row wrapgap" style="margin-top:10px"><button class="btn sm" data-ink="hub">+1 module</button><button class="btn ghost sm" id="cert">Certificate earned</button></div>'+
   '<p class="muted" style="margin-top:8px">Since SEO is your niche, a natural next step after this course is HubSpot\'s SEO or Content Marketing certification. Each certificate binds a gold folio.</p></div>';
- document.getElementById("p-studio").innerHTML = h;
+ document.getElementById("p-studio").innerHTML = h; window.Craft && window.Craft.mount(document.getElementById("p-studio"));
 }
 
 // ================= render =================
@@ -2421,7 +2425,7 @@ function whenLoaded(srcs, maxMs){
  try{ if(localStorage.getItem("codex-sp")===line) line = SPLASH[(SPLASH.indexOf(line)+1)%SPLASH.length]; localStorage.setItem("codex-sp",line); }catch(e){}
  p.textContent = line;
  const sp = document.getElementById("splash");
- whenLoaded(["art/gate_frame.webp","art/gate_left.webp","art/gate_right.webp","art/gate_edge_l.webp","art/gate_edge_r.webp","art/parch2.webp","art/rv3/base.webp","art/rv3/h_body.webp","art/rv3/m_body.webp","art/rv3/h_head.webp","art/rv3/m_head.webp","art/rv3/h_wing.webp","art/rv3/m_wing.webp","art/moon.webp"], 3500).then(()=>{
+ whenLoaded(["art/gate_frame.webp","art/gate_left.webp","art/gate_right.webp","art/gate_edge_l.webp","art/gate_edge_r.webp","art/parch2.webp","art/bough.webp","art/rv3/h_body.webp","art/rv3/m_body.webp","art/rv3/h_head.webp","art/rv3/m_head.webp","art/rv3/h_wing.webp","art/rv3/m_wing.webp","art/moon.webp"], 3500).then(()=>{
   if(gateStage) return; gateStage = 1;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    sp.classList.add("ready");
